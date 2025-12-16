@@ -9,7 +9,7 @@ from ecosim_common.tech.json.unknown_json_keys import unknown_key_warnings_of_en
 
 DEFAULT_START_DATE = "2024-01-01T00:00:00.000Z"
 TOP_LEVEL_KEYS = ("setup", "simulators", "logical_delays")
-SETUP_KEYS = ("delta_t", "steps", "start_date")
+SETUP_KEYS = ("delta_t", "time_unit", "steps", "start_date")
 
 
 def missing_key_problems(

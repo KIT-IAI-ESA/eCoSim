@@ -40,6 +40,13 @@ RUN_PARAMETERS = (
         help_text="The simulated time of one step. Overrides setup.delta_t in the simulation config.",
     ),
     AppConfigParameter(
+        name="time-unit",
+        group=RUN,
+        default_value="milliseconds",
+        metavar="UNIT",
+        help_text="The time unit for --step-size: milliseconds or microseconds.",
+    ),
+    AppConfigParameter(
         name="pace",
         group=RUN,
         default_value="1",

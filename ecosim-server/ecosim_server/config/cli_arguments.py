@@ -67,6 +67,9 @@ class CLIArguments(AppConfig):
     def step_size_override(self) -> int | None:
         return self._args.step_size
 
+    def time_unit_override(self) -> str:
+        return self._args.time_unit
+
     def pace(self) -> float:
         return self._args.pace
 

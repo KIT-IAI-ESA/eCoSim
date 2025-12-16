@@ -158,6 +158,7 @@ class Server(ShutdownListener):
                 type=MessageType.SIMULATION_SETUP,
                 payload=SimulationSetupMessage(
                     step_size_in_ms=simulation_config.step_size_in_ms,
+                    step_size_in_us=simulation_config.step_size_in_us,
                 ),
             ),
         )
