@@ -144,7 +144,8 @@ def generate_simple_test_server(parameters: SimpleTestServerParameters) -> Simpl
         logical_delays=parameters.logical_delays,
         pace=parameters.pace,
         steps=parameters.steps,
-        step_size_in_ms=parameters.step_size_in_ms,
+        step_size_in_ms=parameters.step_size_in_ms if parameters.step_size_in_us is None else parameters.step_size_in_us // 1000,
+        step_size_in_us=parameters.step_size_in_us,
         restore=parameters.restore_simulation_run,
     )
     repositories: Repositories

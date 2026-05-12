@@ -18,6 +18,7 @@ class SimpleTestServerParameters:
     pace: float = field(default=1.0)
     steps: int = field(default=100)
     step_size_in_ms: int = field(default=1_000)
+    step_size_in_us: int | None = field(default=None)
     simulation_start_date: datetime = field(
         default_factory=lambda: datetime(
             year=2025,
@@ -50,6 +51,7 @@ class SimpleTestServerParameters:
             pace=simulation_config.pace,
             steps=simulation_config.steps,
             step_size_in_ms=simulation_config.step_size_in_ms,
+            step_size_in_us=simulation_config.step_size_in_us,
             simulation_start_date=simulation_config.start_date,
             clients=simulation_config.clients,
             database_config=database_config,
