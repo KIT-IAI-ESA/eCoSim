@@ -13,12 +13,17 @@ def generate_mocked_client_config(
     server_address: ConnectionAddress | None = None,
     client_id: ClientID | None = None,
     simulator_config: SimulatorConfig | None = None,
+    image_renderer_port: int | None = None,
 ) -> ClientConfig:
     """Answers the communication protocol and only the other values that are given."""
     client_config = MagicMock(spec=ClientConfig)
     client_config.communication_protocol.return_value = communication_protocol
     if server_address is not None:
-        client_config.server_config.return_value = ServerConfig(server_address=server_address, communication_protocol=communication_protocol)
+        client_config.server_config.return_value = ServerConfig(
+            server_address=server_address,
+            communication_protocol=communication_protocol,
+            image_renderer_port=image_renderer_port,
+        )
     if client_id is not None:
         client_config.client_id.return_value = client_id
         client_config.meta_data.return_value = ClientMetaData(version="2.0", simulator_name=client_id.simulator_name, model_name=client_id.model_name)

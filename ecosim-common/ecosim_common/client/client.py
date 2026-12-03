@@ -228,7 +228,7 @@ class Client(ShutdownListener):
             return
         self._channel_or_none.close()
 
-    def _init_image_renderer_connection(self) -> None:
+    def _init_image_renderer_connection(self, timeout_in_seconds: float = 5) -> None:
         if self._client_config.server_config().image_renderer_port is None:
             Client.logger.debug(
                 "ImageRendererPort not set -> no image rendering will happen.",
@@ -246,13 +246,11 @@ class Client(ShutdownListener):
             renderer_service=image_service,
         )
         started = self._image_renderer_socket.start()
-        timeout = 5
-        started.wait(timeout)
-        if not started:
+        if not started.wait(timeout=timeout_in_seconds):
             Client.logger.warning(
                 "The image renderer connection was not established within %ss -> the simulation will execute "
                 "but you may not receive any images from this client.",
-                timeout,
+                timeout_in_seconds,
             )
 
     def _handle_client_meta_data_request(
