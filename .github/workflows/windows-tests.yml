@@ -36,7 +36,7 @@ jobs:
           cache-suffix: ${{ matrix.project }}-py${{ env.UV_PYTHON }}
       - name: Sync
         working-directory: ${{ matrix.project }}
-        run: uv sync --locked --extra dev
+        run: uv sync --locked
       - name: Test
         timeout-minutes: 20
         run: uv run --no-project python dev/run_unit_tests.py ${{ matrix.project }}

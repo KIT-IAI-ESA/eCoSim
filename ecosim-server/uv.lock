@@ -375,19 +375,22 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "dask", extras = ["distributed"], specifier = "==2026.7.0" },
-    { name = "ecosim-test-common", marker = "extra == 'dev'", editable = "../ecosim-test-common" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = "==2.3.0" },
-    { name = "pip", marker = "extra == 'dev'", specifier = "==26.3" },
     { name = "pydantic", specifier = "==2.13.4" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = "==9.1.1" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = "==7.1.0" },
-    { name = "pytest-html", marker = "extra == 'dev'", specifier = "==4.2.0" },
-    { name = "pytest-mock", marker = "extra == 'dev'", specifier = "==3.15.1" },
-    { name = "setuptools", marker = "extra == 'dev'", specifier = "==84.2.1" },
-    { name = "uv", marker = "extra == 'dev'", specifier = "==0.13.7" },
     { name = "websockets", specifier = "==16.0" },
 ]
-provides-extras = ["dev"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ecosim-test-common", editable = "../ecosim-test-common" },
+    { name = "mypy", specifier = "==2.3.0" },
+    { name = "pip", specifier = "==26.3" },
+    { name = "pytest", specifier = "==9.1.1" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "pytest-html", specifier = "==4.2.0" },
+    { name = "pytest-mock", specifier = "==3.15.1" },
+    { name = "setuptools", specifier = "==84.2.1" },
+    { name = "uv", specifier = "==0.13.7" },
+]
 
 [[package]]
 name = "ecosim-server"
@@ -401,6 +404,11 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+pandas = [
+    { name = "pandas" },
+]
+
+[package.dev-dependencies]
 dev = [
     { name = "ecosim-test-common" },
     { name = "mypy" },
@@ -412,28 +420,29 @@ dev = [
     { name = "setuptools" },
     { name = "uv" },
 ]
-pandas = [
-    { name = "pandas" },
-]
 
 [package.metadata]
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
-    { name = "ecosim-test-common", marker = "extra == 'dev'", editable = "../ecosim-test-common" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = "==2.3.0" },
-    { name = "pandas", marker = "extra == 'dev'", specifier = "==2.3.3" },
     { name = "pandas", marker = "extra == 'pandas'", specifier = "==2.3.3" },
-    { name = "pip", marker = "extra == 'dev'", specifier = "==26.3" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.4" },
     { name = "pydantic", specifier = "==2.13.4" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = "==9.1.1" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = "==7.1.0" },
-    { name = "pytest-html", marker = "extra == 'dev'", specifier = "==4.2.0" },
-    { name = "setuptools", marker = "extra == 'dev'", specifier = "==84.2.1" },
     { name = "sqlalchemy", specifier = "==2.0.51" },
-    { name = "uv", marker = "extra == 'dev'", specifier = "==0.13.7" },
 ]
-provides-extras = ["pandas", "dev"]
+provides-extras = ["pandas"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ecosim-test-common", editable = "../ecosim-test-common" },
+    { name = "mypy", specifier = "==2.3.0" },
+    { name = "pandas", specifier = "==2.3.3" },
+    { name = "pip", specifier = "==26.3" },
+    { name = "pytest", specifier = "==9.1.1" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "pytest-html", specifier = "==4.2.0" },
+    { name = "setuptools", specifier = "==84.2.1" },
+    { name = "uv", specifier = "==0.13.7" },
+]
 
 [[package]]
 name = "ecosim-test-common"

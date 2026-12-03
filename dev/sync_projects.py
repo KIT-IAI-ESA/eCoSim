@@ -36,7 +36,7 @@ def sync_all_projects(dry_run: bool = False, locked: bool = False) -> bool:
             succeeded = False
             error_print(f"Project '{path.name}' failed to prepare with error code {exc.returncode}.")
     try:
-        sync_project(path=REPO_ROOT, extras=["dev"], dry_run=dry_run, clear_venv=False, locked=locked)
+        sync_project(path=REPO_ROOT, dry_run=dry_run, clear_venv=False, locked=locked)
     except subprocess.CalledProcessError as exc:
         succeeded = False
         error_print(f"Failed to prepare root with error code {exc.returncode}.")

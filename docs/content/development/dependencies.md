@@ -3,11 +3,12 @@
 ## Add a dependency
 
 - add it to the `pyproject.toml` of the subproject that imports it, not to the root
-    - runtime dependencies go into `[project] dependencies`, test-only ones into the `dev` extra
+    - runtime dependencies go into `[project] dependencies`, test-only ones into the `dev` group under
+      `[dependency-groups]`; a group is not part of the published package
     - in `ecosim-test-common`, fmpy is an extra, so the subprojects without FMUs don't install it; the ones with FMUs
       already depend on fmpy and keep the plain pin `ecosim-test-common==0.14.0`
     - the root `pyproject.toml` only holds the development tooling (`pre-commit`, `mypy`, `pytest`, `ruff`)
-- **either** sync that subproject: `cd ecosim-server && uv sync --extra dev`
+- **either** sync that subproject: `cd ecosim-server && uv sync`, which installs the `dev` group as well
 - **or** sync all of them from the root: `python dev/sync_projects.py`
     - it recreates every `.venv` (`uv venv --clear`) first, so prefer the single sync while you work
 - commit the subproject's `uv.lock` together with its `pyproject.toml`
