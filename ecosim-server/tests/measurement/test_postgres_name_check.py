@@ -89,7 +89,7 @@ def test_the_file_repositories_keep_such_names(tmp_path: Path) -> None:
     names = (LONG_NAME, "T", "t", "x", "x_json", "p.T", "p_T")
     client = generate_client_simulator_config(simulator_name="s" * 57, interfaces=[("T", INPUT), *[(name, OUTPUT) for name in names]])
     repositories = create_repositories(
-        server_config=generate_server_config(database_type=DatabaseType.FILE, database_directory=tmp_path),
+        server_config=generate_server_config(database_type=DatabaseType.FILE, results_directory=tmp_path),
         simulation_config=generate_simulation_config(clients=[client]),
     )
     repository = repositories.measurement_repository(client.client_id)

@@ -24,7 +24,7 @@ SET_BY_THE_COMMAND = (
     "--restore-simulation-run",
     "--debug",
     "--database-type",
-    "--database-directory",
+    "--results-directory",
 )
 
 
@@ -49,7 +49,7 @@ def reason_to_reject(server_options: list[str], command_name: str, command_optio
 
 
 def _what_to_do_instead(server_option: str, command_name: str, command_options: argparse.Namespace) -> str:
-    own_option = "--results" if server_option == "--database-directory" else server_option
+    own_option = "--results" if server_option == "--results-directory" else server_option
     if hasattr(command_options, own_option.removeprefix("--").replace("-", "_")):
         return f"Use ecosim {command_name} {own_option} instead."
     return "Leave it out."
@@ -62,7 +62,7 @@ def ensure_the_server_takes(server_options: list[str], command_parser: argparse.
     parser.parse_args(server_options)
 
 
-def server_arguments(simulation: SimulationDirectory, run_options: RunOptions, port: int, database_directory: Path) -> list[str]:
+def server_arguments(simulation: SimulationDirectory, run_options: RunOptions, port: int, results_directory: Path) -> list[str]:
     return [
         # absolute paths, the server starts in the run folder
         *("--server-config", str(simulation.server_config.absolute()), "--simulation-config", str(simulation.simulation_config.absolute())),
@@ -73,7 +73,7 @@ def server_arguments(simulation: SimulationDirectory, run_options: RunOptions, p
         *server_parameter(name="restore-simulation-run").to_passed_arguments(run_options.restore),
         *DEBUG_PARAMETER.to_passed_arguments(run_options.debug),
         *_database_type_arguments(run_options=run_options, server_config_file=simulation.server_config),
-        *("--database-directory", str(database_directory.absolute())),
+        *("--results-directory", str(results_directory.absolute())),
         *run_options.server_options,
     ]
 

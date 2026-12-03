@@ -39,7 +39,7 @@ class SimulationRun:
             simulation=self.simulation,
             run_options=self.run_options,
             port=self.port,
-            database_directory=self.run_directory.path,
+            results_directory=self.run_directory.path,
         )
         local_run = LocalRun(
             server=ProcessToStart(

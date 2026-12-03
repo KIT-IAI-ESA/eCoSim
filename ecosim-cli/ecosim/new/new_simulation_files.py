@@ -25,7 +25,7 @@ class NewSimulationFiles:
 
     port: int
     database_type: DatabaseType
-    database_directory: str
+    results_directory: str
 
     def write(self, simulation: SimulationDirectory, models: list[SimulationModel], new_simulation_config: NewSimulationConfig) -> None:
         if self.database_type is DatabaseType.POSTGRES:
@@ -70,7 +70,7 @@ class NewSimulationFiles:
     def _server_config_content(self) -> str:
         lines = ["[server]", "host = localhost", f"port = {self.port}", "", "[database]", f"type = {self.database_type.serialized}"]
         if self.database_type is DatabaseType.FILE:
-            return "\n".join([*lines, f"directory = {self.database_directory}", ""])
+            return "\n".join([*lines, f"directory = {self.results_directory}", ""])
         # the password comes from PGPASSWORD or the password file
         return "\n".join([*lines, "server = localhost", "port = 5432", "username =", "ssl = false", ""])
 

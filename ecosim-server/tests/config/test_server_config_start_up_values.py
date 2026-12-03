@@ -5,7 +5,7 @@ from tests.data.generate_server_config import generate_server_config
 
 
 def test_file_results_show_only_their_directory(tmp_path: Path) -> None:
-    database = generate_server_config(database_type=DatabaseType.FILE, database_directory=tmp_path).database
+    database = generate_server_config(database_type=DatabaseType.FILE, results_directory=tmp_path).database
 
     assert database.start_up_values() == {"Results directory": str(tmp_path)}
 

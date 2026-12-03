@@ -38,7 +38,7 @@ class FileResults:
         if directory.is_file():
             raise NotADirectoryError(f"{directory} is a file. Pass its folder {directory.parent}.")
         if not directory.is_dir():
-            raise FileNotFoundError(f"{directory} does not exist. Use the --database-directory of the run.")
+            raise FileNotFoundError(f"{directory} does not exist. Use the --results-directory of the run.")
         stored_simulator_names = FileResults._simulator_names_in(directory=directory)
         if not stored_simulator_names:
             raise FileNotFoundError(f"{directory} has no results. There is no {MODULE_PREFIX}<simulator>.jsonl in it.")
@@ -96,7 +96,7 @@ class FileResults:
             return []
         return [
             f"{self.directory} contains {run_count} runs. The table shows the last run. "
-            + "Delete the folder before a run or use a separate --database-directory per run.",
+            + "Delete the folder before a run or use a separate --results-directory per run.",
         ]
 
     def _state(self) -> SimulationState | None:

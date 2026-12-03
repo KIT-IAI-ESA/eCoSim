@@ -12,7 +12,7 @@ from tests.data.generate_server_config import generate_server_config
 
 
 def test_a_server_thread_that_fails_after_a_shutdown_counts_as_stopped_by_a_signal(tmp_path: Path) -> None:
-    server_config = generate_server_config(port=get_free_port(), database_type=DatabaseType.FILE, database_directory=tmp_path)
+    server_config = generate_server_config(port=get_free_port(), database_type=DatabaseType.FILE, results_directory=tmp_path)
     simulation_config = generate_simulation_config(clients=[generate_client_simulator_config(simulator_name="house")])
     server = Server(
         _simulation_config=simulation_config,

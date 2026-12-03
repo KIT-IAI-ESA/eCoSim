@@ -38,7 +38,7 @@ def test_a_simulation_shows_its_newest_run(tmp_path: Path, capsys: pytest.Captur
 
 def test_the_newest_run_comes_before_result_files_in_the_results_directory(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     simulation = create_simulation(directory=tmp_path / "building")
-    # as a server started manually with --database-directory building/results writes them
+    # as a server started manually with --results-directory building/results writes them
     write_results(directory=simulation / "results", steps=5)
     newest = write_results(directory=simulation / "results" / "2026-11-16_09-30-12", steps=3)
 

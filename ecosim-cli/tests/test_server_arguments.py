@@ -75,7 +75,7 @@ def test_the_options_of_the_command_reach_the_server_with_the_same_values(tmp_pa
             simulation=command_line.simulation,
             run_options=command_line.run_options,
             port=4321,
-            database_directory=tmp_path / "results",
+            results_directory=tmp_path / "results",
         ),
     )
 
@@ -97,7 +97,7 @@ def test_the_results_go_to_files_unless_the_server_config_sets_a_type(tmp_path: 
             simulation=command_line.simulation,
             run_options=command_line.run_options,
             port=4321,
-            database_directory=tmp_path,
+            results_directory=tmp_path,
         ),
     )
     with (simulation / "server" / "preferences.ini").open("a", encoding="utf-8") as server_config:
@@ -108,7 +108,7 @@ def test_the_results_go_to_files_unless_the_server_config_sets_a_type(tmp_path: 
             simulation=command_line.simulation,
             run_options=command_line.run_options,
             port=4321,
-            database_directory=tmp_path,
+            results_directory=tmp_path,
         ),
     )
 
