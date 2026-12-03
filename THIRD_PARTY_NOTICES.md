@@ -9,6 +9,10 @@ Built with the [IDEAS library](https://github.com/open-ideas/IDEAS): `house.fmu`
 `ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux` and in the `windows` folder
 next to it.
 
+Both `weather.fmu` files carry the weather file `USA_IL_Chicago-OHare.Intl.AP.725300_TMY3.mos`, which
+comes unchanged from the IDEAS library, folder `IDEAS/Resources/weatherdata`. Its header names
+`NREL TMY Data Set (2008)` for Chicago O'Hare International Airport as the source of the data.
+
 ```text
 Modelica IDEAS Library. Copyright (c) 1998-2025 Modelica Association, KU Leuven, 3E and
 contributors. All rights reserved.
