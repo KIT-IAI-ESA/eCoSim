@@ -1,11 +1,12 @@
 import argparse
 import dataclasses
 import os
-import socket
 from datetime import datetime
 from pathlib import Path
 from typing import Sequence
 
+from ecosim_common.communication.channel.connection_address import ConnectionAddress
+from ecosim_common.communication.socket.tcp_socket import TCPSocket
 from ecosim_common.config.app_config import AppConfigParameter
 from ecosim_common.config.argument_parser import EcosimArgumentParser
 from ecosim_common.tech.port_utils import get_free_port
@@ -81,21 +82,12 @@ def _reason_not_to_start(options: argparse.Namespace, simulation: SimulationDire
     # with --duration the check reports an unreadable delta_t
     if run_options.steps is None and options.duration is None and setup is not None and "steps" not in setup:
         return f'set the length of the run with --steps or --duration, or add "steps" to setup in {simulation.simulation_config}'
-    if options.port is not None and _is_in_use(port=options.port):
+    if options.port is not None and not TCPSocket.can_bind(connection_address=ConnectionAddress(ip="localhost", port=options.port)):
         return f"localhost:{options.port} is in use. Leave out --port to get a free one"
     if options.results is not None and RunDirectory(path=Path(options.results)).has_a_run() and not run_options.restore:
         how_to_go_on = "Choose another folder with --results, or continue that run with --restore-simulation-run"
         return f"{options.results} already contains the results of a run. {how_to_go_on}"
     return None
-
-
-def _is_in_use(port: int) -> bool:
-    with socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM) as probe:
-        try:
-            probe.bind(("localhost", port))
-        except OSError:
-            return True
-    return False
 
 
 def _run_directory(options: argparse.Namespace, simulation: SimulationDirectory) -> RunDirectory:

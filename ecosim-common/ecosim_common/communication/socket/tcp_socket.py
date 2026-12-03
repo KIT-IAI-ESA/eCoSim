@@ -73,6 +73,16 @@ class TCPSocket(ESPChannel, ShutdownListener):
             # SO_REUSEADDR allows rebinding immediately, e.g. after a server restart.
             internal_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 
+    @staticmethod
+    def can_bind(connection_address: ConnectionAddress) -> bool:
+        with socket.socket(family=socket.AF_INET, type=socket.SOCK_STREAM) as internal_socket:
+            TCPSocket._setup_internal_socket(internal_socket)
+            try:
+                internal_socket.bind((connection_address.ip, connection_address.port))
+            except OSError:
+                return False
+        return True
+
     def _has_internal_socket_peer(self) -> bool:
         try:
             self._internal_socket.getpeername()
