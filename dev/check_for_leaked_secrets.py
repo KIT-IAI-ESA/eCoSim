@@ -33,8 +33,8 @@ def run_precommit_hook(hook: str) -> int:
 
 
 def find_new_leaks() -> List[Leak]:
-    run_precommit_hook(REPORT_HOOK)
     try:
+        run_precommit_hook(REPORT_HOOK)
         return list(json.loads(REPORT_PATH.read_text(encoding="utf-8")))
     finally:
         REPORT_PATH.unlink(missing_ok=True)
