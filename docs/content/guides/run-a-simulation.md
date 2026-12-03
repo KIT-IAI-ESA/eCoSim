@@ -105,6 +105,9 @@ The run folder then has only the logs and the copy of `simulation.json`. Options
 uv run ecosim run building --steps 100 --database-type postgres -- --database-schema run_2
 ```
 
+The database does not have to exist before the first run. The server creates it when it is missing, if the
+PostgreSQL user is allowed to create databases. If not, create the database once by hand.
+
 Each PostgreSQL run needs its own schema. The server stops if the schema exists from an earlier run. Use a new
 name with `--database-schema` or replace the old results with `--database-drop-existing-schema`. To read the
 results, see [Results in PostgreSQL](results.md#results-in-postgresql).
