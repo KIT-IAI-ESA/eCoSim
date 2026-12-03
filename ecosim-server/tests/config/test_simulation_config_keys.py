@@ -25,6 +25,14 @@ def test_a_complete_config_has_no_problems() -> None:
     )
 
 
+def test_a_simulator_without_a_name_is_named_by_its_index() -> None:
+    raw_config = {**_a_complete_config(), "simulators": [{"model": "weather", "interfaces": []}]}
+
+    assert missing_key_problems(raw_config=raw_config, simulation_config_file=FILE, has_step_size_override=False, has_steps_override=False) == [
+        f'{FILE}: the simulator at index 0 has no key "name".',
+    ]
+
+
 def test_every_missing_key_is_listed_with_the_file() -> None:
     raw_config: dict[str, Any] = {"simulators": []}
 
@@ -110,13 +118,52 @@ def test_a_misspelled_start_date_next_to_start_date_gets_no_default_start() -> N
     assert warning.endswith("Did you mean start_date?")
 
 
-def test_an_unknown_key_is_warned_once_with_the_number_of_entries_that_have_it() -> None:
+def test_an_unknown_key_is_warned_once_per_simulator_with_the_number_of_entries_that_have_it() -> None:
     weather = create_simulator("weather", {**create_output("T_out"), "shortname": "T"}, {**create_output("wind"), "shortname": "v"})
     raw_config = {**_a_complete_config(), "simulators": [weather], "comment": "first try"}
 
     assert unknown_key_warnings(raw_config=raw_config, simulation_config_file=FILE) == [
         f'{FILE} has the unknown key "comment".',
-        f'{FILE}: 2 interfaces have the unknown key "shortname".',
+        f'{FILE}: simulator weather: 2 interfaces have the unknown key "shortname".',
+    ]
+
+
+def test_the_same_unknown_key_in_two_simulators_is_warned_for_each_of_them() -> None:
+    weather = create_simulator("weather", {**create_output("T_out"), "shortname": "T"})
+    house = create_simulator("house", {**create_input("T_out", simulator="0", interface="T_out", interfce="T_out"), "shortname": "T"})
+    raw_config = {**_a_complete_config(), "simulators": [weather, house]}
+
+    assert unknown_key_warnings(raw_config=raw_config, simulation_config_file=FILE) == [
+        f'{FILE}: simulator weather: 1 interface has the unknown key "shortname".',
+        f'{FILE}: simulator house: 1 interface has the unknown key "shortname".',
+        f'{FILE}: simulator house: 1 connection has the unknown key "interfce". Did you mean interface?',
+    ]
+
+
+def test_an_unknown_key_of_a_simulator_is_warned_with_the_name_of_the_simulator() -> None:
+    weather = {**create_simulator("weather", create_output("T_out")), "modle": "weather.fmu"}
+    raw_config = {**_a_complete_config(), "simulators": [weather]}
+
+    assert unknown_key_warnings(raw_config=raw_config, simulation_config_file=FILE) == [
+        f'{FILE}: simulator weather has the unknown key "modle". Did you mean model?',
+    ]
+
+
+@pytest.mark.parametrize("simulators", ["weather", ["weather"]])
+def test_simulators_that_are_not_a_list_of_objects_give_no_unknown_key_warning(simulators: Any) -> None:
+    raw_config = {**_a_complete_config(), "simulators": simulators}
+
+    assert unknown_key_warnings(raw_config=raw_config, simulation_config_file=FILE) == []
+
+
+def test_an_unknown_key_of_a_logical_delay_or_its_output_connection_is_warned_with_the_file_only() -> None:
+    delay = {**create_logical_delay("house", "T_out"), "dely": "2"}
+    delay["output_connections"][0]["start_valu"] = "20.0"
+    raw_config = {**_a_complete_config(), "logical_delays": [delay]}
+
+    assert unknown_key_warnings(raw_config=raw_config, simulation_config_file=FILE) == [
+        f'{FILE}: 1 logical delay has the unknown key "dely". Did you mean delay?',
+        f'{FILE}: 1 output connection has the unknown key "start_valu". Did you mean start_value?',
     ]
 
 
@@ -125,7 +172,7 @@ def test_report_of_older_versions_is_warned_with_the_note_that_every_interface_i
     raw_config = {**_a_complete_config(), "simulators": [weather]}
 
     assert unknown_key_warnings(raw_config=raw_config, simulation_config_file=FILE) == [
-        f'{FILE}: 1 interface has the unknown key "report". Every input and output goes into the results anyway.',
+        f'{FILE}: simulator weather: 1 interface has the unknown key "report". Every input and output goes into the results anyway.',
     ]
 
 
