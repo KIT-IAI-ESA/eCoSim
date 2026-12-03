@@ -25,7 +25,6 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "art==6.5",
     "ecosim-common==0.14.0",
     "ecosim-common-fmpy==0.14.0",
     "fmpy==0.3.30",
@@ -87,8 +86,6 @@ module = [
     # Ignore fmpy library (not typed)
     "fmpy",
     "fmpy.*",
-    # Ignore art library (not typed)
-    "art",
     "lxml",
     # mypy_path includes the sources of ecosim-common, so its untyped imports need the same overrides
     "cloudpickle",

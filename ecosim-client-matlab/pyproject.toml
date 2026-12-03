@@ -24,7 +24,6 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "art==6.5",
     "ecosim-common==0.14.0",
     "pydantic==2.13.4",
 ]
@@ -86,8 +85,6 @@ module = [
     # Ignore fmpy library (not typed)
     "fmpy",
     "fmpy.*",
-    # Ignore fmpy library (not typed)
-    "art",
     # Ignore matlab (not available in the CI)
     "matlab",
     "matlab.engine",
