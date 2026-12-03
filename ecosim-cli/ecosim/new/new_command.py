@@ -98,7 +98,7 @@ def _server_parameters() -> list[AppConfigParameter]:
             help_text="Where the results go, written to type in the [database] section of the server config.",
         ),
         dataclasses.replace(
-            server_parameter(name="database-directory"),
+            server_parameter(name="results-directory"),
             default_value="results/manual",
             help_text="The folder for the result files of a server started manually. ecosim run writes each run to its own folder in results.",
         ),
@@ -123,7 +123,7 @@ def main(passed_arguments: Sequence[str]) -> int:
     new_simulation_files = NewSimulationFiles(
         port=options.port,
         database_type=DatabaseType.of(options.database_type),
-        database_directory=options.database_directory,
+        results_directory=options.results_directory,
     )
     new_simulation_files.write(
         simulation=simulation,

@@ -32,7 +32,7 @@ class ServerSideCheck:
     ) -> ServerSideCheck:
         checked_run = dataclasses.replace(run_options, steps=simulation_config_check.steps_for_the_check(run_options=run_options))
         arguments = CLIArguments(
-            passed_arguments=server_arguments(simulation=simulation, run_options=checked_run, port=port, database_directory=simulation.results),
+            passed_arguments=server_arguments(simulation=simulation, run_options=checked_run, port=port, results_directory=simulation.results),
         )
         findings = Findings()
         server_config = _load_server_config_or_add_problem(arguments=arguments, simulation=simulation, findings=findings)

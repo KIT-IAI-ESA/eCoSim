@@ -14,7 +14,7 @@ DATABASE_PARAMETERS = (
         + f"If neither sets it, {DatabaseType.POSTGRES.serialized}.",
     ),
     AppConfigParameter(
-        name="database-directory",
+        name="results-directory",
         group=RESULTS,
         metavar="FOLDER",
         help_text=f"The folder for the result files of --database-type {DatabaseType.FILE.serialized}. Overrides directory in the "

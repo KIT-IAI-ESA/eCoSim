@@ -30,7 +30,7 @@ def generate_file_based_repositories(
         server_config=generate_server_config(
             communication_protocol=communication_protocol,
             database_type=DatabaseType.FILE,
-            database_directory=directory,
+            results_directory=directory,
         ),
     )
 

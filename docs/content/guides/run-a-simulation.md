@@ -169,7 +169,7 @@ For a run on several machines, start the server and each client yourself. In `bu
 # terminal 1
 uv run --project .. ecosim-server --server-config server/preferences.ini \
     --simulation-config server/simulation.json --steps 100 \
-    --database-type file --database-directory results/manual
+    --database-type file --results-directory results/manual
 # terminal 2
 for module in house occupancy weather; do
     uv run --project .. ecosim-client-fmu-v2 --config-file "modules/$module/preferences.ini" &

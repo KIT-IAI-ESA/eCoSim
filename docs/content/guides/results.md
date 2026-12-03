@@ -11,7 +11,7 @@ description: Look at the results of a run, write them to a CSV file, or read the
 ## What a run stores
 
 `ecosim run` writes the results to the run folder, like `building/results/2026-11-14_15-13-51`. A server that you
-start manually writes the same files to its `--database-directory`.
+start manually writes the same files to its `--results-directory`.
 
 | File | Content |
 | --- | --- |
@@ -121,12 +121,12 @@ On an HPC cluster, read the results while the PostgreSQL server of the job runs,
 
 ## More than one run in a folder
 
-The server adds a run to the files that are already in its `--database-directory`. With `ecosim run` this does not
+The server adds a run to the files that are already in its `--results-directory`. With `ecosim run` this does not
 happen. If you start the server yourself twice with the same folder, `ecosim results` shows the last run and prints
 a warning:
 
 ```text
-results contains 2 runs. The table shows the last run. Delete the folder before a run or use a separate --database-directory per run.
+results contains 2 runs. The table shows the last run. Delete the folder before a run or use a separate --results-directory per run.
 ```
 
 ## The stored format

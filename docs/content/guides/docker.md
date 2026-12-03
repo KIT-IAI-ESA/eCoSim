@@ -171,7 +171,7 @@ results end up.
 ### file
 
 - `type=file` and `directory=/results` in `server_config.ini` select the file based repositories. The
-  `[database]` section needs no other key for that. `--database-type=file` and `--database-directory=...` do
+  `[database]` section needs no other key for that. `--database-type=file` and `--results-directory=...` do
   the same on the command line.
 - The repositories append to their files, so a second run adds its results to the ones that are
   already there. Delete `results` in between to start clean.

@@ -19,7 +19,7 @@ from tests.new.simulation_models import create_model
 
 def _write(simulation: Path, models: list[SimulationModel]) -> None:
     length = SimulationLength(step_size_in_ms=900_000, steps=96, start_date=datetime(2024, 1, 1, tzinfo=UTC), defaults=())
-    NewSimulationFiles(port=1234, database_type=DatabaseType.FILE, database_directory="results").write(
+    NewSimulationFiles(port=1234, database_type=DatabaseType.FILE, results_directory="results").write(
         simulation=SimulationDirectory.of_path(path=simulation),
         models=models,
         new_simulation_config=NewSimulationConfig(
