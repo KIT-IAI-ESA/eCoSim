@@ -79,7 +79,6 @@ disallow_untyped_defs = true
 [[tool.mypy.overrides]]
 module = [
     # mypy_path includes the sources of ecosim-common, so its untyped imports need the same overrides
-    "art",
     "cloudpickle",
     "cloudpickle.*",
     "dask",

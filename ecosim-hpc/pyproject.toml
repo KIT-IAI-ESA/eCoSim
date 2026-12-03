@@ -99,8 +99,6 @@ module = [
     # Ignore fmpy library (not typed)
     "fmpy",
     "fmpy.*",
-    # Ignore art library (not typed)
-    "art",
     # Ignore matlab (not available in the CI)
     "matlab",
     "matlab.engine",
