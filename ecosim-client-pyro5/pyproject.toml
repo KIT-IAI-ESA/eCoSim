@@ -29,7 +29,6 @@ dependencies = [
     "ecosim-common==0.14.0",
     "pydantic==2.13.4",
     "Pyro5==5.15",
-    "pandapower>=3.4.0",
 ]
 
 [project.scripts]
