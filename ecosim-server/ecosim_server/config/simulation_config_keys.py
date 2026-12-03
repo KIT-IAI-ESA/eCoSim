@@ -43,13 +43,39 @@ def unknown_key_warnings(raw_config: dict[str, Any], simulation_config_file: Pat
     return [
         *unknown_key_warnings_of_object(where=str(file), raw_object=raw_config, read_keys=TOP_LEVEL_KEYS),
         *[_setup_warning(file=file, key=key, setup=setup) for key in setup if key not in SETUP_KEYS],
-        *_entry_warnings(file=file, entries_by_noun=_entries_by_noun(raw_config=raw_config)),
+        *_warnings_of_simulators(file=file, simulators=raw_config["simulators"]),
+        *_warnings_of_logical_delays(file=file, logical_delays=raw_config["logical_delays"]),
     ]
 
 
-def _entry_warnings(file: Path, entries_by_noun: dict[str, list[dict[str, Any]]]) -> list[str]:
+def _warnings_of_simulators(file: Path, simulators: Any) -> list[str]:
+    if not isinstance(simulators, list):
+        return []
+    return [
+        warning
+        for index, simulator in enumerate(simulators)
+        if isinstance(simulator, dict)
+        for warning in _simulator_warnings(where=f"{file}: {_simulator_name_or_index(simulator=simulator, index=index)}", simulator=simulator)
+    ]
+
+
+def _simulator_warnings(where: str, simulator: dict[str, Any]) -> list[str]:
+    interfaces = _entries_of(value=simulator.get("interfaces"))
+    connections = [connection for interface in interfaces for connection in _entries_of(value=interface.get("connected_to"))]
+    return [
+        *unknown_key_warnings_of_object(where=where, raw_object=simulator, read_keys=("name", "model", "interfaces")),
+        *_entry_warnings(where=where, entries_by_noun={"interface": interfaces, "connection": connections}),
+    ]
+
+
+def _warnings_of_logical_delays(file: Path, logical_delays: Any) -> list[str]:
+    delays = _entries_of(value=logical_delays)
+    output_connections = [connection for delay in delays for connection in _entries_of(value=delay.get("output_connections"))]
+    return _entry_warnings(where=str(file), entries_by_noun={"logical delay": delays, "output connection": output_connections})
+
+
+def _entry_warnings(where: str, entries_by_noun: dict[str, list[dict[str, Any]]]) -> list[str]:
     read_keys_by_noun = {
-        "simulator": ("name", "model", "interfaces"),
         "interface": ("name", "type", "unit", "description", "required", "connected_to"),
         "connection": ("simulator", "interface", "delay_path"),
         "logical delay": ("delay", "output_connections"),
@@ -59,12 +85,12 @@ def _entry_warnings(file: Path, entries_by_noun: dict[str, list[dict[str, Any]]]
     hints_by_noun = {"interface": {"report": "Every input and output goes into the results anyway."}}
     return [
         warning
-        for noun, read_keys in read_keys_by_noun.items()
+        for noun, entries in entries_by_noun.items()
         for warning in unknown_key_warnings_of_entries(
-            where=str(file),
+            where=where,
             noun=noun,
-            entries=entries_by_noun[noun],
-            read_keys=read_keys,
+            entries=entries,
+            read_keys=read_keys_by_noun[noun],
             hints=hints_by_noun.get(noun),
         )
     ]
@@ -74,19 +100,6 @@ def _setup_warning(file: Path, key: str, setup: dict[str, Any]) -> str:
     starts_at_the_default = closest_name(name=key, known_names=SETUP_KEYS) == "start_date" and "start_date" not in setup
     default = f" Without it the run starts at {datetime.fromisoformat(DEFAULT_START_DATE):%Y-%m-%d %H:%M} UTC." if starts_at_the_default else ""
     return f'{file}: setup has the unknown key "{key}".{did_you_mean(name=key, known_names=SETUP_KEYS)}{default}'
-
-
-def _entries_by_noun(raw_config: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
-    simulators = _entries_of(value=raw_config["simulators"])
-    interfaces = [interface for simulator in simulators for interface in _entries_of(value=simulator.get("interfaces"))]
-    delays = _entries_of(value=raw_config["logical_delays"])
-    return {
-        "simulator": simulators,
-        "interface": interfaces,
-        "connection": [connection for interface in interfaces for connection in _entries_of(value=interface.get("connected_to"))],
-        "logical delay": delays,
-        "output connection": [connection for delay in delays for connection in _entries_of(value=delay.get("output_connections"))],
-    }
 
 
 def _entries_of(value: Any) -> list[dict[str, Any]]:
@@ -131,7 +144,7 @@ def _whole_number_problems(file: Path, setup: dict[str, Any], key: str, how_to_a
 def _simulator_problems(file: Path, simulator: Any, index: int) -> list[str]:
     if not isinstance(simulator, dict):
         return []
-    where = f"simulator {simulator['name']}" if "name" in simulator else f"the simulator at index {index}"
+    where = _simulator_name_or_index(simulator=simulator, index=index)
     problems = [f'{file}: {where} has no key "{key}".' for key in ("name", "model", "interfaces") if key not in simulator]
     interfaces = simulator.get("interfaces")
     if isinstance(interfaces, list):
@@ -141,6 +154,10 @@ def _simulator_problems(file: Path, simulator: Any, index: int) -> list[str]:
             for problem in _interface_problems(interface=interface, index=interface_index)
         ]
     return problems
+
+
+def _simulator_name_or_index(simulator: dict[str, Any], index: int) -> str:
+    return f"simulator {simulator['name']}" if "name" in simulator else f"the simulator at index {index}"
 
 
 def _interface_problems(interface: Any, index: int) -> list[str]:
