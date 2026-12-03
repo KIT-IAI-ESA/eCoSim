@@ -16,7 +16,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pre-commit==4.6.0",
     "mypy==2.3.0",

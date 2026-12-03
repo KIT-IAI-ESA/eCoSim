@@ -15,5 +15,5 @@
 
 ## Dev
 - you need to install the library for your Matlab version
-  - e.g.: `uv sync --extra dev --extra R2024b`
+  - e.g.: `uv sync --extra R2024b`
     - in the future, other Matlab version may be supported

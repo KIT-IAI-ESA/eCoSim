@@ -24,10 +24,10 @@ ecosim-<name>/
 
 ## 2. `dev/config.py`
 
-Add it to `SUBPROJECTS`, with the extras to sync:
+Add it to `SUBPROJECTS`, with the extras to sync, usually none:
 
 ```python
-(REPO_ROOT / "ecosim-<name>", ["dev"]),
+(REPO_ROOT / "ecosim-<name>", []),
 ```
 
 `dev/sync_projects.py`, `dev/init_dev.py`, `dev/run_unit_tests.py` and `dev/bump_version.py` go through this list.

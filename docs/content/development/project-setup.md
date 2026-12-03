@@ -10,11 +10,10 @@
         - `'uv' is not on PATH`: install `uv` as described above and open a new terminal
 - **or** do everything manually
     - sync every subproject listed in `SUBPROJECTS` in `dev/config.py`, which also creates its `.venv`
-        - e.g. `cd ecosim-common && uv sync --extra dev`
-        - `integration-tests` and `ecosim-test-common` have no `dev` extra: `uv sync`
+        - e.g. `cd ecosim-common && uv sync`, which installs the test tools of the `dev` group as well
         - `python dev/sync_projects.py` does this for all of them, including the project root
     - install general dependencies
-      - (within project root folder) `uv sync --extra dev`
+      - (within project root folder) `uv sync`
     - install pre-commit hook
       - (within project root folder) `uv run pre-commit install`
 

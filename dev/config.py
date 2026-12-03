@@ -9,17 +9,17 @@ from typing import List, Sequence
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 SUBPROJECTS: List[tuple[Path, List[str]]] = [
-    (REPO_ROOT / "ecosim-common", ["dev"]),
-    (REPO_ROOT / "ecosim-common-fmpy", ["dev"]),
-    (REPO_ROOT / "ecosim-server", ["dev"]),
+    (REPO_ROOT / "ecosim-common", []),
+    (REPO_ROOT / "ecosim-common-fmpy", []),
+    (REPO_ROOT / "ecosim-server", []),
     (REPO_ROOT / "integration-tests", []),
-    (REPO_ROOT / "ecosim-client-fmu-v2", ["dev"]),
-    (REPO_ROOT / "ecosim-client-fmu-v3", ["dev"]),
-    (REPO_ROOT / "ecosim-client-matlab", ["dev"]),
-    (REPO_ROOT / "ecosim-hpc", ["dev"]),
-    (REPO_ROOT / "ecosim-client-pyro5", ["dev"]),
-    (REPO_ROOT / "ecosim-client-python", ["dev"]),
-    (REPO_ROOT / "ecosim-cli", ["dev"]),
+    (REPO_ROOT / "ecosim-client-fmu-v2", []),
+    (REPO_ROOT / "ecosim-client-fmu-v3", []),
+    (REPO_ROOT / "ecosim-client-matlab", []),
+    (REPO_ROOT / "ecosim-hpc", []),
+    (REPO_ROOT / "ecosim-client-pyro5", []),
+    (REPO_ROOT / "ecosim-client-python", []),
+    (REPO_ROOT / "ecosim-cli", []),
     (REPO_ROOT / "ecosim-test-common", []),
 ]
 

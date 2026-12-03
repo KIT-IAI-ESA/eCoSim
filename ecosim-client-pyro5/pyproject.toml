@@ -42,7 +42,7 @@ Changelog = "https://ecosim.easimov.com/docs/development/release-history"
 [tool.uv.sources]
 ecosim-common = { path = "../ecosim-common", editable = true }
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pytest==9.1.1",
     "pytest-cov==7.1.0",

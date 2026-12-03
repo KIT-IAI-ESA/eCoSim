@@ -21,8 +21,10 @@ def project_table(project: Path) -> dict[str, Any]:
 
 
 def internal_pins(project: Path) -> list[str]:
-    table = project_table(project)
-    requirements = chain(table.get("dependencies", []), *table.get("optional-dependencies", {}).values())
+    document = tomllib.loads(read_pyproject(project))
+    table = document["project"]
+    groups = chain(table.get("optional-dependencies", {}).values(), document.get("dependency-groups", {}).values())
+    requirements = chain(table.get("dependencies", []), *groups)
     # "ecosim-cli==", "ecosim-common==" and "ecosim-server[pandas]=="
     return [requirement for requirement in requirements if requirement.startswith("ecosim")]
 

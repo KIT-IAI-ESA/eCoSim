@@ -34,6 +34,8 @@ dependencies = [
 [project.optional-dependencies]
 pyro5 = ["ecosim-client-pyro5==0.14.0"]
 pandas = ["ecosim-server[pandas]==0.14.0"]
+
+[dependency-groups]
 dev = [
     "ecosim-test-common==0.14.0",
     "mypy==2.3.0",
