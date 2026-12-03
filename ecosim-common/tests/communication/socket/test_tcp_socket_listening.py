@@ -1,6 +1,7 @@
 import errno
 import queue
 import socket
+import sys
 import threading
 from typing import Iterator
 
@@ -54,6 +55,23 @@ def test_a_busy_port_shows_the_address() -> None:
             busy_listener.listen_on_connection_loop_async(channel_handler=ignore_connection)
 
     assert str(error.value.strerror).startswith(f"Cannot listen on {busy_address}: ")
+
+
+def test_a_busy_port_cannot_be_bound() -> None:
+    with socket.create_server((LOOPBACK_IP, 0)) as occupant:
+        busy_address = ConnectionAddress(ip=LOOPBACK_IP, port=occupant.getsockname()[1])
+
+        assert not TCPSocket.can_bind(connection_address=busy_address)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows may refuse exclusive use of a port right after a connection on it closed")
+def test_a_port_that_a_closed_connection_just_used_can_be_bound(address: ConnectionAddress) -> None:
+    with socket.create_server((address.ip, address.port)) as occupant, socket.create_connection(occupant.getsockname()):
+        connection, _ = occupant.accept()
+        # the end that closes first keeps the port for a while
+        connection.close()
+
+    assert TCPSocket.can_bind(connection_address=address)
 
 
 def test_second_listen_call_changes_nothing(listener: TCPSocket) -> None:

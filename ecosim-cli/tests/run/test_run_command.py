@@ -109,6 +109,17 @@ def test_a_port_in_use_is_a_usage_error(simulation: Path, capsys: pytest.Capture
     assert error_line == f"ecosim run: error: localhost:{port} is in use. Leave out --port to get a free one"
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows may refuse exclusive use of a port right after a connection on it closed")
+def test_a_run_takes_a_port_that_a_closed_connection_just_used(simulation: Path) -> None:
+    port = get_free_port()
+    with socket.create_server(("localhost", port)) as listener, socket.create_connection(listener.getsockname()):
+        connection, _ = listener.accept()
+        # the end that closes first keeps the port for a while
+        connection.close()
+
+    assert main(passed_arguments=[str(simulation), "--steps", "2", "--port", str(port)]) == ShutdownManager.SUCCESS_EXIT_CODE
+
+
 def test_a_results_directory_with_a_run_is_not_run_into_again(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:
     results = simulation / "results" / "first"
     results.mkdir(parents=True)
