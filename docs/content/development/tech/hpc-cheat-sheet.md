@@ -64,5 +64,8 @@ writes. In `examples/building_hpc`:
 - `--scheduler-file` sets another path than `scheduler.json` in the current directory; if the file is
   missing, the command stops right away with an error
 - `--server-config`, `--simulation-config` and `--simulator-dir` must point at real files, as in batch mode
-- a scheduler serves one run: a second run against it hangs, even with new workers, so stop the scheduler and
-  the workers and start new ones
+- the scheduler and the workers can stay for more runs: start the command again when a run has ended
+- after a change to a Python model, start new workers: a worker keeps the model code it has loaded
+- after a Ctrl-C or a kill while the server still waited for its clients, and after a `kill -9`, stop the
+  scheduler and the workers and start new ones: the clients of the stopped run are still in the workers,
+  and the next run would hang or use them without a warning

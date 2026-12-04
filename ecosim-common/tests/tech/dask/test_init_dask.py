@@ -12,6 +12,9 @@ import pytest
 from distributed import Client
 from ecosim_common.communication.dask.dask_logging_plugin import DaskLoggingPlugin
 from ecosim_common.tech.dask.init_dask import init_dask
+from ecosim_common.tech.dask.shutdown_dask import shutdown_dask_workers
+from ecosim_common.tech.dask.worker_thread import on_worker_thread
+from ecosim_common.tech.shutdown_manager import ShutdownManager
 from pytest_mock import MockerFixture
 
 
@@ -45,3 +48,13 @@ def test_the_logging_plugin_initializes_the_logger_of_its_worker(mocker: MockerF
     init_logger = mocker.patch("ecosim_common.communication.dask.dask_logging_plugin.init_logger")
     DaskLoggingPlugin(log_level=logging.DEBUG).setup(worker=mocker.MagicMock())
     init_logger.assert_called_once_with(logging.DEBUG)
+
+
+def test_init_dask_clears_the_shutdown_an_earlier_run_left_in_the_workers(dask_client: Client) -> None:
+    shutdown_dask_workers(dask_client)
+
+    init_dask(log_level=logging.DEBUG, client=dask_client)
+
+    shut_down_workers = dask_client.run(on_worker_thread(ShutdownManager().is_shutdown))
+    assert shut_down_workers
+    assert not any(shut_down_workers.values()), f"Some workers are still shut down: {shut_down_workers}"

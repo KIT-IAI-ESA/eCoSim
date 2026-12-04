@@ -20,11 +20,9 @@ class ServerTimeMeasurement:
     ) -> None:
         self._start_times: ESPMap[ServerTimeMeasurementType, datetime] = ESPMap.of_type(
             map_type=ESPStructureType.THREAD if protocol == CommunicationProtocol.TCP_SOCKET else ESPStructureType.DASK_VARIABLE,
-            dask_name="server_measurements_start_time",
         )
         self._end_times: ESPMap[ServerTimeMeasurementType, datetime] = ESPMap.of_type(
             map_type=ESPStructureType.THREAD if protocol == CommunicationProtocol.TCP_SOCKET else ESPStructureType.DASK_VARIABLE,
-            dask_name="server_measurements_end_time",
         )
 
     def set_start(
