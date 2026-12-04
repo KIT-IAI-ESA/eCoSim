@@ -1,7 +1,7 @@
 <div align="center">
 
 <h1>
-<img alt="eCoSim" src="docs/static/img/readme/wordmark-band.png" width="100%">
+<img alt="eCoSim" src="docs/readme-images/wordmark-band.png" width="100%">
 </h1>
 
 A co-simulation framework for energy systems.
@@ -73,7 +73,7 @@ how to use your own FMUs.
 
 A real run of the three commands, with the waits shortened.
 
-<img alt="The three commands of the quick start in a terminal" src="docs/static/img/readme/quick-start.svg" width="100%">
+<img alt="The three commands of the quick start in a terminal" src="docs/readme-images/quick-start.svg" width="100%">
 
 ## Documentation
 

@@ -6,7 +6,6 @@ const repository = "https://github.com/KIT-IAI-ESA/eCoSim";
 
 const config: Config = {
   title: "eCoSim",
-  tagline: "Co-Simulation Framework for Energy Systems",
   favicon: "img/favicon.ico",
 
   future: {
@@ -34,7 +33,6 @@ const config: Config = {
         hashed: true,
         indexBlog: false,
         docsDir: "content",
-        docsRouteBasePath: "/",
         highlightSearchTermsOnTargetPage: true,
       },
     ],
@@ -49,7 +47,6 @@ const config: Config = {
           routeBasePath: "docs",
           sidebarPath: "./sidebars.ts",
           editUrl: `${repository}/edit/main/docs/`,
-          numberPrefixParser: false,
         },
         blog: false,
         theme: {
@@ -64,7 +61,6 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     navbar: {
-      title: "eCoSim",
       items: [
         {
           href: "https://easimov.cloud.iai.kit.edu",

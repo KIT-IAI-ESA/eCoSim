@@ -56,9 +56,7 @@ flowchart TD
   run. Its check reads the config files with the readers of the server and the clients
 - `integration-tests` depends on all of them, which is why it is excluded from `dev/run_unit_tests.py`
 
-Every internal dependency is pinned to the exact version (`ecosim-common==0.14.0`) and resolved
-from the working tree through `[tool.uv.sources]` with `editable = true`. A version bump therefore
-has to happen in every `pyproject.toml` at once.
+Every internal dependency is pinned to the exact version, see [Dependencies](dependencies.md#another-ecosim-package).
 
 ## Module structure
 
