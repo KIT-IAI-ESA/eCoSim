@@ -21,16 +21,36 @@ class ConfigParser:
     ):
         ConfigParser.ensure_file_exists(path)
         self.config_file: Path = path
-        self._config: configparser.ConfigParser = configparser.ConfigParser(interpolation=None)
         try:
-            self._config.read(path)
+            self._config: configparser.ConfigParser = self._config_with_keys_in_lower_case()
         except configparser.DuplicateOptionError as error:
-            raise ConfigParserException(
-                f"{path} has the key {error.option} twice in [{error.section}], the second time in line {error.lineno}. "
-                + "Keys are not case-sensitive.",
-            ) from error
+            raise ConfigParserException(f"{self._key_twice_message(error=error)}. Keys are not case-sensitive.") from error
         except configparser.Error as error:
             raise ConfigParserException(self._unreadable_file_message(error=error)) from error
+
+    def _config_with_keys_in_lower_case(self) -> configparser.ConfigParser:
+        lines = self._lines()
+        while True:
+            config = configparser.ConfigParser(interpolation=None)
+            try:
+                config.read_file(lines, source=str(self.config_file))
+                return config
+            except configparser.DuplicateOptionError as error:
+                if error.section != "start_values" or error.lineno is None:
+                    raise
+                # get_section has both start values, here the second one is left out
+                lines[error.lineno - 1] = ""
+
+    def _lines(self) -> list[str]:
+        try:
+            with open(self.config_file) as file:
+                return file.readlines()
+        except OSError:
+            # a file that cannot be opened is read as an empty one, as configparser.read does
+            return []
+
+    def _key_twice_message(self, error: configparser.DuplicateOptionError) -> str:
+        return f"{self.config_file} has the key {error.option} twice in [{error.section}], the second time in line {error.lineno}"
 
     def _unreadable_file_message(self, error: configparser.Error) -> str:
         # configparser shows the file as its repr, like PosixPath('...')
@@ -150,7 +170,10 @@ class ConfigParser:
         """Returns the keys and values of a section with the keys as written."""
         case_keeping_config = configparser.ConfigParser(interpolation=None)
         case_keeping_config.optionxform = str  # type: ignore[assignment, method-assign]
-        case_keeping_config.read(self.config_file)
+        try:
+            case_keeping_config.read(self.config_file)
+        except configparser.DuplicateOptionError as error:
+            raise ConfigParserException(self._key_twice_message(error=error)) from error
         if not case_keeping_config.has_section(section):
             return {}
         return dict(case_keeping_config.items(section))
