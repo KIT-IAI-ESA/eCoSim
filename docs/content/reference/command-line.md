@@ -412,7 +412,7 @@ ecosim-hpc --interactive --server-config server/preferences.ini --simulation-con
 | `--interactive` |  | flag | Connects to a running Dask scheduler instead of starting a cluster with mpirun. |
 | `--scheduler-file FILE` |  | `scheduler.json` | The file the Dask scheduler wrote, used with --interactive. |
 | `--network-interface NAME` |  |  | The network interface of the Dask scheduler and the workers with mpirun, for example ib0. |
-| `--threads-per-worker N` |  | `2` | The threads of each Dask worker with mpirun. A job with one worker needs at least 2. |
+| `--threads-per-worker N` |  | `1` | The threads of each Dask worker with mpirun. |
 
 ## Exit codes
 

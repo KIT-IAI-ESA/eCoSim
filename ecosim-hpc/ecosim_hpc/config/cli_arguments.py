@@ -25,8 +25,7 @@ DASK_CLUSTER = "dask cluster"
 
 class HPCServerCliArguments(CLIArguments):
     DEFAULT_SCHEDULER_FILE: str = "scheduler.json"
-    # the accept loop holds one thread for the whole run, so a single worker needs a second one
-    DEFAULT_THREADS_PER_WORKER: int = 2
+    DEFAULT_THREADS_PER_WORKER: int = 1
 
     def __init__(
         self,
@@ -73,7 +72,7 @@ class HPCServerCliArguments(CLIArguments):
                 default_value=str(cls.DEFAULT_THREADS_PER_WORKER),
                 transform=ConfigParser.positive_whole_number,
                 metavar="N",
-                help_text="The threads of each Dask worker with mpirun. A job with one worker needs at least 2.",
+                help_text="The threads of each Dask worker with mpirun.",
             ),
         ]
 
