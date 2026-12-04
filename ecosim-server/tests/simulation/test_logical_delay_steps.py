@@ -6,7 +6,8 @@ from ecosim_common.communication.data.protocol_interface_value import InterfaceV
 from ecosim_common.simulation.interface_id import InterfaceId
 from ecosim_test_common.test_data.generate_simulation_file import config_file, create_input, create_logical_delay, create_output, create_simulator
 from tests.data.generate_connection_config import single_delay_file
-from tests.simulation.logical_delay_test_setup import run_simulation
+from tests.simulation.history_test_setup import RecordingRepositories
+from tests.simulation.logical_delay_test_setup import StepOutputs, run_simulation
 
 
 def _sent_number(step: int) -> dict[InterfaceId, InterfaceValue]:
@@ -22,6 +23,27 @@ def _received_numbers(directory: Path, delay: int, steps: int) -> List[Interface
         simulation_file=single_delay_file(directory=directory, delay=delay, start_value="-1.0"),
         steps=steps,
         outputs_by_simulator={"sender": _sent_number},
+    )
+    return clients["receiver"].received_inputs("delayed")
+
+
+def _received_numbers_after_restore(
+    directory: Path,
+    delay: int,
+    stored_steps: int,
+    steps: int,
+    sent: StepOutputs = _sent_number,
+) -> List[InterfaceValue]:
+    """The run ends after the stored steps, then new clients restore it and run the other steps."""
+    simulation_file = single_delay_file(directory=directory, delay=delay, start_value="-1.0")
+    repositories = RecordingRepositories()
+    run_simulation(simulation_file=simulation_file, steps=stored_steps, outputs_by_simulator={"sender": sent}, shared_repositories=repositories)
+    clients = run_simulation(
+        simulation_file=simulation_file,
+        steps=steps,
+        outputs_by_simulator={"sender": sent},
+        shared_repositories=repositories,
+        restore=True,
     )
     return clients["receiver"].received_inputs("delayed")
 
@@ -111,3 +133,27 @@ def test_delay_counts_steps_when_the_sender_runs_after_the_receiver(tmp_path: Pa
 
     assert clients["sender"].received_inputs("fed_back") == [500.0, 501.0, 502.0, 503.0, 504.0]
     assert clients["receiver"].received_inputs("delayed") == [-1.0, -1.0, 100.0, 101.0, 102.0]
+
+
+@pytest.mark.parametrize(
+    ("stored_steps", "expected"),
+    [
+        pytest.param(0, [-1.0, -1.0, 100.0, 101.0, 102.0, 103.0], id="no stored step"),
+        pytest.param(1, [-1.0, 100.0, 101.0, 102.0, 103.0], id="fewer stored steps than the delay"),
+        pytest.param(4, [102.0, 103.0], id="more stored steps than the delay"),
+    ],
+)
+def test_restored_run_gets_the_delayed_values_of_a_run_without_the_abort(tmp_path: Path, stored_steps: int, expected: List[InterfaceValue]) -> None:
+    assert _received_numbers_after_restore(directory=tmp_path, delay=2, stored_steps=stored_steps, steps=6) == expected
+
+
+def test_stored_step_that_sent_nothing_holds_the_last_value_after_a_restore(tmp_path: Path) -> None:
+    received = _received_numbers_after_restore(
+        directory=tmp_path,
+        delay=2,
+        stored_steps=4,
+        steps=6,
+        sent=lambda step: {} if step in (1, 2) else _sent_number(step),
+    )
+
+    assert received == [100.0, 103.0]

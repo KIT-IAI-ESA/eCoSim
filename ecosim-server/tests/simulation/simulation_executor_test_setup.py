@@ -113,12 +113,12 @@ def _simulation_config(client_ids: tuple[ClientID, ...], restore: bool) -> Simul
     )
 
 
-def _repositories(simulation_config: SimulationConfig) -> RecordingRepositories:
-    repositories = RecordingRepositories()
+def _repositories(simulation_config: SimulationConfig, shared_repositories: RecordingRepositories | None) -> RecordingRepositories:
+    repositories = shared_repositories if shared_repositories is not None else RecordingRepositories()
     for client_id in simulation_config.client_ids():
         measurements = repositories.measurement_repository(client_id)
         measurements.blocker.set()
-        if simulation_config.restore:
+        if simulation_config.restore and shared_repositories is None:
             # step -1 holds the default values
             measurements.entries.extend(MeasurementEntry(values=values(), timestamp=simulation_config.date_time_for_step(step)) for step in (-1, 0))
     return repositories
@@ -143,6 +143,7 @@ def executor_for_simulation_config(
     reactions_by_client: dict[ClientID, dict[MessageType, MessageReaction]],
     response_timeouts: ResponseTimeouts = ResponseTimeouts(),
     clock: Callable[[], float] = time.monotonic,
+    shared_repositories: RecordingRepositories | None = None,
 ) -> tuple[SimulationExecutor, List[FakeClient]]:
     server_config = generate_server_config()
     communication = ClientCommunication.of(server_config=server_config, simulation_config=simulation_config)
@@ -155,7 +156,7 @@ def executor_for_simulation_config(
         simulation_config=simulation_config,
         server_config=server_config,
         server_state=MagicMock(spec=ServerState),
-        repositories=_repositories(simulation_config),
+        repositories=_repositories(simulation_config=simulation_config, shared_repositories=shared_repositories),
         server_measurement=MagicMock(spec=ServerTimeMeasurement),
         client_communication=communication,
         response_timeouts=response_timeouts,

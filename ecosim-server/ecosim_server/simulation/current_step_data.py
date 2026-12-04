@@ -252,3 +252,10 @@ class CurrentStepLogicalDelayConnection:
         # a step that sends nothing repeats the last value
         self.delayed_values.append(self.delayed_values[-1])
         return self.delayed_values.pop(0)
+
+    def restore(self, stored_values: List[InterfaceValue]) -> None:
+        """Runs through the steps before the restore again, None stands for a step that sent nothing."""
+        for stored_value in stored_values:
+            self.take_next_value()
+            if stored_value is not None:
+                self.delayed_values[-1] = stored_value

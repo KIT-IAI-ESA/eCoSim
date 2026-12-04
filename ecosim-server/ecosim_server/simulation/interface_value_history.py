@@ -5,9 +5,11 @@ from typing import Any, List, Tuple, override
 
 from ecosim_common.communication.data.client_sim_step_data import ClientSimStepData
 from ecosim_common.communication.data.protocol_interface_value import (
+    InterfaceValue,
     ProtocolInterfaceValue,
 )
 from ecosim_common.config.client_id import ClientID
+from ecosim_common.simulation.simulator_interface_id import SimulatorInterfaceId
 from ecosim_common.tech.logger.logger import ESPLogger
 from ecosim_common.tech.shutdown_manager import ShutdownListener, ShutdownManager
 from ecosim_common.tech.structures.esp_map import ESPMap
@@ -184,6 +186,13 @@ class InterfaceValueHistory(ShutdownListener):
             if client.client_id in values_by_client and interface_names <= {value.name for value in values_by_client[client.client_id]}
         ]
         return max(completed_steps, default=-1)
+
+    def values_before_step(self, interface: SimulatorInterfaceId, step: int) -> List[InterfaceValue]:
+        """The value of the interface in each restored step before this one, None for a step that stored none."""
+        entries = self._entries.get_snapshot()
+        client_id = interface.client_id()
+        values_by_step = [entries.get(earlier_step, {}).get(client_id, []) for earlier_step in range(step)]
+        return [next((value.value for value in values if value.name == interface.model_interface_id.interface), None) for values in values_by_step]
 
     def remove_steps_starting_at(self, step: int) -> None:
         """Removes the stored rows of every client from this step on, so a step that runs again is not stored twice."""

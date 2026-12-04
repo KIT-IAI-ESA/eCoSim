@@ -170,7 +170,8 @@ single dispatch point: it sends and awaits each type where it needs it.
 
 `SIMULATION_STEP_BATCH` exists for restoring aborted runs. A restore continues after the last step that every
 client completed: each client gets its stored steps up to that step as one batch, and the stored rows after it
-are removed, because those steps run again.
+are removed, because those steps run again. The logical delays are filled from the stored steps, so they hand
+on the same values as in a run without the abort.
 
 ## Storage
 

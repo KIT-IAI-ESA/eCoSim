@@ -11,6 +11,7 @@ from ecosim_common.communication.data.simulation_step_request import SimulationS
 from ecosim_common.communication.message_type import MessageType
 from ecosim_common.simulation.interface_id import InterfaceId
 from ecosim_server.config.simulation_config import SimulationConfig
+from tests.simulation.history_test_setup import RecordingRepositories
 from tests.simulation.simulation_executor_test_setup import FakeClient, MessageReaction, error_of_bounded_run, executor_for_simulation_config
 
 StepOutputs = Callable[[int], dict[InterfaceId, InterfaceValue]]
@@ -34,14 +35,17 @@ def run_simulation(
     simulation_file: Path,
     steps: int,
     outputs_by_simulator: dict[str, StepOutputs],
+    shared_repositories: RecordingRepositories | None = None,
+    restore: bool = False,
 ) -> dict[str, FakeClient]:
-    simulation_config = SimulationConfig.of_config_file_and_params(simulation_config_file=simulation_file, steps=steps)
+    simulation_config = SimulationConfig.of_config_file_and_params(simulation_config_file=simulation_file, steps=steps, restore=restore)
     executor, fake_clients = executor_for_simulation_config(
         simulation_config=simulation_config,
         reactions_by_client={
             client_id: {MessageType.SIMULATION_STEP: answer_with(outputs_by_simulator.get(client_id.simulator_name, lambda _step: {}))}
             for client_id in simulation_config.client_ids()
         },
+        shared_repositories=shared_repositories,
     )
     assert error_of_bounded_run(executor) is None
     return {fake_client.client_id.simulator_name: fake_client for fake_client in fake_clients}
