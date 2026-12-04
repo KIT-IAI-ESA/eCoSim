@@ -168,6 +168,22 @@ def test_a_pyro5_object_that_nothing_listens_on_stops_the_run_before_it_starts(s
     assert not (simulation / "results").exists()
 
 
+def test_no_check_is_not_suggested_for_a_simulator_without_its_model(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (simulation / "modules" / "house" / "house.fmu").unlink()
+
+    assert main(passed_arguments=[str(simulation), "--steps", "2"]) == ShutdownManager.FAILED_RUN_EXIT_CODE
+
+    assert capsys.readouterr().out.splitlines()[-1] == "Found 1 problem. Nothing was started."
+
+
+def test_no_check_is_not_suggested_for_a_simulation_config_that_is_not_valid_json(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    replace_in_file(file=simulation / "server" / "simulation.json", old='"setup": {', new='"setup" {')
+
+    assert main(passed_arguments=[str(simulation), "--steps", "2"]) == ShutdownManager.FAILED_RUN_EXIT_CODE
+
+    assert capsys.readouterr().out.splitlines()[-1] == "Found 1 problem. Nothing was started."
+
+
 def test_a_simulator_named_server_has_its_own_log(simulation: Path) -> None:
     rename_simulator(simulation=simulation, name="weather", new_name="server")
 

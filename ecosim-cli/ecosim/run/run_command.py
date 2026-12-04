@@ -17,6 +17,7 @@ from ecosim_server.config.simulation_config import SimulationConfig
 
 from ecosim.check.check_report import findings_lines, summary_line
 from ecosim.check.checked_simulator import CheckedSimulator
+from ecosim.check.findings import Findings
 from ecosim.check.simulation_check import SimulationCheck, simulators_of
 from ecosim.command import command_parser
 from ecosim.report_lines import command_text, ecosim_program, with_shown_paths
@@ -103,10 +104,7 @@ def _check_and_print_findings(
     without_check: bool,
 ) -> tuple[list[CheckedSimulator], SimulationConfig | None] | None:
     if without_check:
-        simulators, findings = simulators_of(
-            simulation=simulation,
-            clients=SimulationConfig.clients_of_file(simulation_config_file=simulation.simulation_config),
-        )
+        simulators, findings = _simulators_without_check(simulation=simulation)
         simulation_config = None
     else:
         check = SimulationCheck.of_simulation(simulation=simulation, run_options=run_options, before_a_run=True)
@@ -116,9 +114,22 @@ def _check_and_print_findings(
         print(with_shown_paths(text=line))
     if not findings.problems:
         return simulators, simulation_config
-    start_anyway = "" if without_check else " Use --no-check to start anyway."
+    start_anyway = " Use --no-check to start anyway." if not without_check and _starts_without_check(simulation=simulation) else ""
     print(f"Found {readable_count(count=len(findings.problems), noun='problem')}. Nothing was started.{start_anyway}")
     return None
+
+
+def _simulators_without_check(simulation: SimulationDirectory) -> tuple[list[CheckedSimulator], Findings]:
+    clients = SimulationConfig.clients_of_file(simulation_config_file=simulation.simulation_config)
+    return simulators_of(simulation=simulation, clients=clients)
+
+
+def _starts_without_check(simulation: SimulationDirectory) -> bool:
+    try:
+        _, findings = _simulators_without_check(simulation=simulation)
+    except Exception:
+        return False
+    return not findings.problems
 
 
 def _restore_command(passed_arguments: Sequence[str]) -> str:
