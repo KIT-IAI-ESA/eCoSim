@@ -5,7 +5,6 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from ecosim_common.client.config.client_config import ClientConfigOverride, SimpleClientConfig
-from ecosim_common.client.config.execution_config import ExecutionConfig
 from ecosim_common.client.simulator_client import SimulatorClient
 from ecosim_common.communication.data.protocol_interface_value import FloatMatrix, InterfaceValue
 from ecosim_common.config.config_parser import ConfigParser
@@ -29,7 +28,6 @@ class MatlabClient(SimulatorClient):
         start_matlab: Callable[[], MatlabEngine] = start_matlab,
     ) -> MatlabClient:
         return MatlabClient(
-            _execution_config=ExecutionConfig(),
             _matlab_config=MatlabConfig(config_parser),
             _client_config=SimpleClientConfig.of_config_parser(config_parser, config_overrides),
             _start_matlab=start_matlab,
