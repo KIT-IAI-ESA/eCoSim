@@ -45,7 +45,7 @@ class ConfigParser:
 
     def _parsing_error_line(self, line_number: int) -> str:
         # Python 3.12 keeps only the repr of each line
-        line = self.config_file.read_text(encoding="locale").splitlines()[line_number - 1]
+        line = self.config_file.read_text().splitlines()[line_number - 1]
         return f"{self.config_file}: line {line_number} has to be a section like [server] or a key = value, not '{line.strip()}'"
 
     def get_bool(
