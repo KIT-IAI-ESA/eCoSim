@@ -1,3 +1,4 @@
+import shutil
 import signal
 import subprocess
 import sys
@@ -8,11 +9,13 @@ from pathlib import Path
 import dask.distributed as distributed
 import pytest
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
+from ecosim_common.config.client_id import ClientID
 from ecosim_common.tech.shutdown_manager import ShutdownManager
 from ecosim_hpc.client_manager_config import ClientManagerConfig
 from ecosim_hpc.hpc_main_process import hpc_main_process
 from ecosim_server.simulation.state.simulation_state import SimulationState
 from ecosim_test_common.fmpy_platform import skip_unless_fmpy_loads
+from ecosim_test_common.resources.resource_utils import python_counter_config_path
 from ecosim_test_common.test_data.error_recording_thread import ErrorRecordingThread
 from ecosim_test_common.timeouts import WAIT_TIMEOUT_IN_SECONDS
 from integration_tests.hpc.hpc_client_modules import (
@@ -117,3 +120,33 @@ def wait_until_the_server_waits_for_its_client(run: subprocess.Popen[bytes], out
         if run.poll() is not None or time.monotonic() > deadline:
             raise TimeoutError(f"the server did not wait for its client:\n{output_file.read_text(encoding='utf-8')}")
         time.sleep(0.1)
+
+
+def test_a_second_run_on_the_same_dask_scheduler_finishes(dask_client: distributed.Client, tmp_path: Path) -> None:
+    # the counter model runs without inputs
+    shutil.copytree(src=python_counter_config_path().parent, dst=tmp_path / "counter")
+    client_id = ClientID(model_name="counter", simulator_name="counter")
+    scheduler_address = dask_client.scheduler_info()["address"]
+
+    exit_codes = [
+        exit_code_of_a_run_on_the_scheduler(scheduler_address=scheduler_address, simulator_dir=tmp_path, client_id=client_id) for _ in range(2)
+    ]
+
+    assert exit_codes == [ShutdownManager.SUCCESS_EXIT_CODE, ShutdownManager.SUCCESS_EXIT_CODE]
+
+
+def exit_code_of_a_run_on_the_scheduler(scheduler_address: str, simulator_dir: Path, client_id: ClientID) -> int:
+    output_file = simulator_dir / "output.log"
+    run = start_hpc_run_in_a_subprocess(
+        simulator_dir=simulator_dir,
+        client_id=client_id,
+        output_file=output_file,
+        scheduler_address=scheduler_address,
+    )
+    try:
+        # twice the usual wait, a run takes 5 s to close its Dask client at the end
+        return run.wait(timeout=2 * WAIT_TIMEOUT_IN_SECONDS)
+    except subprocess.TimeoutExpired as error:
+        raise TimeoutError(f"the run did not end:\n{output_file.read_text(encoding='utf-8')}") from error
+    finally:
+        run.kill()
