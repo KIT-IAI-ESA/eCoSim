@@ -199,3 +199,23 @@ def test_a_written_client_config_reads_back_the_same(tmp_path: Path) -> None:
 
     assert ServerConfig.of_config_parser(config=config_parser) == server_config
     assert SimulatorConfig.of_config_parser(config=config_parser) == simulator_config
+
+
+def test_a_file_with_every_key_the_reference_lists_for_all_clients_gives_no_warning(tmp_path: Path) -> None:
+    config_file = tmp_path / "preferences.ini"
+    config_file.write_text(
+        "[server]\nip = localhost\nport = 1234\ncommunication_protocol = DASK\n"
+        + "[simulator]\nsimulator_name = house\nmodel_name = house\nfmc_file = [house.fmc]\ntype = fmu_2\n",
+        encoding="utf-8",
+    )
+
+    assert SimpleClientConfig.unknown_ini_key_warnings(config_parser=ConfigParser(path=config_file), client_type_keys={}) == []
+
+
+def test_a_section_is_only_known_if_the_client_type_reads_it() -> None:
+    config_parser = config_parser_for_resource("configs/common_client_config.ini")
+
+    assert SimpleClientConfig.unknown_ini_key_warnings(config_parser=config_parser, client_type_keys={"fmu": ("fmu_file",)}) == []
+    assert SimpleClientConfig.unknown_ini_key_warnings(config_parser=config_parser, client_type_keys={"python": ("model",)}) == [
+        f"{config_parser.config_file} has the unknown section [fmu].",
+    ]

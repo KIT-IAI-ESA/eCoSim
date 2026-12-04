@@ -45,23 +45,27 @@ def _matlab_findings(directory: SimulatorDirectory) -> Findings:
     if importlib.util.find_spec("ecosim_client_matlab") is None:
         return Findings(warnings=[f"{directory.path}: [matlab] was not checked. ecosim-client-matlab is not installed."])
     try:
-        importlib.import_module("ecosim_client_matlab.matlab_config").MatlabConfig(directory.config_parser)
+        matlab_config_class = importlib.import_module("ecosim_client_matlab.matlab_config").MatlabConfig
+        matlab_config_class(directory.config_parser)
     except Exception as error:
         return Findings(problems=[problem_of_ini_file(error=error, ini_file=directory.config_parser.config_file)])
-    return Findings()
+    return Findings(warnings=matlab_config_class.unknown_key_warnings(config_parser=directory.config_parser))
 
 
 def _pyro_findings(directory: SimulatorDirectory, before_a_run: bool) -> Findings:
     config_parser = directory.config_parser
     try:
         installed = importlib.util.find_spec("ecosim_client_pyro5") is not None
-        if installed:
-            importlib.import_module("ecosim_client_pyro5.pyro_config").PyroConfig.of(config_parser)
+        pyro_config_class = importlib.import_module("ecosim_client_pyro5.pyro_config").PyroConfig if installed else None
+        if pyro_config_class is not None:
+            pyro_config_class.of(config_parser)
         host, port = config_parser.get_string("pyro", "pyro_host"), config_parser.get_int("pyro", "pyro_port")
     except Exception as error:
         return Findings(problems=[problem_of_ini_file(error=error, ini_file=config_parser.config_file)])
     not_installed = f"{directory.path}: only pyro_host and pyro_port of [pyro] were checked. ecosim-client-pyro5 is not installed."
-    findings = Findings(warnings=[] if installed else [not_installed])
+    findings = Findings(
+        warnings=[not_installed] if pyro_config_class is None else pyro_config_class.unknown_key_warnings(config_parser=config_parser),
+    )
     try:
         # the Pyro5 object is started separately
         socket.create_connection(address=(host, port), timeout=1).close()
@@ -84,7 +88,10 @@ def _python_findings(directory: SimulatorDirectory) -> Findings:
         problem = _python_model_import_problem(ini_file=ini_file)
     except subprocess.TimeoutExpired:
         return Findings(warnings=[f"{ini_file}: the import of the model took more than {IMPORT_TIMEOUT_IN_SECONDS} s. It was not checked."])
-    return Findings(problems=[] if problem is None else [with_the_file(message=problem, file=ini_file)])
+    return Findings(
+        problems=[] if problem is None else [with_the_file(message=problem, file=ini_file)],
+        warnings=PythonConfig.unknown_key_warnings(config_parser=directory.config_parser),
+    )
 
 
 def _python_model_import_problem(ini_file: Path) -> str | None:

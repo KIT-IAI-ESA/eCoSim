@@ -3,6 +3,7 @@ from __future__ import annotations
 import dataclasses
 from dataclasses import dataclass
 
+from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.config.database_type import DatabaseType
 from ecosim_server.config.cli_arguments import CLIArguments
 from ecosim_server.config.server_config import ServerConfig
@@ -36,6 +37,8 @@ class ServerSideCheck:
         )
         findings = Findings()
         server_config = _load_server_config_or_add_problem(arguments=arguments, simulation=simulation, findings=findings)
+        if server_config is not None:
+            findings.warnings += ServerConfig.unknown_key_warnings(config_parser=ConfigParser(simulation.server_config))
         simulation_config = (
             _load_simulation_config_or_add_problem(arguments=arguments, simulation=simulation, findings=findings)
             if simulation_config_check.can_be_loaded()

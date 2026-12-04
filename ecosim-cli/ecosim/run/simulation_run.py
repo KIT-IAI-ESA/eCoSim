@@ -5,11 +5,12 @@ import shutil
 from dataclasses import dataclass
 
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
+from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.config.database_type import DatabaseType
 from ecosim_common.config.shared_parameters import DEBUG_PARAMETER
 from ecosim_common.tech.readable_count import readable_count
 from ecosim_server.config.cli_arguments import CLIArguments
-from ecosim_server.config.server_config import DatabaseConfig, ServerConfig
+from ecosim_server.config.server_config import DatabaseConfig
 from ecosim_server.config.simulation_config import SimulationConfig
 
 from ecosim.check.checked_simulator import CheckedSimulator
@@ -123,6 +124,8 @@ class SimulationRun:
 
 def _database_of(server_arguments: list[str]) -> DatabaseConfig | None:
     try:
-        return ServerConfig.of_cli_args(CLIArguments(passed_arguments=server_arguments)).database
+        arguments = CLIArguments(passed_arguments=server_arguments)
+        # ServerConfig would log the unknown keys, which the check and the server show already
+        return DatabaseConfig.from_config(config=ConfigParser(arguments.server_config()), db_overwrite=arguments.db_config_overwrite())
     except Exception:
         return None

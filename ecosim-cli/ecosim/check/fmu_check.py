@@ -41,7 +41,10 @@ def fmu_check(directory: SimulatorDirectory, client_config: ClientConfig, server
         model_description = read_model_description(file=fmu_config.fmu_file)
     except Exception as error:
         return ModelCheck(findings=Findings(problems=[problem_of_ini_file(error=error, ini_file=ini_file)]))
-    findings = Findings(problems=_platform_problems(fmu_file=fmu_config.fmu_file))
+    findings = Findings(
+        problems=_platform_problems(fmu_file=fmu_config.fmu_file),
+        warnings=FMUBaseConfig.unknown_key_warnings(config_parser=directory.config_parser),
+    )
     findings.add(
         _interface_findings(
             fmu_config=fmu_config,

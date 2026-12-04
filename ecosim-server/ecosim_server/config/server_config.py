@@ -11,6 +11,7 @@ from ecosim_common.communication.channel.connection_address import ConnectionAdd
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.config.config_parser import ConfigParser, ConfigParserException, MissingSectionOrKeyException
 from ecosim_common.config.db_config_overwrite import DbConfigOverwrite
+from ecosim_common.config.unknown_ini_keys import unknown_key_warnings_of_ini_file
 from ecosim_common.tech.logger.global_logger import GlobalLogger
 from ecosim_common.tech.logger.logger import ESPLogger
 from ecosim_common.tech.optional_access import if_exists
@@ -49,6 +50,8 @@ class ServerConfig:
         db_config_overwrite: DbConfigOverwrite = DbConfigOverwrite(),
     ) -> ServerConfig:
         config = ConfigParser(file)
+        for warning in ServerConfig.unknown_key_warnings(config_parser=config):
+            ServerConfig.logger.warning("%s", warning)
         return ServerConfig(
             server=MainConfig.of_config_parser(
                 config_parser=config,
@@ -58,6 +61,14 @@ class ServerConfig:
             ),
             database=DatabaseConfig.from_config(config, db_config_overwrite),
         )
+
+    @staticmethod
+    def unknown_key_warnings(config_parser: ConfigParser) -> list[str]:
+        read_keys = {
+            "server": ("host", "port", "communication_protocol"),
+            "database": ("type", "directory", "server", "port", "ssl", "username", "password"),
+        }
+        return unknown_key_warnings_of_ini_file(config_parser=config_parser, read_keys=read_keys)
 
     def print_config_for_start_up(self) -> None:
         GlobalLogger.print_values(
