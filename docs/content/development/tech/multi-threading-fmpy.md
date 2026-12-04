@@ -18,9 +18,7 @@
   - this will prevent calling `etree.XMLSchema(doc)` in the background (which in turn can lead to a race condition)
   - disabling the validation means, the FMU xml description will not be checked against the built-in FMU schema
     - the consequences of invalid FMU xml descriptions are not clear
-    - as a workaround, we will add a functionality to validate the FMU xml description
-      - that means, users need to manually check it with this functionality and can then assume, that everything
-        regarding `fmpy` should work as expected
+    - as a workaround, `--validate-fmu-file-only` checks the FMU xml description against the schema, users run it by hand for a new FMU
   - this is only a best-effort and best-guess solution -> the long-term consequences are unknown
 - every model description is read with `ecosim_common_fmpy.tech.read_model_description`
   - it calls `xmlSchemaInitTypes` once per process before the first read, also on the HPC Dask workers

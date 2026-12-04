@@ -163,4 +163,3 @@ end-to-end run, on Windows. It is not required: a failed test turns the run red,
 - known leaks, e.g. the passwords of test databases, are listed in `.betterleaksignore` and no longer reported;
   `python dev/check_for_leaked_secrets.py --interactive-update-known-leaks` shows every new leak and asks whether to
   add it there
-- GitHub CI does the full history scan
