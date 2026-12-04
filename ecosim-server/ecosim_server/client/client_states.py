@@ -46,7 +46,6 @@ class ClientStates(ShutdownListener):
             case CommunicationProtocol.DASK:
                 client_states = ESPMap.of_type(
                     ESPStructureType.DASK_VARIABLE,
-                    dask_name="client_states",
                     data=init_clients,
                 )
             case CommunicationProtocol.TCP_SOCKET:

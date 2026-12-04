@@ -17,6 +17,8 @@ def init_dask(
     """
 
     def shutdown_manager_worker() -> None:
+        # a worker of an earlier run is still shut down, so it would close every new channel right away
+        ShutdownManager.reset_instance()
         ShutdownManager().init()
 
     serialize_classes()

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any, List, cast
 
+from distributed import Client
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_server.measurement.server_time_measurement import ServerTimeMeasurement, ServerTimeMeasurementType
 from ecosim_server.tech.db.db_connection import DBConnection
@@ -142,3 +143,11 @@ def test_a_restored_run_shows_its_restore_time_instead_of_a_start_time() -> None
         _measured(measurement=measurement, type=measurement_type)
 
     assert list(measurement.statistics_values()) == ["Restore time", "Simulation execution time", "Simulation stop time", "Server uptime"]
+
+
+def test_a_second_run_on_the_same_dask_scheduler_measures_its_own_times(dask_client: Client) -> None:
+    _measured(measurement=ServerTimeMeasurement(protocol=CommunicationProtocol.DASK), type=ServerTimeMeasurementType.SERVER_UPTIME)
+
+    measurement = ServerTimeMeasurement(protocol=CommunicationProtocol.DASK)
+
+    assert measurement.get_or_none(ServerTimeMeasurementType.SERVER_UPTIME) is None
