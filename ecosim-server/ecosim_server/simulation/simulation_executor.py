@@ -106,8 +106,9 @@ class SimulationExecutor:
         self._stop_simulation()
 
     def _stop_simulation(self) -> None:
-        self._server_measurement.set_start(ServerTimeMeasurementType.SIMULATION_STOP)
+        # the log line is a file write, so it stays out of the stop time
         SimulationExecutor.logger.info("All steps done, stopping the clients")
+        self._server_measurement.set_start(ServerTimeMeasurementType.SIMULATION_STOP)
         self._server_state.set_is_finished(True)
         self._handle_image_renderer(wait_for_finish_timeout=9)
         self._server_measurement.set_end(ServerTimeMeasurementType.SIMULATION_STOP)
