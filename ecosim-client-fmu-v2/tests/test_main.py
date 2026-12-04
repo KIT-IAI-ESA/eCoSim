@@ -1,3 +1,4 @@
+import shutil
 import threading
 from pathlib import Path
 
@@ -42,3 +43,19 @@ def test_a_missing_fmu_file_ends_in_one_line(tmp_path: Path, capsys: pytest.Capt
 
     assert exit_info.value.code == ShutdownManager.FAILED_RUN_EXIT_CODE
     assert capsys.readouterr().err.splitlines() == [f"ecosim-client-fmu-v2: error: No such file or directory: {tmp_path / 'house.fmu'} {DEBUG_HINT}"]
+
+
+def test_start_values_that_differ_only_in_case_are_each_checked_under_their_own_name(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    config_file = shutil.copytree(src=fmu2_model_path().parent, dst=tmp_path / "fmu2") / "configs" / "feedthrough.ini"
+    with config_file.open("a", encoding="utf-8") as file:
+        file.write("[start_values]\nFloat64_tunable_parameter = 2.5\nfloat64_tunable_parameter = 1.5\n")
+
+    with pytest.raises(SystemExit) as exit_info:
+        main(passed_arguments=["--config-file", str(config_file)])
+
+    assert exit_info.value.code == ShutdownManager.FAILED_RUN_EXIT_CODE
+    assert capsys.readouterr().err.splitlines() == [
+        f"ecosim-client-fmu-v2: error: The FMU {config_file.parent / '../Feedthrough.fmu'} cannot take these start values:",
+        "  float64_tunable_parameter: not a variable of the FMU. Did you mean Float64_tunable_parameter?",
+        DEBUG_HINT,
+    ]
