@@ -27,12 +27,11 @@ class FMU3Client(SimulatorClient):
     @staticmethod
     def of(
         config_parser: ConfigParser,
-        config_override: ClientConfigOverride | None = None,
+        config_override: ClientConfigOverride,
     ) -> FMU3Client:
         client_config = SimpleClientConfig.of_config_parser(config_parser, config_override)
         simulator_config = FMU3SimulatorConfig.of(
             fmu_config=FMUBaseConfig.of_config_parser(config_parser),
-            simulator_name=client_config.simulator_config().simulator_name,
             input_names=client_config.interfaces_config().input_interface_names(),
             output_names=client_config.interfaces_config().output_interface_names(),
         )

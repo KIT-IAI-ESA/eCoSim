@@ -22,7 +22,6 @@ def test_with_matrix_inputs(tmp_path: Path, fixed_size_output: bool) -> None:
         StateSpaceSimulationData.fmu_file_with_fixed_dimension(directory=tmp_path, value_reference=3, start=3) if fixed_size_output else _FMU_FILE
     )
     simulator_config = FMU3SimulatorConfig.of(
-        simulator_name="test_simulator",
         fmu_config=FMUBaseConfig(fmu_file=fmu_file),
         input_names=["u"],
         output_names=["y"],

@@ -27,7 +27,7 @@ def _create_client(start_value_texts: dict[str, str] | None = None) -> FMU2Clien
 
 def _create_simulator_config(start_value_texts: dict[str, str] | None = None) -> FMU2SimulatorConfig:
     fmu_config = FMUBaseConfig(fmu_file=_FMU_FILE, start_value_texts=start_value_texts or {})
-    return FMU2SimulatorConfig.of(simulator_name="test_simulator", fmu_config=fmu_config, input_names=["pos_2"], output_names=["pos_1"])
+    return FMU2SimulatorConfig.of(fmu_config=fmu_config, input_names=["pos_2"], output_names=["pos_1"])
 
 
 def _create_client_with_spy(fmu_instance: SpyFMUInstance, is_initialized: bool, start_value_texts: dict[str, str] | None = None) -> FMU2Client:
