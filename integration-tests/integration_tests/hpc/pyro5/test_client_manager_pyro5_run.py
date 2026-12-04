@@ -19,8 +19,11 @@ from integration_tests.tech.db.repositories_in_memory import RepositoriesInMemor
             id="2 workers with 1 thread",
         ),
         pytest.param(
+            (1, 1),
+            id="1 worker with 1 thread",
+        ),
+        pytest.param(
             (1, 2),
-            marks=[pytest.mark.xfail(reason="the connection listener stops on a 'connecting' worker client"), pytest.mark.timeout(30)],
             id="1 worker with 2 threads",
         ),
         pytest.param(

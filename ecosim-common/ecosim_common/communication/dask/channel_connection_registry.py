@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 import uuid
 from dataclasses import dataclass, field
 from typing import ClassVar
@@ -20,7 +21,6 @@ from ecosim_common.tech.structures.esp_structure_type import ESPStructureType
 @dataclass
 class ChannelConnectionRegistry(ShutdownListener):
     _logger: ClassVar[ESPLogger] = ESPLogger("ChannelConnectionRegistry")
-    _accept_timeout_in_seconds: ClassVar[int] = 30
     _closed_sentinel: ClassVar[str] = "__closed__"
 
     _connection_queue: ESPQueue[str] = field()
@@ -93,6 +93,8 @@ class ChannelConnectionRegistry(ShutdownListener):
         listening_on_connection: ParallelEvent,
     ) -> None:
         dask_client = distributed.get_client()
+        # the loop runs as long as the server, so it gives its worker thread back
+        distributed.secede()
         client_address = ConnectionAddress.of_dask_client(dask_client)
         ChannelConnectionRegistry._logger.debug("Now listening to Dask Client")
         try:
@@ -102,8 +104,7 @@ class ChannelConnectionRegistry(ShutdownListener):
             while (
                 dask_id := ChannelConnectionRegistry._next_connection_id(dask_client, connection_queue)
             ) != ChannelConnectionRegistry._closed_sentinel:
-                if dask_id is not None:
-                    ChannelConnectionRegistry._accept_connection(on_new_channel, dask_client, client_address, dask_id)
+                ChannelConnectionRegistry._accept_connection(on_new_channel, dask_client, client_address, dask_id)
         except BaseException:
             # nobody accepts any more, so a new listener must be allowed to start
             listening_on_connection.clear()
@@ -118,13 +119,15 @@ class ChannelConnectionRegistry(ShutdownListener):
     def _next_connection_id(
         dask_client: distributed.Client,
         connection_queue: ESPQueue[str],
-    ) -> str | None:
+    ) -> str:
+        # another task of the worker may still be starting the client
+        while dask_client.status in ("newly-created", "connecting"):
+            time.sleep(0.01)
         if dask_client.status != "running":
             ChannelConnectionRegistry._logger.error("Cannot listen to Dask client - dask client is not running.")
             raise ConnectionError("dask client is not running")
-        # blocks on the scheduler, so an idle server costs one round trip per timeout and a connecting
-        # client is served the moment it announces itself
-        return connection_queue.pop_or_none(timeout=ChannelConnectionRegistry._accept_timeout_in_seconds)
+        # blocks on the scheduler until a client announces itself or 'stop_listening' queues the sentinel
+        return connection_queue.pop()
 
     @staticmethod
     def _accept_connection(

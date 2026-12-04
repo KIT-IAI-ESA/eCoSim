@@ -110,16 +110,14 @@ leaves out the debug messages.
 
 ## Choose the network and the threads
 
-By default Dask uses the address of the network with the default route, and every worker has 2 threads.
+By default Dask uses the address of the network with the default route, and every worker has 1 thread.
 Add these options to the `mpirun` line of `cluster-run-hpc.sh` to change that:
 
 - `--network-interface ib0` uses this network interface, for example InfiniBand instead of Ethernet.
   The job stops right away if a node does not have it. Common names are `enp3s0`, `eno1`, `eth0` and
   `ib0`; `ip link` lists them.
 - `--threads-per-worker 4` gives every worker 4 threads. The script binds each rank to one core with
-  `--bind-to core`, so those threads share that core unless you change the binding. Keep at least 2
-  threads when the job has only one worker: the server waits for new connections in a task that keeps
-  one thread busy for the whole run, and with a single thread the clients never start.
+  `--bind-to core`, so those threads share that core unless you change the binding.
 
 ## Pyro5 simulators
 
