@@ -8,6 +8,7 @@ import pytest
 from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common_fmpy.config.validate_fmu_file_or_error import validate_fmu_file_or_error
 from ecosim_test_common.resources.resource_utils import fmu2_model_path, resource_path
+from ecosim_test_common.test_data.generate_broken_fmu import generate_broken_fmu
 from tests.tech import resource_utils
 
 
@@ -37,9 +38,11 @@ def test_validate_fmu_file_happy_path() -> None:
     assert 0 == proc.returncode
 
 
-def test_validate_fmu_file_with_error() -> None:
+def test_validate_fmu_file_with_error(tmp_path: Path) -> None:
     main_file = f"{resource_utils.production_source_path().absolute()}/main.py"
-    config_file = f"{resource_path().absolute()}/fmu_v2/models/house/linux/heating_broken_preferences_linux.ini"
+    model_directory = shutil.copytree(src=fmu2_model_path().parent, dst=tmp_path / "fmu2")
+    generate_broken_fmu(fmu_file=fmu2_model_path(), directory=model_directory)
+    config_file = f"{model_directory / 'configs' / 'feedthrough.ini'}"
     print("")
     print(f"Main file: {main_file}")
     print(f"Config file: {config_file}")
