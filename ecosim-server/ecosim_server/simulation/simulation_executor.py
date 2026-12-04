@@ -212,6 +212,7 @@ class SimulationExecutor:
         self._value_history.remove_steps_starting_at(step=restore_data.current_step)
         self._current_step = restore_data.current_step
         SimulationExecutor.logger.debug("[Restore simulation] the latest completed step is: %s -> restoring until this step.", self._current_step)
+        self._restore_logical_delays()
         save_defaults = False
         if not self._value_history.contains_all_default_values():
             SimulationExecutor.logger.debug("[Restore simulation] no (or not all default) values are stored in the history: saving them now")
@@ -234,6 +235,18 @@ class SimulationExecutor:
             "[Restore simulation] Restoring simulation on all clients successful - continuing from step %s.",
             self._current_step,
         )
+
+    def _restore_logical_delays(self) -> None:
+        """Fills the delays from the stored steps, so the run continues as if it had not been aborted."""
+        with self._current_step_data.logical_delays_by_delay_step().transaction() as delays_by_delay_step:
+            for logical_delay in delays_by_delay_step.values():
+                for logical_delay_connection in logical_delay.connections:
+                    logical_delay_connection.restore(
+                        stored_values=self._value_history.values_before_step(
+                            interface=logical_delay_connection.input_interface,
+                            step=self._current_step,
+                        ),
+                    )
 
     def _send_restore_batches(
         self,

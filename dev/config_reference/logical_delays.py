@@ -48,6 +48,4 @@ later. Shortened to the heating, whose `T_room` gets `room_temperature` of the h
 With a `delay` of N, the input gets `start_value` in the first N steps and after that the value the output had
 N steps earlier. With a `delay` of 2 it gets `start_value` in steps 1 and 2, the value of step 1 in step 3, the
 value of step 2 in step 4, and so on. If the output sends no value in a step, its last value counts for that step.
-After a restore with `--restore-simulation-run` the delays start again with `start_value`, so the first steps after
-the restore can differ from a run without the abort.
 """

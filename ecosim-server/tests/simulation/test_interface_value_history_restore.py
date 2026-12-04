@@ -45,6 +45,26 @@ def test_a_restore_copies_the_entries_once_for_all_stored_rows() -> None:
     assert entries.transaction_count == 1
 
 
+def test_values_before_a_step_have_none_where_no_value_is_stored() -> None:
+    repositories = RecordingRepositories()
+    weather = simulation_config().clients[0]
+    temperature, irradiance = weather.interfaces
+    stored_values = (
+        ProtocolInterfaceValue(name=temperature.name, value=10.0),
+        ProtocolInterfaceValue(name=irradiance.name, value=1.0),
+        ProtocolInterfaceValue(name=temperature.name, value=12.0),
+    )
+    for step, stored_value in enumerate(stored_values):
+        _store_step(repositories=repositories, client_id=weather.client_id, step=step, interface_values=(stored_value,))
+    value_history = history(repositories=repositories, client_id=None)
+    value_history.init_from_repositories()
+
+    values = value_history.values_before_step(interface=temperature.simulator_interface_id, step=2)
+    value_history.close()
+
+    assert values == [10.0, None]
+
+
 def _restore_data(repositories: RecordingRepositories) -> RestoreData:
     value_history = history(repositories=repositories, client_id=None)
     value_history.init_from_repositories()

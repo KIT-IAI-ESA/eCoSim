@@ -41,6 +41,7 @@ class SimpleTestServerParameters:
         host: str,
         port: int,
         simulation_config: SimulationConfig,
+        database_config: DatabaseConfig | None = None,
     ) -> SimpleTestServerParameters:
         return SimpleTestServerParameters(
             communication_protocol=communication_protocol,
@@ -51,6 +52,7 @@ class SimpleTestServerParameters:
             step_size_in_ms=simulation_config.step_size_in_ms,
             simulation_start_date=simulation_config.start_date,
             clients=simulation_config.clients,
+            database_config=database_config,
             restore_simulation_run=simulation_config.restore,
             logical_delays=simulation_config.logical_delays,
         )

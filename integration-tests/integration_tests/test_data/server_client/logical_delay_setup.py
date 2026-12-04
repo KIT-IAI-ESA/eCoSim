@@ -12,6 +12,7 @@ from ecosim_common.communication.data.protocol_interface_value import InterfaceV
 from ecosim_common.config.interface_type import InterfaceType
 from ecosim_common.simulation.interface_id import InterfaceId
 from ecosim_common.tech.port_utils import get_free_port
+from ecosim_server.config.server_config import DatabaseConfig
 from ecosim_server.config.simulation_config import SimulationConfig
 from ecosim_test_common.test_data.generate_simulation_file import config_file, create_input, create_logical_delay, create_output, create_simulator
 from integration_tests.test_data.server_client.simple_test_client import SimpleTestClient
@@ -48,11 +49,12 @@ def delayed_simulation_config(
     receiver_model: str = _RECEIVER_NAME,
     delayed_input: str = "delayed",
     receiver_outputs: tuple[str, ...] = (),
+    sender_name: str = _SENDER_NAME,
 ) -> SimulationConfig:
     receiver_input = create_input(delayed_input, simulator="0", interface=_SENT_INTERFACE, delay_path=["1"])
     file = config_file(
         directory,
-        create_simulator(_SENDER_NAME, create_output(_SENT_INTERFACE)),
+        create_simulator(sender_name, create_output(_SENT_INTERFACE)),
         create_simulator(receiver_name, receiver_input, *[create_output(output) for output in receiver_outputs], model=receiver_model),
         logical_delays=[create_logical_delay(receiver_name, delayed_input, delay=delay, start_value=start_value)],
     )
@@ -62,6 +64,7 @@ def delayed_simulation_config(
 def server_on_free_port(
     communication_protocol: CommunicationProtocol,
     simulation_config: SimulationConfig,
+    database_config: DatabaseConfig | None = None,
 ) -> SimpleTestServer:
     return generate_simple_test_server(
         SimpleTestServerParameters.of_simulation_config(
@@ -69,6 +72,7 @@ def server_on_free_port(
             host=HOST,
             port=get_free_port(),
             simulation_config=simulation_config,
+            database_config=database_config,
         ),
     )
 
@@ -91,10 +95,10 @@ def _client_with_one_interface(
     )
 
 
-def receiver_client(server: SimpleTestServer, receiver: RecordingReceiver, interface: str) -> SimpleTestClient:
+def receiver_client(server: SimpleTestServer, receiver: RecordingReceiver, interface: str, name: str = _RECEIVER_NAME) -> SimpleTestClient:
     return _client_with_one_interface(
         server=server,
-        name=_RECEIVER_NAME,
+        name=name,
         interface=interface,
         interface_type=InterfaceType.INPUT,
         on_simulation_step_return=receiver.on_simulation_step,
@@ -104,10 +108,11 @@ def receiver_client(server: SimpleTestServer, receiver: RecordingReceiver, inter
 def sender_client(
     server: SimpleTestServer,
     sent_value_after_seconds: Callable[[float], InterfaceValue],
+    name: str = _SENDER_NAME,
 ) -> SimpleTestClient:
     return _client_with_one_interface(
         server=server,
-        name=_SENDER_NAME,
+        name=name,
         interface=_SENT_INTERFACE,
         interface_type=InterfaceType.OUTPUT,
         on_simulation_step_return=lambda client, _received_inputs, _step_size: ClientSimStepData(
