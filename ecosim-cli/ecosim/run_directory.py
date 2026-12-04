@@ -16,7 +16,6 @@ class RunDirectory:
 
     @staticmethod
     def new_in(results: Path, start: datetime) -> RunDirectory:
-        # Windows allows no colons in a name
         name = f"{start:%Y-%m-%d_%H-%M-%S}"
         path, number = results / name, 2
         while path.exists():
@@ -41,7 +40,6 @@ class RunDirectory:
 
     @property
     def temporary_files(self) -> Path:
-        # a killed client leaves its extracted FMU behind
         return self.path / "tmp"
 
     @property

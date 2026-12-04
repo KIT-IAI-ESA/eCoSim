@@ -3,9 +3,8 @@ import shlex
 import subprocess
 import sys
 from pathlib import Path
-from typing import Mapping, Sequence, assert_never
+from typing import Mapping, Sequence
 
-from ecosim_common.client.config.client_type import ClientType
 from ecosim_common.tech.datetime.readable_duration import readable_duration
 from ecosim_common.tech.readable_count import readable_count
 from ecosim_server.config.simulation_config import SimulationConfig
@@ -17,7 +16,7 @@ def simulator_lines(simulators: Sequence[CheckedSimulator]) -> list[str]:
     rows = [
         (
             simulator.name,
-            client_type_text(client_type=simulator.client_type),
+            simulator.client_type.readable_name,
             shown_path(path=simulator.directory.path),
             readable_count(count=simulator.input_count, noun="input"),
             readable_count(count=simulator.output_count, noun="output"),
@@ -35,22 +34,6 @@ def length_line(simulation_config: SimulationConfig) -> str:
     steps = readable_count(count=simulation_config.steps, noun="step")
     step_size = readable_duration(seconds=simulation_config.step_size_in_ms / 1000)
     return f"{steps} of {step_size}, from {simulation_config.simulated_period_text(completed_steps=simulation_config.steps)}."
-
-
-def client_type_text(client_type: ClientType) -> str:
-    match client_type:
-        case ClientType.FMU_2:
-            return "FMI 2.0"
-        case ClientType.FMU_3:
-            return "FMI 3.0"
-        case ClientType.Matlab:
-            return "MATLAB"
-        case ClientType.Pyro5:
-            return "Pyro5"
-        case ClientType.Python:
-            return "Python"
-        case _:
-            assert_never(client_type)
 
 
 def shown_path(path: Path) -> str:

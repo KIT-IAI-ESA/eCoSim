@@ -99,7 +99,7 @@ class RunOptions:
     @staticmethod
     def of_options(options: argparse.Namespace, server_options: list[str], simulation_config_file: Path) -> RunOptions:
         return RunOptions(
-            steps=_steps_of(
+            steps=RunOptions._steps_of(
                 steps=options.steps,
                 run_duration=options.duration,
                 step_size=options.step_size,
@@ -113,12 +113,20 @@ class RunOptions:
             server_options=server_options,
         )
 
+    @staticmethod
+    def _steps_of(steps: int | None, run_duration: Duration | None, step_size: int | None, simulation_config_file: Path) -> int | None:
+        if run_duration is None:
+            return steps
+        step_size = step_size or RunOptions._delta_t_of(simulation_config_file=simulation_config_file)
+        return None if step_size is None else steps_of_duration(run_duration=run_duration, step_size_in_ms=step_size)
 
-def _steps_of(steps: int | None, run_duration: Duration | None, step_size: int | None, simulation_config_file: Path) -> int | None:
-    if run_duration is None:
-        return steps
-    step_size = step_size or _delta_t_of(simulation_config_file=simulation_config_file)
-    return None if step_size is None else steps_of_duration(run_duration=run_duration, step_size_in_ms=step_size)
+    @staticmethod
+    def _delta_t_of(simulation_config_file: Path) -> int | None:
+        setup = setup_of(simulation_config_file=simulation_config_file) or {}
+        try:
+            return int(setup["delta_t"])
+        except (KeyError, TypeError, ValueError):
+            return None
 
 
 def setup_of(simulation_config_file: Path) -> dict[str, Any] | None:
@@ -127,11 +135,3 @@ def setup_of(simulation_config_file: Path) -> dict[str, Any] | None:
     except (OSError, ValueError, KeyError, TypeError):
         return None
     return setup if isinstance(setup, dict) else None
-
-
-def _delta_t_of(simulation_config_file: Path) -> int | None:
-    setup = setup_of(simulation_config_file=simulation_config_file) or {}
-    try:
-        return int(setup["delta_t"])
-    except (KeyError, TypeError, ValueError):
-        return None

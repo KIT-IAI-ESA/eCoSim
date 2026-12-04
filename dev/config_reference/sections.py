@@ -1,4 +1,5 @@
 import ast
+from typing import Any
 
 from config_reference.start_values import START_VALUES_TEXT
 
@@ -122,10 +123,9 @@ A complete `simulation.json` for the two models above. Unlike the shortened exam
 """
 
 
-def accepted_values(member: str | tuple[str, tuple[str, ...]]) -> list[str]:
-    if isinstance(member, str):
-        return [member]
-    serialized, alternatives = member
+def accepted_values(member: tuple[Any, ...]) -> list[str]:
+    # the other values of a member are not written in a config file
+    serialized, alternatives, *_ = member
     return [serialized, *alternatives]
 
 

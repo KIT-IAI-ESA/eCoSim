@@ -78,6 +78,7 @@ class SimulationRun:
             return local_run.execute(working_directory=self.run_directory.path, environment=self._environment())
         finally:
             if made_here:
+                # a killed client leaves its extracted FMU behind
                 shutil.rmtree(temporary_files, ignore_errors=True)
 
     def _print_the_start(self, simulation_config: SimulationConfig | None) -> None:
