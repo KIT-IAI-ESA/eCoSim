@@ -22,7 +22,8 @@ COPY ${SOURCE_DIR} /src/${SOURCE_DIR}
 WORKDIR /src/${SOURCE_DIR}
 # non-editable: the project and its editable sources (see [tool.uv.sources]) would otherwise only be linked to /src,
 # which the final stage does not copy; this way the packages are copied into the venv
-RUN uv sync --locked --no-editable
+# no-dev: the image needs no test tools
+RUN uv sync --locked --no-editable --no-dev
 
 
 FROM python:${PYTHON_VERSION}-slim-${DEBIAN_RELEASE}

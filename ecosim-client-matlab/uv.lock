@@ -12,15 +12,6 @@ wheels = [
 ]
 
 [[package]]
-name = "art"
-version = "6.5"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d4/7d/7d80509bbd19fb747edef94ba487dbadd2747944774ccc0528ad0d005a36/art-6.5.tar.gz", hash = "sha256:a98d77b42c278697ec6cf4b5bdcdfd997f6b2425332da078d4e31e31377d1844", size = 672902, upload-time = "2025-04-12T17:02:20.279Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/67/29/57b06fdb3abdf52c621d3ca3caea735e2db4c8d48288ebd26af448e8e247/art-6.5-py3-none-any.whl", hash = "sha256:70706408144c45c666caab690627d5c74aea7b6c7ce8cc968408ddeef8d84afd", size = 610382, upload-time = "2025-04-12T17:02:21.97Z" },
-]
-
-[[package]]
 name = "ast-serialize"
 version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
@@ -150,12 +141,16 @@ name = "ecosim-client-matlab"
 version = "0.14.0"
 source = { editable = "." }
 dependencies = [
-    { name = "art" },
     { name = "ecosim-common" },
     { name = "pydantic" },
 ]
 
 [package.optional-dependencies]
+r2024b = [
+    { name = "matlabengine" },
+]
+
+[package.dev-dependencies]
 dev = [
     { name = "mypy" },
     { name = "pip" },
@@ -165,32 +160,31 @@ dev = [
     { name = "pytest-timeout" },
     { name = "uv" },
 ]
-r2024b = [
-    { name = "matlabengine" },
-]
 
 [package.metadata]
 requires-dist = [
-    { name = "art", specifier = "==6.5" },
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "matlabengine", marker = "extra == 'r2024b'", specifier = "==24.2.1" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = "==2.3.0" },
-    { name = "pip", marker = "extra == 'dev'", specifier = "==26.3" },
     { name = "pydantic", specifier = "==2.13.4" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = "==9.1.1" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = "==7.1.0" },
-    { name = "pytest-html", marker = "extra == 'dev'", specifier = "==4.2.0" },
-    { name = "pytest-timeout", marker = "extra == 'dev'", specifier = "==2.4.0" },
-    { name = "uv", marker = "extra == 'dev'", specifier = "==0.13.7" },
 ]
-provides-extras = ["dev", "r2024b"]
+provides-extras = ["r2024b"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = "==2.3.0" },
+    { name = "pip", specifier = "==26.3" },
+    { name = "pytest", specifier = "==9.1.1" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "pytest-html", specifier = "==4.2.0" },
+    { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "uv", specifier = "==0.13.7" },
+]
 
 [[package]]
 name = "ecosim-common"
 version = "0.14.0"
 source = { editable = "../ecosim-common" }
 dependencies = [
-    { name = "art" },
     { name = "dask", extra = ["distributed"] },
     { name = "pydantic" },
     { name = "websockets" },
@@ -198,21 +192,23 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "art", specifier = "==6.5" },
     { name = "dask", extras = ["distributed"], specifier = "==2026.7.0" },
-    { name = "ecosim-test-common", marker = "extra == 'dev'", editable = "../ecosim-test-common" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = "==2.3.0" },
-    { name = "pip", marker = "extra == 'dev'", specifier = "==26.3" },
     { name = "pydantic", specifier = "==2.13.4" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = "==9.1.1" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = "==7.1.0" },
-    { name = "pytest-html", marker = "extra == 'dev'", specifier = "==4.2.0" },
-    { name = "pytest-mock", marker = "extra == 'dev'", specifier = "==3.15.1" },
-    { name = "setuptools", marker = "extra == 'dev'", specifier = "==84.2.1" },
-    { name = "uv", marker = "extra == 'dev'", specifier = "==0.13.7" },
     { name = "websockets", specifier = "==16.0" },
 ]
-provides-extras = ["dev"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "ecosim-test-common", editable = "../ecosim-test-common" },
+    { name = "mypy", specifier = "==2.3.0" },
+    { name = "pip", specifier = "==26.3" },
+    { name = "pytest", specifier = "==9.1.1" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "pytest-html", specifier = "==4.2.0" },
+    { name = "pytest-mock", specifier = "==3.15.1" },
+    { name = "setuptools", specifier = "==84.2.1" },
+    { name = "uv", specifier = "==0.13.7" },
+]
 
 [[package]]
 name = "fsspec"

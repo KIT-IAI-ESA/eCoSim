@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==84.2.1", "build"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -26,7 +26,6 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "art==6.5",
     "pydantic==2.13.4",
     "websockets==16.0",
     "dask[distributed]==2026.7.0",
@@ -35,7 +34,7 @@ dependencies = [
 [tool.setuptools.package-data]
 ecosim_common = ["py.typed"]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "ecosim-test-common==0.14.0",
     "mypy==2.3.0",
@@ -64,8 +63,6 @@ disallow_untyped_defs = true
 
 [[tool.mypy.overrides]]
 module = [
-    # Ignore art library (not typed)
-    "art",
     # dask is only typed partly
     "dask",
     "dask.distributed",

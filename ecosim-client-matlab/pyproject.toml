@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==84.2.1"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -24,7 +24,6 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "art==6.5",
     "ecosim-common==0.14.0",
     "pydantic==2.13.4",
 ]
@@ -45,6 +44,9 @@ python-downloads = "automatic"
 ecosim-common = { path = "../ecosim-common", editable = true }
 
 [project.optional-dependencies]
+R2024b = ["matlabengine==24.2.1"]
+
+[dependency-groups]
 dev = [
     "pytest==9.1.1",
     "pytest-cov==7.1.0",
@@ -54,7 +56,6 @@ dev = [
     "uv==0.13.7",
     "pip==26.3",
 ]
-R2024b = ["matlabengine==24.2.1"]
 
 [tool.pytest.ini_options]
 timeout = 120
@@ -86,8 +87,6 @@ module = [
     # Ignore fmpy library (not typed)
     "fmpy",
     "fmpy.*",
-    # Ignore fmpy library (not typed)
-    "art",
     # Ignore matlab (not available in the CI)
     "matlab",
     "matlab.engine",

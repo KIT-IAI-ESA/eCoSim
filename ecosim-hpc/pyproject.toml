@@ -34,7 +34,7 @@ dependencies = [
 ]
 
 [build-system]
-requires = ["setuptools==84.2.1", "build"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project.scripts]
@@ -51,7 +51,7 @@ ecosim-client-pyro5 = { path = "../ecosim-client-pyro5", editable = true }
 ecosim-client-python = { path = "../ecosim-client-python", editable = true }
 ecosim-test-common = { path = "../ecosim-test-common", editable = true }
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pytest==9.1.1",
     "pytest-cov==7.1.0",
@@ -99,8 +99,6 @@ module = [
     # Ignore fmpy library (not typed)
     "fmpy",
     "fmpy.*",
-    # Ignore art library (not typed)
-    "art",
     # Ignore matlab (not available in the CI)
     "matlab",
     "matlab.engine",

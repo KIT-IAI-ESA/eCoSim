@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==84.2.1", "build"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -37,7 +37,7 @@ ecosim-test-common = { path = "../ecosim-test-common", editable = true }
 [tool.setuptools.package-data]
 ecosim_common_fmpy = ["py.typed"]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "setuptools==84.2.1",
     "pytest==9.1.1",

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==84.2.1"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -25,7 +25,6 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "art==6.5",
     "ecosim-common==0.14.0",
     "ecosim-common-fmpy==0.14.0",
     "fmpy==0.3.30",
@@ -46,7 +45,7 @@ ecosim-common = { path = "../ecosim-common", editable = true }
 ecosim-common-fmpy = { path = "../ecosim-common-fmpy", editable = true }
 ecosim-test-common = { path = "../ecosim-test-common", editable = true }
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pytest==9.1.1",
     "pytest-cov==7.1.0",
@@ -87,8 +86,6 @@ module = [
     # Ignore fmpy library (not typed)
     "fmpy",
     "fmpy.*",
-    # Ignore art library (not typed)
-    "art",
     "lxml",
     # mypy_path includes the sources of ecosim-common, so its untyped imports need the same overrides
     "cloudpickle",

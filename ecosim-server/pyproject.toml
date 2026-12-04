@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==84.2.1"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -26,7 +26,6 @@ classifiers = [
 ]
 dependencies = [
     "ecosim-common==0.14.0",
-    "art==6.5",
     "pydantic==2.13.4",
     "sqlalchemy==2.0.51",
     "psycopg[binary]==3.3.4",
@@ -46,6 +45,8 @@ ecosim-test-common = { path = "../ecosim-test-common", editable = true }
 pandas = [
     "pandas==2.3.3",
 ]
+
+[dependency-groups]
 dev = [
     "ecosim-test-common==0.14.0",
     "mypy==2.3.0",
@@ -94,8 +95,6 @@ module = [
     # Ignore fmpy library (not typed)
     "fmpy",
     "fmpy.*",
-    # Ignore art library (not typed)
-    "art",
     "sqlalchemy",
     "dask.distributed",
     "distributed.protocol",
