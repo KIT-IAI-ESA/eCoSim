@@ -18,7 +18,7 @@ CONSOLE_SCRIPT = ConsoleScript(
     description="Runs a simulation. Waits until one client per simulator is connected. Stores the results in files or in PostgreSQL.",
     examples=(
         "ecosim-server --server-config server/preferences.ini --simulation-config server/simulation.json \\\n"
-        + "    --steps 100 --database-type file --database-directory results",
+        + "    --steps 100 --database-type file --results-directory results",
         "ecosim-server --server-config server/preferences.ini --simulation-config server/simulation.json \\\n"
         + "    --steps 35040 --step-size 900000 --restore-simulation-run",
     ),
@@ -97,7 +97,7 @@ class CLIArguments(AppConfig):
             _ssl=self._args.database_ssl,
             _drop_existing_schema=self._args.database_drop_existing_schema,
             _type=self.database_type(),
-            _directory=self.database_directory(),
+            _directory=self.results_directory(),
         )
 
     def config_overrides(self) -> ServerConfigOverride:
@@ -107,10 +107,10 @@ class CLIArguments(AppConfig):
             communication_protocol=self.communication_protocol(),
         )
 
-    def database_directory(self) -> Path | None:
-        if self._args.database_directory is None:
+    def results_directory(self) -> Path | None:
+        if self._args.results_directory is None:
             return None
-        return Path(self._args.database_directory)
+        return Path(self._args.results_directory)
 
     def database_type(self) -> DatabaseType | None:
         if self._args.database_type is None:

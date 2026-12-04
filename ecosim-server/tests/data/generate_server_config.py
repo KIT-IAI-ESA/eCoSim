@@ -31,7 +31,7 @@ def generate_server_config(
     database_schema: str | None = None,
     database_name: str | None = None,
     database_type: DatabaseType | None = None,
-    database_directory: Path | None = None,
+    results_directory: Path | None = None,
 ) -> ServerConfig:
     """Creates a `ServerConfig` without config files, so a test only names the values it cares about."""
     return ServerConfig(
@@ -55,7 +55,7 @@ def generate_server_config(
             # these fields declare a default, so 'DatabaseConfig' itself is the single source of truth for them
             name=database_name or DatabaseConfig.name,
             type=database_type or DatabaseConfig.type,
-            directory=database_directory or DatabaseConfig.directory,
+            directory=results_directory or DatabaseConfig.directory,
         ),
     )
 

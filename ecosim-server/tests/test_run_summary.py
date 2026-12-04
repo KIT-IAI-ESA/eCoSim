@@ -22,7 +22,7 @@ def _summary(
         simulation_config=generate_simulation_config(clients=[], steps=100, step_size_in_ms=900_000),
         database=generate_server_config(
             database_type=database_type,
-            database_directory=results_directory,
+            results_directory=results_directory,
             database_schema="temp_schema",
         ).database,
     )

@@ -60,7 +60,7 @@ ecosim new plant_simulation plant.fmu controller.fmu --connect controller.T=plan
 | Option | Required | Default | Description |
 | --- | --- | --- | --- |
 | `--database-type {postgres,file}` |  | `file` | Where the results go, written to type in the [database] section of the server config. |
-| `--database-directory FOLDER` |  | `results/manual` | The folder for the result files of a server started manually. ecosim run writes each run to its own folder in results. |
+| `--results-directory FOLDER` |  | `results/manual` | The folder for the result files of a server started manually. ecosim run writes each run to its own folder in results. |
 
 **Server connection**
 
@@ -220,7 +220,7 @@ ecosim results --server-config building/server/preferences.ini --database-schema
 
 ```shell
 ecosim-server --server-config server/preferences.ini --simulation-config server/simulation.json \
-    --steps 100 --database-type file --database-directory results
+    --steps 100 --database-type file --results-directory results
 ecosim-server --server-config server/preferences.ini --simulation-config server/simulation.json \
     --steps 35040 --step-size 900000 --restore-simulation-run
 ```
@@ -252,7 +252,7 @@ ecosim-server --server-config server/preferences.ini --simulation-config server/
 | Option | Required | Default | Description |
 | --- | --- | --- | --- |
 | `--database-type {postgres,file}` |  |  | Where the results go. Overrides type in the [database] section of the config file. If neither sets it, postgres. |
-| `--database-directory FOLDER` |  |  | The folder for the result files of --database-type file. Overrides directory in the [database] section of the config file. If neither sets it, simulation_results. |
+| `--results-directory FOLDER` |  |  | The folder for the result files of --database-type file. Overrides directory in the [database] section of the config file. If neither sets it, simulation_results. |
 | `--database-host HOST` |  |  | The host of the PostgreSQL server. Overrides server in the [database] section of the config file. |
 | `--database-port PORT` |  |  | The port of the PostgreSQL server. Overrides port in the [database] section of the config file. |
 | `--database-user USER` |  |  | The PostgreSQL user. Overrides username in the [database] section of the config file. |
@@ -381,7 +381,7 @@ ecosim-hpc --interactive --server-config server/preferences.ini --simulation-con
 | Option | Required | Default | Description |
 | --- | --- | --- | --- |
 | `--database-type {postgres,file}` |  |  | Where the results go. Overrides type in the [database] section of the config file. If neither sets it, postgres. |
-| `--database-directory FOLDER` |  |  | The folder for the result files of --database-type file. Overrides directory in the [database] section of the config file. If neither sets it, simulation_results. |
+| `--results-directory FOLDER` |  |  | The folder for the result files of --database-type file. Overrides directory in the [database] section of the config file. If neither sets it, simulation_results. |
 | `--database-host HOST` |  |  | The host of the PostgreSQL server. Overrides server in the [database] section of the config file. |
 | `--database-port PORT` |  |  | The port of the PostgreSQL server. Overrides port in the [database] section of the config file. |
 | `--database-user USER` |  |  | The PostgreSQL user. Overrides username in the [database] section of the config file. |
