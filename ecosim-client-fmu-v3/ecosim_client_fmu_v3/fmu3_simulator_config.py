@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import dataclasses
 import math
-from typing import Any, ClassVar, Dict
+from typing import Any, Dict
 from uuid import uuid4
 
 import fmpy
 from ecosim_client_fmu_v3.fmu3_variable_type import FMU3VariableType
 from ecosim_common.communication.data.server_interface_settings import ServerInterfaceSettings
-from ecosim_common.tech.logger.logger import ESPLogger
 from ecosim_common_fmpy.config.fmu_base_config import FMUBaseConfig
 from ecosim_common_fmpy.config.start_values import StartValues
 from ecosim_common_fmpy.tech.read_model_description import read_model_description
@@ -18,9 +17,6 @@ from fmpy.model_description import ModelDescription, ScalarVariable
 
 @dataclasses.dataclass(frozen=True)
 class FMU3SimulatorConfig:
-    _logger: ClassVar[ESPLogger] = ESPLogger("SimulationConfig")
-
-    simulator_name: str
     unzip_dir: str
     _fmu_config: FMUBaseConfig
     _model_description: ModelDescription
@@ -31,7 +27,6 @@ class FMU3SimulatorConfig:
     @classmethod
     def of(
         cls,
-        simulator_name: str,
         fmu_config: FMUBaseConfig,
         input_names: list[str],
         output_names: list[str],
@@ -47,7 +42,6 @@ class FMU3SimulatorConfig:
         input_variables = [v for v in model_description.modelVariables if v.causality == "input"]
         output_variables = [v for v in model_description.modelVariables if v.causality == "output"]
         return FMU3SimulatorConfig(
-            simulator_name=simulator_name,
             unzip_dir=fmpy.extract(fmu_config.fmu_file),
             _fmu_config=fmu_config,
             _model_description=model_description,
@@ -63,18 +57,6 @@ class FMU3SimulatorConfig:
             output_names=server_interface_settings.outputs,
             fmi_major_version=3,
         )
-
-    def is_fmi_version(
-        self,
-        version: str,
-    ) -> bool:
-        return self._model_description.fmiVersion == version  # type: ignore
-
-    def model_name(self) -> str:
-        return self._model_description.modelName  # type: ignore
-
-    def model_description(self) -> str:
-        return self._model_description.description  # type: ignore
 
     def model_guid(self) -> str:
         return self._model_description.guid  # type: ignore
@@ -111,9 +93,6 @@ class FMU3SimulatorConfig:
         name: str,
     ) -> int:
         return math.prod(self._output_scalar_by_name[name].shape)
-
-    def fmi_version(self) -> str | None:
-        return self._model_description.fmiVersion  # type: ignore
 
     def create_fmu_instance(self) -> FMU3Slave:
         return FMU3Slave(

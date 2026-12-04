@@ -6,7 +6,6 @@ from typing import override
 
 import fmpy
 from ecosim_common.client.config.client_config import ClientConfig, ClientConfigOverride, SimpleClientConfig
-from ecosim_common.client.config.execution_config import ExecutionConfig
 from ecosim_common.client.renderer.pre_rendered_images_service import PreRenderedImageService
 from ecosim_common.client.simulator_client import SimulatorClient
 from ecosim_common.communication.data.protocol_interface_value import FloatMatrix, InterfaceValue
@@ -31,9 +30,7 @@ class FMU2Client(SimulatorClient):
         client_config: ClientConfig = SimpleClientConfig.of_config_parser(config_parser, config_override)
         image_renderer_service = PreRenderedImageService.of_config_path(config_parser.config_file)
         fmu_config = FMUBaseConfig.of_config_parser(config_parser)
-        execution_config = ExecutionConfig()
         simulator_config = FMU2SimulatorConfig.of(
-            simulator_name=client_config.simulator_config().simulator_name,
             fmu_config=fmu_config,
             input_names=client_config.interfaces_config().input_interface_names(),
             output_names=client_config.interfaces_config().output_interface_names(),
@@ -41,7 +38,6 @@ class FMU2Client(SimulatorClient):
         return FMU2Client(
             _client_config=client_config,
             _image_renderer_service=image_renderer_service,
-            _execution_config=execution_config,
             _simulator_config=simulator_config,
             _fmu_instance=simulator_config.create_fmu2_instance(),
         )
@@ -66,7 +62,7 @@ class FMU2Client(SimulatorClient):
     def _set_input_float(
         self,
         name: str,
-        value: float | None,  # noqa: F821
+        value: float | None,
     ) -> None:
         self.logger.debug("Setting float input %s to %s", name, value)
         self._fmu_instance.setReal([self._simulator_config.input_value_references(name)], [value])

@@ -26,13 +26,11 @@ class FMU2SimulatorConfig:
     _unzip_dir: str
     _input_value_references: Dict[str, Any]
     _output_value_references: Dict[str, Any]
-    _simulator_name: str
     _start_values: StartValues
 
     @classmethod
     def of(
         cls,
-        simulator_name: str,
         fmu_config: FMUBaseConfig,
         input_names: list[str],
         output_names: list[str],
@@ -51,7 +49,6 @@ class FMU2SimulatorConfig:
         output_variables = [v for v in model_description.modelVariables if v.causality == "output"]
         unzip_dir = fmpy.extract(fmu_config.fmu_file)
         return FMU2SimulatorConfig(
-            _simulator_name=simulator_name,
             _model_description=model_description,
             _input_value_references={var.name: var.valueReference for var in input_variables},
             _output_value_references={var.name: var.valueReference for var in output_variables},
@@ -88,24 +85,6 @@ class FMU2SimulatorConfig:
                         FMU2SimulatorConfig._logger.warning("Failed to read modelDescription.xml on %s. Exception: %s", i + 1, inner_exception)
             raise first_exception
 
-    def is_fmi_version(
-        self,
-        version: str,
-    ) -> bool:
-        if self._model_description is None:
-            FMU2SimulatorConfig._logger.error("No model description is set. Please investigate")
-            return False
-        return self._model_description.fmiVersion == version
-
-    def model_name(self) -> str:
-        return self._model_description.modelName
-
-    def simulator_name(self) -> str:
-        return self._simulator_name
-
-    def model_description(self) -> str:
-        return self._model_description.description
-
     def model_guid(self) -> str:
         return self._model_description.guid
 
@@ -137,9 +116,6 @@ class FMU2SimulatorConfig:
         name: str,
     ) -> str:
         return self._output_value_references[name]
-
-    def fmi_version(self) -> str | None:
-        return self._model_description.fmiVersion
 
     def create_fmu2_instance(self) -> FMU2Slave:
         return FMU2Slave(

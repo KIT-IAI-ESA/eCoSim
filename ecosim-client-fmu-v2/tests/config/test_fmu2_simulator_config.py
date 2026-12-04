@@ -14,7 +14,6 @@ from ecosim_test_common.test_data.generate_broken_fmu import generate_broken_fmu
 @pytest.fixture
 def feedthrough_config() -> Iterator[FMU2SimulatorConfig]:
     simulator_config = FMU2SimulatorConfig.of(
-        simulator_name="test_simulator",
         fmu_config=FMUBaseConfig(fmu_file=fmu2_model_path()),
         input_names=[],
         output_names=[],
@@ -44,7 +43,6 @@ def test_interfaces_that_are_not_real_are_rejected() -> None:
 
     with pytest.raises(TypeError, match=re.escape(f"not Real: {not_real}")):
         FMU2SimulatorConfig.of(
-            simulator_name="test_simulator",
             fmu_config=FMUBaseConfig(fmu_file=fmu2_model_path()),
             input_names=input_names,
             output_names=output_names,
@@ -58,7 +56,6 @@ def test_interfaces_that_are_no_input_or_output_of_the_fmu_are_rejected() -> Non
 
     with pytest.raises(ValueError, match=re.escape(f"{fmu_file} has no input Float64_fixed_parameter and no output Float64_continuous_outptu")):
         FMU2SimulatorConfig.of(
-            simulator_name="test_simulator",
             fmu_config=FMUBaseConfig(fmu_file=fmu_file),
             input_names=input_names,
             output_names=output_names,
@@ -69,21 +66,21 @@ def test_an_fmu_output_listed_as_an_input_is_rejected() -> None:
     fmu_config = FMUBaseConfig(fmu_file=fmu2_model_path())
 
     with pytest.raises(ValueError, match=re.escape("has no input Float64_continuous_output. Float64_continuous_output is an output of the FMU.")):
-        FMU2SimulatorConfig.of(simulator_name="test_simulator", fmu_config=fmu_config, input_names=["Float64_continuous_output"], output_names=[])
+        FMU2SimulatorConfig.of(fmu_config=fmu_config, input_names=["Float64_continuous_output"], output_names=[])
 
 
 def test_an_fmi_3_fmu_is_rejected() -> None:
     fmu_config = FMUBaseConfig(fmu_file=fmu3_model_path())
 
     with pytest.raises(ValueError, match=re.escape("is FMI 3.0, but this client runs FMI 2 FMUs only")):
-        FMU2SimulatorConfig.of(simulator_name="test_simulator", fmu_config=fmu_config, input_names=["u"], output_names=["y"])
+        FMU2SimulatorConfig.of(fmu_config=fmu_config, input_names=["u"], output_names=["y"])
 
 
 def test_an_fmu_input_listed_as_an_output_is_rejected() -> None:
     fmu_config = FMUBaseConfig(fmu_file=fmu2_model_path())
 
     with pytest.raises(ValueError, match=re.escape("has no output Float64_continuous_input. Float64_continuous_input is an input of the FMU.")):
-        FMU2SimulatorConfig.of(simulator_name="test_simulator", fmu_config=fmu_config, input_names=[], output_names=["Float64_continuous_input"])
+        FMU2SimulatorConfig.of(fmu_config=fmu_config, input_names=[], output_names=["Float64_continuous_input"])
 
 
 @pytest.mark.parametrize(
@@ -98,7 +95,7 @@ def test_an_fmc_input_the_fmu_lacks_gets_the_close_fmu_name(fmu_file: Path, miss
     fmu_config = FMUBaseConfig(fmu_file=fmu_file)
 
     with pytest.raises(ValueError, match=re.escape(f"has no input {misspelled_input}. Did you mean {fmu_input}?")):
-        FMU2SimulatorConfig.of(simulator_name="test_simulator", fmu_config=fmu_config, input_names=[misspelled_input], output_names=[])
+        FMU2SimulatorConfig.of(fmu_config=fmu_config, input_names=[misspelled_input], output_names=[])
 
 
 def test_with_several_names_the_fmu_lacks_a_hint_shows_the_one_it_replaces() -> None:
@@ -106,7 +103,6 @@ def test_with_several_names_the_fmu_lacks_a_hint_shows_the_one_it_replaces() -> 
 
     with pytest.raises(ValueError, match=re.escape("Did you mean Float64_continuous_input instead of Float64_continuous_inptu?")):
         FMU2SimulatorConfig.of(
-            simulator_name="test_simulator",
             fmu_config=fmu_config,
             input_names=["Float64_continuous_inptu", "T_out"],
             output_names=[],
