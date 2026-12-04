@@ -95,7 +95,8 @@ another folder.
 `ecosim results building` shows the results of the newest run, see [Read the results](results.md).
 
 The warnings of a model, like those of the house FMU in its first step, are only in its log. `--debug` adds the
-debug messages to the logs.
+debug messages to the logs. A simulator cannot be named `server`, in upper or lower case, because `logs/server.log`
+is the log of the server.
 
 `--database-type postgres` stores the results in PostgreSQL with the `[database]` section of the server config.
 The run folder then has only the logs and the copy of `simulation.json`. Options of `ecosim-server` that

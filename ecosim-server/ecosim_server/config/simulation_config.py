@@ -1,4 +1,5 @@
 from __future__ import annotations
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -100,11 +101,12 @@ class SimulationConfig:
         self,
         clients: List[ClientSimulatorConfig],
     ) -> None:
-        all_client_ids = []
-        for client in clients:
-            if client.client_id in all_client_ids:
-                raise Exception(f"Duplicate simulator id in config: {client.client_id}")
-            all_client_ids.append(client.client_id)
+        # the results of a simulator are stored under its name, whatever its model
+        name_counts = Counter(client.simulator_name for client in clients)
+        repeated = [f"{count} simulators have the name '{name}'" for name, count in name_counts.items() if count > 1]
+        if repeated:
+            where = f"{self.config_file}: " if self.config_file is not None else ""
+            raise ValueError(f"{where}{', '.join(repeated)}. Each simulator needs its own name, because its results are stored under it.")
 
     @staticmethod
     def clients_of_file(simulation_config_file: Path) -> List[ClientSimulatorConfig]:

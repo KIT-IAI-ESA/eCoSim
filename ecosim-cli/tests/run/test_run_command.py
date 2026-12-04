@@ -15,7 +15,7 @@ from ecosim_common.tech.shutdown_manager import ShutdownManager
 from ecosim_test_common.test_data.building_simulation import BUILDING_SIMULATORS, skip_unless_fmpy_loads_the_building_fmus, write_building_simulation
 
 from tests.command_errors import error_of
-from tests.simulation_changes import add_room_simulator, change_json_file, interface_named, replace_in_file
+from tests.simulation_changes import add_room_simulator, change_json_file, interface_named, rename_simulator, replace_in_file
 
 pytestmark = skip_unless_fmpy_loads_the_building_fmus()
 
@@ -157,6 +157,29 @@ def test_a_pyro5_object_that_nothing_listens_on_stops_the_run_before_it_starts(s
         old="[python]\nmodel=room:Room",
         new=f"[pyro]\npyro_host=localhost\npyro_port={get_free_port()}",
     )
+
+    assert main(passed_arguments=[str(simulation), "--steps", "2"]) == ShutdownManager.FAILED_RUN_EXIT_CODE
+
+    assert capsys.readouterr().out.splitlines()[-1] == "Found 1 problem. Nothing was started. Use --no-check to start anyway."
+    assert not (simulation / "results").exists()
+
+
+@pytest.mark.parametrize("check_option", [[], ["--no-check"]], ids=["check", "no-check"])
+def test_a_simulator_named_server_stops_the_run_before_it_starts(
+    simulation: Path,
+    capsys: pytest.CaptureFixture[str],
+    check_option: list[str],
+) -> None:
+    rename_simulator(simulation=simulation, name="weather", new_name="server")
+
+    assert main(passed_arguments=[str(simulation), "--steps", "2", *check_option]) == ShutdownManager.FAILED_RUN_EXIT_CODE
+
+    assert "a simulator is named 'server'" in capsys.readouterr().out
+    assert not (simulation / "results").exists()
+
+
+def test_two_simulators_with_the_same_name_stop_the_run_before_it_starts(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    rename_simulator(simulation=simulation, name="occupancy", new_name="house")
 
     assert main(passed_arguments=[str(simulation), "--steps", "2"]) == ShutdownManager.FAILED_RUN_EXIT_CODE
 

@@ -398,3 +398,24 @@ def test_a_required_interface_that_the_client_does_not_list_is_missing(tmp_path:
     )
 
     assert missing == ["T_out"]
+
+
+def test_two_simulators_with_the_same_name_are_rejected_whatever_their_models(tmp_path: Path) -> None:
+    house, heating = create_simulator("main", create_output("T"), model="house"), create_simulator("main", create_output("T"), model="heating")
+    file = config_file(tmp_path, house, heating)
+
+    with pytest.raises(ValueError) as error_info:
+        SimulationConfig.of_config_file_and_params(simulation_config_file=file, steps=1)
+
+    assert str(error_info.value) == (
+        f"{file}: 2 simulators have the name 'main'. Each simulator needs its own name, because its results are stored under it."
+    )
+
+
+def test_two_simulators_of_the_same_model_are_accepted_with_their_own_names(tmp_path: Path) -> None:
+    kitchen, bedroom = create_simulator("kitchen", create_output("T"), model="room"), create_simulator("bedroom", create_output("T"), model="room")
+    file = config_file(tmp_path, kitchen, bedroom)
+
+    simulation_config = SimulationConfig.of_config_file_and_params(simulation_config_file=file, steps=1)
+
+    assert [str(client_id) for client_id in simulation_config.client_ids()] == ["room#kitchen", "room#bedroom"]

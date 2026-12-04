@@ -20,7 +20,7 @@ from ecosim.run.local_run import LocalRun, RunOutcome
 from ecosim.run.process_programs import client_program, server_program
 from ecosim.run.run_process import ProcessToStart
 from ecosim.run.run_summary import summary_lines
-from ecosim.run_directory import RunDirectory
+from ecosim.run_directory import SERVER_PROCESS_NAME, RunDirectory
 from ecosim.server_arguments import server_arguments
 from ecosim.simulation_directory import SimulationDirectory
 from ecosim.simulation_options import RunOptions
@@ -43,9 +43,9 @@ class SimulationRun:
         )
         local_run = LocalRun(
             server=ProcessToStart(
-                name="server",
+                name=SERVER_PROCESS_NAME,
                 command=[*server_program(), *arguments],
-                log_file=self.run_directory.log_file_of(process_name="server"),
+                log_file=self.run_directory.log_file_of(process_name=SERVER_PROCESS_NAME),
             ),
             clients=[self._client(simulator=simulator) for simulator in self.simulators],
         )

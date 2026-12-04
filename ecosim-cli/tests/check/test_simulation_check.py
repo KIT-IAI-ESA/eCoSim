@@ -7,7 +7,7 @@ from ecosim_common.tech.port_utils import get_free_port
 from ecosim_test_common.test_data.building_simulation import write_building_simulation
 from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_without_binaries_for
 
-from tests.simulation_changes import add_room_simulator, change_json_file, check_of, interface_named, replace_in_file
+from tests.simulation_changes import add_room_simulator, change_json_file, check_of, interface_named, rename_simulator, replace_in_file
 
 
 @pytest.fixture
@@ -39,6 +39,24 @@ def test_a_simulator_without_its_directory_is_not_counted(simulation: Path) -> N
     replace_in_file(file=simulation / "modules" / "house" / "preferences.ini", old="simulator_name=house", new="simulator_name=hous")
 
     assert check_of(simulation).simulator_count == 2
+
+
+@pytest.mark.parametrize("written_name", ["server", "Server"])
+def test_a_simulator_named_server_is_a_problem_of_the_simulation_config(simulation: Path, written_name: str) -> None:
+    rename_simulator(simulation=simulation, name="weather", new_name=written_name)
+
+    assert check_of(simulation).findings.problems == [
+        f"{simulation}/server/simulation.json: a simulator is named '{written_name}', "
+        + "but ecosim run writes the log of the server under that name. Give the simulator another name.",
+    ]
+
+
+def test_two_simulators_with_the_same_name_and_different_models_are_a_problem_of_the_simulation_config(simulation: Path) -> None:
+    rename_simulator(simulation=simulation, name="occupancy", new_name="house")
+
+    [problem] = check_of(simulation).findings.problems
+
+    assert problem.startswith(f"{simulation}/server/simulation.json: 2 simulators have the name 'house'.")
 
 
 def test_a_misspelled_input_in_the_simulation_config_suggests_the_input_of_the_fmu(simulation: Path) -> None:

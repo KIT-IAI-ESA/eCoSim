@@ -70,12 +70,3 @@ def test_interfaces_of_different_simulators_differing_only_in_case_have_their_ow
             ],
         ),
     )
-
-
-def test_two_simulators_with_the_same_name_and_different_models_are_rejected() -> None:
-    message = error_of(
-        generate_client_simulator_config(simulator_name="house", interfaces=[("a", OUTPUT)], model_name="first"),
-        generate_client_simulator_config(simulator_name="house", interfaces=[("b", OUTPUT)], model_name="second"),
-    )
-
-    assert "simulator 'house': the name is used by 2 simulators, which would share one table" in message
