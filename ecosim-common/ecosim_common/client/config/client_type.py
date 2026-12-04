@@ -5,22 +5,27 @@ from typing import List, Tuple
 
 
 class ClientType(Enum):
-    FMU_2 = ("fmu_2", ("fmu", "fmu2"))
-    FMU_3 = ("fmu_3", ("fmu3",))
-    Matlab = "matlab"
-    Pyro5 = ("pyro5", ("pyro",))
-    Python = "python"
+    FMU_2 = ("fmu_2", ("fmu", "fmu2"), "FMI 2.0", "ecosim_client_fmu_v2", "ecosim-client-fmu-v2")
+    FMU_3 = ("fmu_3", ("fmu3",), "FMI 3.0", "ecosim_client_fmu_v3", "ecosim-client-fmu-v3")
+    Matlab = ("matlab", (), "MATLAB", "ecosim_client_matlab", "ecosim-client-matlab")
+    Pyro5 = ("pyro5", ("pyro",), "Pyro5", "ecosim_client_pyro5", "ecosim-client-pyro5")
+    Python = ("python", (), "Python", "ecosim_client_python", "ecosim-client-python")
 
     def __init__(
         self,
         serialized: str,
-        alternatives: Tuple[str] | None = None,
+        alternatives: Tuple[str, ...],
+        readable_name: str,
+        package: str,
+        console_script: str,
     ):
         self.serialized: str = serialized
+        self.readable_name: str = readable_name
+        self.package: str = package
+        self.console_script: str = console_script
         self._matches_internal: List[str] = [self.serialized]
-        if alternatives is not None:
-            for alternative in alternatives:
-                self._matches_internal.append(alternative.lower())
+        for alternative in alternatives:
+            self._matches_internal.append(alternative.lower())
 
     @classmethod
     def of_string(

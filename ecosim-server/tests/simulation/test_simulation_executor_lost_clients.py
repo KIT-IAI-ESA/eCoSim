@@ -85,7 +85,7 @@ def test_restore_timeout_restarts_after_each_response() -> None:
     """Both gaps between the answers are under the timeout, while the total is over it."""
     restore_timeout_in_seconds = 3.0
     gap_between_answers_in_seconds = 2.0
-    second_client_id = ClientID(model_name="second_model", simulator_name="simulator")
+    second_client_id = ClientID(model_name="second_model", simulator_name="second_simulator")
     executor, _ = executor_with_clients(
         reactions_by_client={
             CLIENT_ID: {MessageType.SIMULATION_STEP_BATCH: answer_after(delay_in_seconds=gap_between_answers_in_seconds)},

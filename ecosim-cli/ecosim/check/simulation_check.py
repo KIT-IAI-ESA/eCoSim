@@ -16,6 +16,7 @@ from ecosim.check.server_side_check import ServerSideCheck
 from ecosim.check.simulation_config_check import SimulationConfigCheck
 from ecosim.check.simulator_check import simulator_findings
 from ecosim.check.simulator_directory_check import SimulatorDirectoryCheck
+from ecosim.run_directory import SERVER_PROCESS_NAME
 from ecosim.simulation_directory import SimulationDirectory
 from ecosim.simulation_options import RunOptions
 
@@ -78,7 +79,19 @@ def simulators_of(simulation: SimulationDirectory, clients: list[ClientSimulator
         for client in clients
         if client.client_id in directories.client_types
     ]
-    return simulators, directories.findings
+    findings = Findings(problems=_reserved_name_problems(simulation=simulation, clients=clients))
+    findings.add(directories.findings)
+    return simulators, findings
+
+
+def _reserved_name_problems(simulation: SimulationDirectory, clients: list[ClientSimulatorConfig]) -> list[str]:
+    # Windows and macOS ignore the case of a file name
+    return [
+        f"{simulation.simulation_config}: a simulator is named '{client.simulator_name}', "
+        + "but ecosim run writes the log of the server under that name. Give the simulator another name."
+        for client in clients
+        if client.simulator_name.lower() == SERVER_PROCESS_NAME
+    ]
 
 
 def _checked_simulators(

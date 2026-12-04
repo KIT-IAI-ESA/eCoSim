@@ -31,6 +31,15 @@ def interface_named(simulator: dict[str, Any], name: str) -> dict[str, Any]:
     return next(interface for interface in simulator["interfaces"] if interface["name"] == name)
 
 
+def rename_simulator(simulation: Path, name: str, new_name: str) -> None:
+    """Renames it in the simulation config and in its ini file."""
+    change_json_file(
+        file=simulation / "server" / "simulation.json",
+        change=lambda config: next(simulator for simulator in config["simulators"] if simulator["name"] == name).update(name=new_name),
+    )
+    replace_in_file(file=simulation / "modules" / name / "preferences.ini", old=f"simulator_name={name}", new=f"simulator_name={new_name}")
+
+
 def add_room_simulator(simulation: Path) -> Path:
     room = simulation / "modules" / "room"
     shutil.copytree(src=resource_path_file("python/room"), dst=room, ignore=shutil.ignore_patterns("__pycache__"))

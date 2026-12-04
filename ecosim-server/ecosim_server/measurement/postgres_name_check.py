@@ -33,11 +33,8 @@ def _problems_of_simulator_names(clients: list[ClientSimulatorConfig]) -> list[s
         for name in names
         if _size(name) > MAXIMUM_SIMULATOR_NAME_IN_BYTES
     ]
-    repeated = [
-        f"simulator '{name}': the name is used by {count} simulators, which would share one table" for name, count in _repeated(names).items()
-    ]
     case_only = _names_sharing_a_key((name.lower(), name) for name in names)
-    return too_long + repeated + [f"simulators {_quoted(group)} differ only in case, but would share one table" for group in case_only]
+    return too_long + [f"simulators {_quoted(group)} differ only in case, but would share one table" for group in case_only]
 
 
 def _problems_of_interface_names(client: ClientSimulatorConfig) -> list[str]:

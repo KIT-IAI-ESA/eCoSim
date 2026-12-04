@@ -64,7 +64,7 @@ def main(passed_arguments: Sequence[str]) -> int:
     return 0
 
 
-def shown_columns(table: ResultTable, interface_names: Sequence[str], include_inputs: bool) -> ResultTable:
+def _shown_columns(table: ResultTable, interface_names: Sequence[str], include_inputs: bool) -> ResultTable:
     shown = table if include_inputs else table.without_inputs()
     for name in interface_names:
         if not shown.matches(name=name) and table.matches(name=name):
@@ -74,7 +74,7 @@ def shown_columns(table: ResultTable, interface_names: Sequence[str], include_in
 
 def _show(table: ResultTable, source: ResultsSource, options: argparse.Namespace) -> None:
     interface_names = options.interface or []
-    shown = shown_columns(table=table, interface_names=interface_names, include_inputs=options.inputs)
+    shown = _shown_columns(table=table, interface_names=interface_names, include_inputs=options.inputs)
     left_out_inputs = 0 if options.inputs or interface_names else sum(column.is_input for column in table.columns)
     print("\n".join([*overview_lines(table=shown, source=source.description(), left_out_inputs=left_out_inputs), ""]))
     if options.csv is None:

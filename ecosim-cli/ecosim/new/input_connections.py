@@ -41,7 +41,7 @@ class InputConnections:
         unconnected_inputs: list[UnconnectedInput] = []
         for interface_id in (interface_id for model in models for interface_id in model.input_ids()):
             with_its_name = tuple(
-                output for output in outputs if output.model != interface_id.model and same_name(first=output.name, second=interface_id.name)
+                output for output in outputs if output.model != interface_id.model and _same_name(first=output.name, second=interface_id.name)
             )
             of_its_size = [output for output in with_its_name if sizes_fit(models=models, input_id=interface_id, output_id=output)]
             if interface_id in given:
@@ -56,7 +56,7 @@ class InputConnections:
         return next((connection for connection in self.connections if connection.input == interface_id), None)
 
 
-def same_name(first: str, second: str) -> bool:
+def _same_name(first: str, second: str) -> bool:
     # Modelica exports weatherBus.TDryBul, the input for it is often weatherBus_TDryBul
     return first.replace(".", "_") == second.replace(".", "_")
 

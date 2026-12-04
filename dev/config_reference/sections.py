@@ -1,4 +1,5 @@
 import ast
+from typing import Any
 
 from config_reference.start_values import START_VALUES_TEXT
 
@@ -116,14 +117,15 @@ A complete `simulation.json` for the two models above. Unlike the shortened exam
 
 - `name` and `model` of a simulator have to match `simulator_name` and `model_name` in the ini file
   of its client.
+- Every simulator needs its own `name`, because its results are stored under it. Two simulators with
+  the same `name` stop the server at start-up.
 - `logical_delays` has to be present, with `[]` if there are none.
 """
 
 
-def accepted_values(member: str | tuple[str, tuple[str, ...]]) -> list[str]:
-    if isinstance(member, str):
-        return [member]
-    serialized, alternatives = member
+def accepted_values(member: tuple[Any, ...]) -> list[str]:
+    # the other values of a member are not written in a config file
+    serialized, alternatives, *_ = member
     return [serialized, *alternatives]
 
 
