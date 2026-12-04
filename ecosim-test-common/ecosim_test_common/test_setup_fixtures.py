@@ -3,7 +3,6 @@ from typing import Any, Generator, assert_never, cast
 
 import dask.distributed as dd
 import pytest
-from _pytest.logging import _LiveLoggingStreamHandler, logging_StreamHandler
 from _pytest.nodes import Item
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.tech.dask.init_dask import init_dask
@@ -15,16 +14,6 @@ from ecosim_common.tech.shutdown_manager import ShutdownManager
 log_level_during_tests = logging.DEBUG
 init_logger(log_level=log_level_during_tests)
 pytest_fixture_logger = ESPLogger("PyTestFixture")
-
-
-@pytest.fixture(scope="session", autouse=True)
-def remove_pytest_live_logger() -> None:
-    pytest_handlers: list[logging_StreamHandler] = []
-    for i, handler in enumerate(logging.root.handlers):
-        if isinstance(handler, _LiveLoggingStreamHandler):
-            pytest_handlers.append(handler)
-    for handler in pytest_handlers:
-        logging.root.removeHandler(handler)
 
 
 @pytest.fixture(scope="function", autouse=True)
@@ -78,16 +67,10 @@ def pytest_runtest_teardown(item: Item, nextitem: Item | None) -> None:
     'setup_shutdown_manager' fixture. This would result in errors since during shutdown
     a lot of dask stuff is done.
     """
-    # noinspection PyUnusedLocal
-    client: dd.Client | None = None
     try:
         client = dd.get_client()
     except Exception:
         pytest_fixture_logger.debug("Dask teardown: failed to get_client -> nothing to do (this is expected behaviour if no dask client is running)")
-        return
-
-    if client is None:
-        pytest_fixture_logger.debug("Dask teardown: no dask client found -> nothing to do.")
         return
 
     try:
@@ -98,8 +81,7 @@ def pytest_runtest_teardown(item: Item, nextitem: Item | None) -> None:
         client.close()
         if client.cluster is not None:
             client.cluster.close()
-        if dd.client._global_clients is not None:  # noqa: SLF001
-            dd.client._global_clients.clear()  # noqa: SLF001
+        dd.client._global_clients.clear()  # noqa: SLF001
     except Exception as e:
         pytest_fixture_logger.error("Closing dask client failed: %s", e)
     finally:
