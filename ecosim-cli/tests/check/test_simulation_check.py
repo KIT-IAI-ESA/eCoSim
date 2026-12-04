@@ -118,6 +118,36 @@ def test_a_misspelled_start_date_is_a_warning_and_not_a_problem(simulation: Path
     assert len([warning for warning in check.findings.warnings if '"start-date"' in warning]) == 1
 
 
+def test_a_misspelled_key_of_the_server_config_is_a_warning_and_not_a_problem(simulation: Path) -> None:
+    server_config = simulation / "server" / "preferences.ini"
+    replace_in_file(file=server_config, old="[database]\n", new="[database]\ntpye=postgres\n")
+
+    check = check_of(simulation)
+
+    assert check.findings.problems == []
+    assert check.findings.warnings == [f'{server_config}: [database] has the unknown key "tpye". Did you mean type?']
+
+
+def test_a_misspelled_section_of_a_client_config_is_a_warning_and_not_a_problem(simulation: Path) -> None:
+    ini_file = simulation / "modules" / "weather" / "preferences.ini"
+    replace_in_file(file=ini_file, old="[server]", new="[sever]")
+
+    check = check_of(simulation)
+
+    assert check.findings.problems == []
+    assert f"{ini_file} has the unknown section [sever]. Did you mean [server]?" in check.findings.warnings
+
+
+def test_a_misspelled_key_of_a_python_client_config_is_a_warning_and_not_a_problem(simulation: Path) -> None:
+    ini_file = add_room_simulator(simulation=simulation) / "preferences.ini"
+    replace_in_file(file=ini_file, old="[python]\n", new="[python]\nmodle=room:Rom\n")
+
+    check = check_of(simulation)
+
+    assert check.findings.problems == []
+    assert f'{ini_file}: [python] has the unknown key "modle". Did you mean model?' in check.findings.warnings
+
+
 def test_a_section_written_in_another_case_is_suggested(simulation: Path) -> None:
     replace_in_file(file=simulation / "modules" / "weather" / "preferences.ini", old="[simulator]", new="[Simulator]")
 

@@ -3,11 +3,12 @@ from pathlib import Path
 
 import pytest
 from ecosim_common.config.argument_parser import USAGE_ERROR_EXIT_CODE
-from ecosim_common.config.config_parser import ConfigParserException
+from ecosim_common.config.config_parser import ConfigParser, ConfigParserException
 from ecosim_common.config.database_type import DatabaseType
 from ecosim_server.config.cli_arguments import CLIArguments
 from ecosim_server.config.server_config import ServerConfig
 from ecosim_test_common.resources.config_files import config_file_path, config_file_path_str
+from ecosim_test_common.resources.resource_utils import config_parser_for_resource
 from tests.data.generate_server_config import generate_server_config_from_file_and_cli_arguments, write_server_config_file
 
 
@@ -209,3 +210,41 @@ def test_a_database_port_that_is_not_a_whole_number_is_not_called_missing(tmp_pa
         ServerConfig.of_file(file=server_config_file)
 
     assert "PostgreSQL results need it" not in str(error_info.value)
+
+
+def test_a_file_with_every_key_the_reference_lists_for_the_server_gives_no_warning(tmp_path: Path) -> None:
+    server_config_file = tmp_path / "preferences.ini"
+    server_config_file.write_text(
+        "[server]\nhost=localhost\nport=1234\ncommunication_protocol=DASK\n"
+        + "[database]\ntype=postgres\ndirectory=results\nserver=localhost\nport=5432\nssl=false\nusername=postgres\npassword=\n",
+        encoding="utf-8",
+    )
+
+    assert ServerConfig.unknown_key_warnings(config_parser=ConfigParser(server_config_file)) == []
+
+
+@pytest.mark.parametrize("server_config", ["configs/server_config.ini", "hpc/modules/preferences.ini"])
+def test_the_server_configs_of_the_test_resources_have_no_unknown_key(server_config: str) -> None:
+    assert ServerConfig.unknown_key_warnings(config_parser=config_parser_for_resource(server_config)) == []
+
+
+def test_a_misspelled_key_and_a_misspelled_section_are_warned_with_the_name_they_are_close_to(tmp_path: Path) -> None:
+    server_config_file = tmp_path / "preferences.ini"
+    server_config_file.write_text("[server]\nport=1234\ncomunication_protocol=DASK\n[databse]\ntype=file\n", encoding="utf-8")
+
+    assert ServerConfig.unknown_key_warnings(config_parser=ConfigParser(server_config_file)) == [
+        f'{server_config_file}: [server] has the unknown key "comunication_protocol". Did you mean communication_protocol?',
+        f"{server_config_file} has the unknown section [databse]. Did you mean [database]?",
+    ]
+
+
+def test_a_misspelled_key_is_logged_as_a_warning_and_the_config_still_loads(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    server_config_file = tmp_path / "preferences.ini"
+    server_config_file.write_text("[server]\nport=1234\n[database]\ntype=file\ndirecotry=results\n", encoding="utf-8")
+
+    config = ServerConfig.of_file(file=server_config_file)
+
+    assert config.database.directory == Path("simulation_results")
+    assert [record.getMessage() for record in caplog.records if record.name == "ServerConfig" and record.levelno == logging.WARNING] == [
+        f'{server_config_file}: [database] has the unknown key "direcotry". Did you mean directory?',
+    ]

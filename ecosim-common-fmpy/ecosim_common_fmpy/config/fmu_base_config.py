@@ -3,11 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ecosim_common.client.config.client_config import ClientConfig, SimpleClientConfig
 from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.tech.close_name import closest_name
 from fmpy.model_description import ModelDescription
 
-from ecosim_common_fmpy.config.start_values import StartValues
+from ecosim_common_fmpy.config.start_values import START_VALUES_SECTION, StartValues
 
 
 @dataclass(frozen=True)
@@ -20,11 +21,19 @@ class FMUBaseConfig:
         cls,
         config_parser: ConfigParser,
     ) -> FMUBaseConfig:
+        for warning in FMUBaseConfig.unknown_key_warnings(config_parser=config_parser):
+            ClientConfig.logger.warning("%s", warning)
         fmu_file = (config_parser.config_file.parent / config_parser.get_string_array("fmu", "fmu_file")[0]).absolute()
         return FMUBaseConfig(
             fmu_file=fmu_file,
             start_value_texts=StartValues.texts_of(config_parser),
         )
+
+    @staticmethod
+    def unknown_key_warnings(config_parser: ConfigParser) -> list[str]:
+        # the keys of [start_values] are the names of variables of the FMU
+        client_type_keys = {"fmu": ("fmu_file",), START_VALUES_SECTION: None}
+        return SimpleClientConfig.unknown_ini_key_warnings(config_parser=config_parser, client_type_keys=client_type_keys)
 
     @staticmethod
     def supported_type(fmi_major_version: int) -> str:

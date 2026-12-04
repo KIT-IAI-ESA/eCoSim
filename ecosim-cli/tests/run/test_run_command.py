@@ -1,3 +1,4 @@
+import logging
 import os
 import signal
 import socket
@@ -63,6 +64,21 @@ def test_a_second_run_does_not_append_to_the_first(simulation: Path) -> None:
     main(passed_arguments=[str(simulation), "--steps", "5"])
 
     assert [line_count(file=run_directory / "module_house.jsonl") for run_directory in run_directories(simulation=simulation)] == [10, 5]
+
+
+def test_a_misspelled_key_of_the_server_config_is_a_warning_of_the_check_and_the_run_goes_on(
+    simulation: Path,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    replace_in_file(file=simulation / "server" / "preferences.ini", old="[database]\n", new="[database]\ntpye=postgres\n")
+
+    assert main(passed_arguments=[str(simulation), "--steps", "2"]) == ShutdownManager.SUCCESS_EXIT_CODE
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[lines.index("Warnings:") + 1].endswith('[database] has the unknown key "tpye". Did you mean type?')
+    # a warning that the command logs itself would be one more line on stderr
+    assert [record.getMessage() for record in caplog.records if record.levelno >= logging.WARNING] == []
 
 
 def test_a_misspelled_input_stops_the_run_within_seconds_and_shows_the_client(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:

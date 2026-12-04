@@ -4,7 +4,7 @@ import json
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import List, override
+from typing import Collection, List, Mapping, override
 
 from ecosim_common.client.config.client_type import ClientType
 from ecosim_common.client.config.interface_file_keys import repeated_name_warnings, unknown_key_warnings
@@ -19,6 +19,7 @@ from ecosim_common.config.client_id import ClientID
 from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.config.interface_type import InterfaceType
 from ecosim_common.config.model_interface_client import ModelInterfaceClient
+from ecosim_common.config.unknown_ini_keys import unknown_key_warnings_of_ini_file
 from ecosim_common.simulation.model_interface_id import ModelInterfaceId
 from ecosim_common.tech.json.read_json_file import read_json_file
 from ecosim_common.tech.logger.global_logger import GlobalLogger
@@ -119,6 +120,16 @@ class SimpleClientConfig(ClientConfig):
             # currently these are only copied from original client-config
             _extra_sections=config_parser.extract_extra_sections(),
         )
+
+    @staticmethod
+    def unknown_ini_key_warnings(config_parser: ConfigParser, client_type_keys: Mapping[str, Collection[str] | None]) -> list[str]:
+        """client_type_keys maps the sections that only one type of client reads to their keys."""
+        read_keys: dict[str, Collection[str] | None] = {
+            "server": ("ip", "port", "communication_protocol"),
+            "simulator": ("simulator_name", "model_name", "type", "fmc_file"),
+            **client_type_keys,
+        }
+        return unknown_key_warnings_of_ini_file(config_parser=config_parser, read_keys=read_keys)
 
     @override
     def simulator_config(self) -> SimulatorConfig:

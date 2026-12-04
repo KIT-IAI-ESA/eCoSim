@@ -48,7 +48,7 @@ Problems:
 Fix it and run the check again: uv run ecosim check building
 ```
 
-A problem stops a run, a warning does not. An unknown key is a warning. The exit code is 1 if the check found a
+A problem stops a run, a warning does not. An unknown key or section is a warning. The exit code is 1 if the check found a
 problem, else 0. With the options of a run, like `--steps` or `--database-type postgres`, it checks that run.
 Check a simulation before an HPC job too, see [HPC cluster](hpc-cluster.md).
 
