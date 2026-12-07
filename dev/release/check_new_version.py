@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail unless a version can be released: it looks like 1.0.0, is newer than the latest release tag
-and than the version on main, and has no tag yet. prepare-release.yml runs it before it opens the
-release pull request.
+and than the version on main, and has no tag yet. prepare-release.yml runs it before it pushes the
+release branch.
 
 Usage: cd dev && python -m release.check_new_version 1.0.0
 """
