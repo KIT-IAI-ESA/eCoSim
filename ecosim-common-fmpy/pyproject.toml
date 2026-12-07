@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ecosim-common-fmpy"
-version = "0.14.0"
+version = "0.0.1"
 description = "Common utilities and abstractions for the fmpy part of eCoSim"
 authors = [
     { name = "Maurice Mueller", email = "maurice.mueller@bitraven.de" }
@@ -27,7 +27,7 @@ classifiers = [
 ]
 dependencies = [
     "fmpy==0.3.30",
-    "ecosim-common==0.14.0",
+    "ecosim-common==0.0.1",
 ]
 
 [tool.uv]
@@ -51,7 +51,7 @@ dev = [
     "uv==0.13.7",
     "pip==26.3",
     "ruff==0.15.20",
-    "ecosim-test-common==0.14.0",
+    "ecosim-test-common==0.0.1",
 ]
 
 [project.urls]

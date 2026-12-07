@@ -76,7 +76,7 @@ wheels = [
 
 [[package]]
 name = "ecosim-dev"
-version = "0.14.0"
+version = "0.0.1"
 source = { virtual = "." }
 
 [package.dev-dependencies]

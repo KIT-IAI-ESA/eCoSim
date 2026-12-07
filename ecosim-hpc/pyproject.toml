@@ -1,6 +1,6 @@
 [project]
 name = "ecosim-hpc"
-version = "0.14.0"
+version = "0.0.1"
 description = "HPC interface for the eCoSim Project"
 dynamic = ["readme"]
 authors = [
@@ -23,14 +23,14 @@ classifiers = [
 dependencies = [
     "dask[distributed]==2026.7.0",
     "dask-mpi==2026.3.0",
-    "ecosim-client-fmu-v2==0.14.0",
-    "ecosim-client-fmu-v3==0.14.0",
-    "ecosim-client-matlab==0.14.0",
-    "ecosim-common==0.14.0",
-    "ecosim-common-fmpy==0.14.0",
-    "ecosim-server==0.14.0",
-    "ecosim-client-pyro5==0.14.0",
-    "ecosim-client-python==0.14.0",
+    "ecosim-client-fmu-v2==0.0.1",
+    "ecosim-client-fmu-v3==0.0.1",
+    "ecosim-client-matlab==0.0.1",
+    "ecosim-common==0.0.1",
+    "ecosim-common-fmpy==0.0.1",
+    "ecosim-server==0.0.1",
+    "ecosim-client-pyro5==0.0.1",
+    "ecosim-client-python==0.0.1",
 ]
 
 [build-system]
@@ -62,7 +62,7 @@ dev = [
     "mypy==2.3.0",
     "uv==0.13.7",
     "dask-pyspy==0.4.0",
-    "ecosim-test-common==0.14.0",
+    "ecosim-test-common==0.0.1",
 ]
 
 [project.urls]

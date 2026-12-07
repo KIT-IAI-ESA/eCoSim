@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ecosim-client-python"
-version = "0.14.0"
+version = "0.0.1"
 description = "The client for Python models of the eCoSim project"
 maintainers = [
     { name = "eASiMOV", email = "easimov@iai.kit.edu" }
@@ -22,7 +22,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "ecosim-common==0.14.0",
+    "ecosim-common==0.0.1",
 ]
 
 [project.scripts]
@@ -51,7 +51,7 @@ dev = [
     "pytest-html==4.2.0",
     "mypy==2.3.0",
     "uv==0.13.7",
-    "ecosim-test-common==0.14.0",
+    "ecosim-test-common==0.0.1",
 ]
 
 [tool.pytest.ini_options]
