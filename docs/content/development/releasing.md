@@ -27,12 +27,15 @@ repository only, see [Project setup](project-setup.md):
 
 1. on GitHub, open Actions → `prepare release` → Run workflow, keep the branch `main` and enter the
    version without the `v`, e.g. `1.0.0`
-2. it opens the pull request `chore(release): 1.0.0` from the branch `release/v1.0.0`; add the notes
-   of the version to the [release history](release-history.md) on that branch
-3. merge the pull request once the checks pass
-4. open Actions → `release` → Run workflow, keep the branch `main` and enter the version again;
+2. it pushes the branch `release/v1.0.0` and prints an URL to open the pull request
+3. open the pull request with the link in the summary of the
+   run, which fills in the title `chore(release): 1.0.0` and the description
+3. add the notes of the version to the [release history](release-history.md) on that branch
+4. once the checks pass, someone (other than you) needs to approve the pull request
+5. merge it
+5. open Actions → `release` → Run workflow, keep the branch `main` and enter the version again;
    the run stops if `main` does not have it, e.g. because the pull request is not merged yet
-5. if the `pypi` environment asks for a review, approve the deployment
+6. if the `pypi` environment asks for a review, approve the deployment
 
 The scripts of a release are in `dev/release/`. They import `dev/config.py`, so they run as modules
 from `dev/`: `cd dev && python -m release.bump_version 1.0.0`.
@@ -41,8 +44,7 @@ from `dev/`: `cd dev && python -m release.bump_version 1.0.0`.
 it has to look like `1.0.0`, be newer than the latest release tag and than the version on `main` (which
 may be merged but not released yet), and neither the tag nor the release
 branch may exist. It sets the version of every package and every pin with `python -m release.bump_version`,
-pushes the release branch and opens the pull request. A pull request opened by a workflow starts no
-other workflow, so it starts `tests.yml` on the branch itself.
+pushes the release branch and shows the link that opens its pull request.
 
 `.github/workflows/release.yml` is started by hand on `main`:
 
@@ -56,7 +58,8 @@ The tag is created last, so until the packages are on PyPI, the version counts a
 ## When a run fails
 
 - `prepare release` fails before it pushes anything: fix the cause and start it again; if it failed
-  after pushing the branch, delete the branch `release/v1.0.0` (and its pull request) first
+  after pushing the branch, delete the branch `release/v1.0.0` (and its pull request, if one was
+  opened) first
 - a failed release is repeated with "Re-run failed jobs" of the same run, which publishes the packages
   of the same commit; the upload skips the files that are on PyPI already
 - a new start of `release` refuses a version that is partly on PyPI already; otherwise, after `main` moved on, it
@@ -82,8 +85,6 @@ GitHub, the README stays as it is.
 
 - on GitHub, the environment `pypi`, with only `main` under "Deployment branches and tags", optionally
   with required reviewers
-- in the repository settings, Actions → General → "Allow GitHub Actions to create and approve pull
-  requests", for `prepare release`
 - on PyPI, every published package has a trusted publisher: owner `KIT-IAI-ESA`, repository `eCoSim`,
   workflow `release.yml`, environment `pypi`; any number of existing projects may share it
 

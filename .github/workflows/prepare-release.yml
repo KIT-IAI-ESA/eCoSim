@@ -1,7 +1,8 @@
 name: prepare release
 
-# Start it on main from the Actions tab with the new version. It opens a pull request that sets the
-# version of every package and of the pins between them; after the merge, release.yml releases it.
+# Start it on main from the Actions tab with the new version. It pushes a release branch that sets the
+# version of every package and of the pins between them, and shows the link that opens its pull
+# request; after the merge, release.yml releases it.
 on:
   workflow_dispatch:
     inputs:
@@ -18,13 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      # push the release branch, open the pull request and start the tests on it
+      # push the release branch; a person needs to open the pull request manually
       contents: write
-      pull-requests: write
-      actions: write
     env:
       VERSION: ${{ inputs.version }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,14 +57,17 @@ jobs:
           git switch --create "release/v$VERSION"
           git commit --all --message "chore(release): $VERSION"
           git push origin "release/v$VERSION"
-      - name: Open the pull request
+      - name: Show the link that opens the pull request
         run: |
-          gh pr create --base main --head "release/v$VERSION" --title "chore(release): $VERSION" --body-file - <<EOF
+          body=$(cat <<EOF
           Sets the version $VERSION on every package and on the pins between them.
 
           - add the notes of $VERSION to \`docs/content/development/release-history.md\` on this branch
           - after merging, start the \`release\` workflow on \`main\` with the version $VERSION to publish it to PyPI
           EOF
-      # a pull request opened with the GITHUB_TOKEN starts no workflow, but a workflow_dispatch does
-      - name: Run the tests on the release branch
-        run: gh workflow run tests.yml --ref "release/v$VERSION"
+          )
+          encode() { jq --raw-output --null-input --arg text "$1" '$text | @uri'; }
+          title=$(encode "chore(release): $VERSION")
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...release/v$VERSION?expand=1&title=$title&body=$(encode "$body")"
+          echo "Open the pull request: $url"
+          echo "Open the [pull request of $VERSION]($url) and add the release notes on its branch." >> "$GITHUB_STEP_SUMMARY"
