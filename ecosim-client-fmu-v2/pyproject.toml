@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ecosim-client-fmu-v2"
-version = "0.14.0"
+version = "0.0.1"
 description = "The FMU v2 client for the eCoSim project"
 authors = [
     { name = "Maurice Mueller", email = "maurice.mueller@bitraven.de" }
@@ -25,8 +25,8 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "ecosim-common==0.14.0",
-    "ecosim-common-fmpy==0.14.0",
+    "ecosim-common==0.0.1",
+    "ecosim-common-fmpy==0.0.1",
     "fmpy==0.3.30",
     "pydantic==2.13.4",
 ]
@@ -56,7 +56,7 @@ dev = [
     "mypy==2.3.0",
     "uv==0.13.7",
     "pip==26.3",
-    "ecosim-test-common==0.14.0",
+    "ecosim-test-common==0.0.1",
 ]
 
 [tool.pytest.ini_options]

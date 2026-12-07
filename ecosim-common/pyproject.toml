@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ecosim-common"
-version = "0.14.0"
+version = "0.0.1"
 description = "Common utilities and abstractions for eCoSim"
 authors = [
     { name = "Maurice Mueller", email = "maurice.mueller@bitraven.de" }
@@ -36,7 +36,7 @@ ecosim_common = ["py.typed"]
 
 [dependency-groups]
 dev = [
-    "ecosim-test-common==0.14.0",
+    "ecosim-test-common==0.0.1",
     "mypy==2.3.0",
     "pip==26.3",
     "pytest-cov==7.1.0",

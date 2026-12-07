@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ecosim-client-matlab"
-version = "0.14.0"
+version = "0.0.1"
 description = "The matlab client for the eCoSim project"
 authors = [
     { name = "Maurice Mueller", email = "maurice.mueller@bitraven.de" }
@@ -24,7 +24,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "ecosim-common==0.14.0",
+    "ecosim-common==0.0.1",
     "pydantic==2.13.4",
 ]
 

@@ -367,7 +367,7 @@ wheels = [
 
 [[package]]
 name = "ecosim-client-python"
-version = "0.14.0"
+version = "0.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "ecosim-common" },
@@ -398,7 +398,7 @@ dev = [
 
 [[package]]
 name = "ecosim-common"
-version = "0.14.0"
+version = "0.0.1"
 source = { editable = "../ecosim-common" }
 dependencies = [
     { name = "dask", extra = ["distributed"] },
@@ -428,7 +428,7 @@ dev = [
 
 [[package]]
 name = "ecosim-test-common"
-version = "0.14.0"
+version = "0.0.1"
 source = { editable = "../ecosim-test-common" }
 dependencies = [
     { name = "dask", extra = ["distributed"] },
