@@ -209,10 +209,6 @@ class ConfigParser:
         )
 
     @staticmethod
-    def config_string_to_int_array(string: str) -> List[int]:
-        return [int(item) for item in ConfigParser.config_string_to_string_array(string)]
-
-    @staticmethod
     def config_string_to_bool(string: str) -> bool:
         if not string:
             raise ConfigParserException("Input is empty")

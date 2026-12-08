@@ -8,9 +8,6 @@ default_handlers = [logging.StreamHandler()]
 
 def init_logger(log_level: int = logging.INFO) -> None:
     _flush_stdout_after_every_line()
-    # Reset any existing logging configuration - this was implemented due to no logging in unittests
-    # logging.root.handlers.clear()
-
     logging.basicConfig(
         level=log_level,
         format=default_log_format,
@@ -22,7 +19,6 @@ def init_logger(log_level: int = logging.INFO) -> None:
 
     # log levels of python SDK logs
     logging.getLogger("asyncio").setLevel(logging.ERROR)
-    logging.getLogger("asyncio.coroutines").setLevel(logging.ERROR)
     # log levels of logger from 3rd party libraries
     logging.getLogger("websockets.server").setLevel(logging.ERROR)
     logging.getLogger("websockets.client").setLevel(logging.ERROR)

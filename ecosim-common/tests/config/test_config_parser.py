@@ -198,13 +198,6 @@ def test_parse_string_array_invalid_string() -> None:
         ConfigParser.config_string_to_string_array("90,ajksaf")
 
 
-def test_parse_int_array() -> None:
-    string_array = "[888, 222]"
-    actual = ConfigParser.config_string_to_int_array(string_array)
-    assert actual[0] == 888
-    assert actual[1] == 222
-
-
 def test_extract_extra_sections() -> None:
     config = config_parser_for_resource("configs/common_client_config.ini")
     assert len(config.extract_extra_sections()) == 1

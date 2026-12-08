@@ -32,7 +32,6 @@ class TCPSocket(ESPChannel, ShutdownListener):
     _connection_address: ConnectionAddress = field()
     _closed: ParallelEvent = field(default_factory=lambda: ParallelEvent.thread())
     _connected: ParallelEvent = field(default_factory=lambda: ParallelEvent.thread())
-    _bound: ParallelEvent = field(default_factory=lambda: ParallelEvent.thread())
     _listening: ParallelEvent = field(default_factory=lambda: ParallelEvent.thread())
     _listening_on_connection: ParallelEvent = field(default_factory=lambda: ParallelEvent.thread())
     _start_listening_in_progress: ParallelEvent = field(default_factory=lambda: ParallelEvent.thread())
@@ -98,24 +97,15 @@ class TCPSocket(ESPChannel, ShutdownListener):
     def is_connected(self) -> bool:
         return not self._closed.is_set() and (self._connected.is_set() or self._listening.is_set() or self._has_internal_socket_peer())
 
-    def _bind(
-        self,
-        connection_address: ConnectionAddress,
-    ) -> None:
-        if self._bound.is_set():
-            TCPSocket._logger.warning("Socket is already bound -> skipping binding to %s", connection_address)
-            return
-        self._bound.set()
+    def _bind(self) -> None:
         try:
-            self._internal_socket.bind((connection_address.ip, connection_address.port))
-            self._connection_address = connection_address
+            self._internal_socket.bind((self._connection_address.ip, self._connection_address.port))
         except socket.error as e:
-            self._bound.clear()
-            raise OSError(e.errno, f"Cannot listen on {connection_address}: {e.strerror}") from e
+            raise OSError(e.errno, f"Cannot listen on {self._connection_address}: {e.strerror}") from e
 
     def _bind_and_listen(self) -> None:
         try:
-            self._bind(self._connection_address)
+            self._bind()
             self._internal_socket.listen()
         except socket.error:
             self._internal_socket.close()
