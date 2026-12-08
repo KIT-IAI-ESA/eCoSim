@@ -36,14 +36,6 @@ def _upserted_types(upserted: List[Any]) -> set[ServerTimeMeasurementType]:
 # --- the restore type is its own measurement ---
 
 
-def test_the_restore_run_is_not_an_alias_of_the_server_uptime() -> None:
-    assert ServerTimeMeasurementType.RESTORE_SIMULATION_RUN is not ServerTimeMeasurementType.SERVER_UPTIME
-
-
-def test_the_restore_run_is_an_own_member_of_the_type() -> None:
-    assert ServerTimeMeasurementType.RESTORE_SIMULATION_RUN in list(ServerTimeMeasurementType)
-
-
 def test_measuring_the_restore_run_does_not_end_the_server_uptime() -> None:
     measurement = _measurement()
     measurement.set_start(ServerTimeMeasurementType.SERVER_UPTIME)

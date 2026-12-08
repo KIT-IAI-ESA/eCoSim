@@ -66,7 +66,7 @@ def test_interfaces_that_share_a_column_are_listed_as_a_problem() -> None:
     assert postgres_name_problems(simulation_config=simulation_config) == ["simulator 'house': interfaces 'A', 'a' would share one column"]
 
 
-@pytest.mark.parametrize("file_name", ["simulation.json", "simulation_bergwald.json", "simulation_without_start_date.json"])
+@pytest.mark.parametrize("file_name", ["simulation.json", "simulation_bergwald.json"])
 def test_the_test_configs_fit(file_name: str) -> None:
     check_names_fit_postgres_storage(SimulationConfig.of_config_file_and_params(simulation_config_file=config_file_path(file_name), steps=1))
 

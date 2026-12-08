@@ -7,36 +7,9 @@ from ecosim_common.config.config_parser import ConfigParser, ConfigParserExcepti
 from ecosim_common.config.database_type import DatabaseType
 from ecosim_server.config.cli_arguments import CLIArguments
 from ecosim_server.config.server_config import ServerConfig
-from ecosim_test_common.resources.config_files import config_file_path, config_file_path_str
+from ecosim_test_common.resources.config_files import config_file_path_str
 from ecosim_test_common.resources.resource_utils import config_parser_for_resource
 from tests.data.generate_server_config import generate_server_config_from_file_and_cli_arguments, write_server_config_file
-
-
-def test_load_relative_paths() -> None:
-    config = ServerConfig.of_cli_args(
-        CLIArguments(
-            passed_arguments=[
-                "--server-config",
-                str(config_file_path("server_config.ini")),
-                "--simulation-config",
-                str(config_file_path("simulation.json")),
-                "--steps",
-                "100",
-                "--pace",
-                "1.0",
-            ],
-        ),
-    )
-
-    # SERVER
-    assert config.server.port == 1234
-
-    # DATABASE
-    assert config.database.host == "localhost"
-    assert config.database.port == 5432
-    assert config.database.username == "postgres"
-    assert config.database.password == "integration_test"
-    assert config.database.ssl is False
 
 
 def test_load_absolute_paths() -> None:

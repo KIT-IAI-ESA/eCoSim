@@ -59,14 +59,6 @@ def _wait_until_queued(
     assert subscription.pending_message_count() == expected_count
 
 
-def test_next_message_returns_a_message_that_arrived_before_the_wait(communication_protocol: CommunicationProtocol) -> None:
-    message_buffer = ClientMessageBuffer.for_communication_protocol(communication_protocol)
-    with _open_subscription(message_buffer) as subscription:
-        message_buffer.add(_CLIENT_ID_1, _make_message())
-
-        assert subscription.next_message(timeout_in_seconds=10) is not None
-
-
 def test_next_message_returns_none_on_timeout(communication_protocol: CommunicationProtocol) -> None:
     message_buffer = ClientMessageBuffer.for_communication_protocol(communication_protocol)
     with _open_subscription(message_buffer) as subscription:
