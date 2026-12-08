@@ -1,4 +1,4 @@
-from typing import Callable, assert_never, override
+from typing import Callable, assert_never
 
 import dask.distributed as dd
 from ecosim_client_fmu_v2.fmu2_client import FMU2Client
@@ -14,7 +14,6 @@ from ecosim_common.config.client_id import ClientID
 from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.tech.logger.logger import ESPLogger
 from ecosim_common.tech.one_line_errors import one_line_message
-from ecosim_common.tech.shutdown_manager import ShutdownListener, ShutdownManager
 from ecosim_common.tech.structures.esp_map import ESPMap
 from ecosim_common_fmpy.config.simulator_client_type import client_type_of
 from ecosim_server.config.simulation_config import SimulationConfig
@@ -23,14 +22,13 @@ from ecosim_hpc.client_manager_config import ClientManagerConfig
 from ecosim_hpc.hpc_client_state import HPCClientState
 
 
-class ClientManager(ShutdownListener):
+class ClientManager:
     logger = ESPLogger("ClientManager")
 
     def __init__(
         self,
         config: ClientManagerConfig,
     ):
-        ShutdownManager().register_listener(self)
         self._config = config
         self.client_dict: ESPMap[ClientID, HPCClientState] = ESPMap.dask()
         self._client_futures: dict[ClientID, dd.Future] = {}
@@ -72,11 +70,6 @@ class ClientManager(ShutdownListener):
             if client_future.status == "error":
                 error = client_future.exception(timeout=10)
                 raise RuntimeError(f"Client {client_id} failed: {one_line_message(error=error)}") from error
-
-    @override
-    def on_app_shutdown(self) -> None:
-        dask_client = dd.get_client()
-        dask_client.close()
 
 
 def client_function_of(client_type: ClientType) -> Callable[[ConfigParser, ClientConfigOverride], Client]:

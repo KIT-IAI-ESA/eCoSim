@@ -35,7 +35,7 @@ def hpc_main_process(
         while not server_thread.ends_within(timeout_in_seconds=1.0):
             client_manager.raise_if_a_client_task_failed()
     except SystemExit:
-        # the signal handler already closed the server and the Dask client
+        # the signal handler already closed the server
         server.print_run_summary()
         raise
     except Exception:
@@ -57,4 +57,3 @@ def hpc_main_process(
         ShutdownManager().set_shutdown_at_application_end()
 
         sleep(5)
-        dask_client.close()
