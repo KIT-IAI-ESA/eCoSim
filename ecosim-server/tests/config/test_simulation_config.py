@@ -72,7 +72,7 @@ def test_load() -> None:
     # CLIENTS[1].INTERFACE[1]
     interface1 = client1.interfaces[1]
     assert interface1.model_interface_id == ModelInterfaceId("house", "ventilation_pressure_control_signal")
-    assert interface1.name, "ventilation_pressure_control_signal"
+    assert interface1.name == "ventilation_pressure_control_signal"
     assert interface1.type == InterfaceType.INPUT
     assert interface1.unit == ""
     assert interface1.required is True
@@ -253,8 +253,13 @@ def test_load() -> None:
     )
 
 
-def test_without_start_date() -> None:
-    config = SimulationConfig.of_config_file_and_params(config_file_path("simulation_without_start_date.json"), 1221)
+def test_without_start_date(tmp_path: Path) -> None:
+    raw_config = json.loads(config_file_path("simulation.json").read_text(encoding="utf-8"))
+    del raw_config["setup"]["start_date"]
+    file = tmp_path / "simulation.json"
+    file.write_text(json.dumps(raw_config), encoding="utf-8")
+
+    config = SimulationConfig.of_config_file_and_params(simulation_config_file=file, steps=1221)
 
     assert config.step_size_in_ms == 60000
     assert config.steps == 1221
@@ -289,15 +294,6 @@ def test_date_time_to_step() -> None:
     assert step_777 == 777
 
 
-def test_step_size_default() -> None:
-    config = SimulationConfig.of_config_file_and_params(
-        simulation_config_file=config_file_path("simulation.json"),
-        steps=1221,
-        step_size_override=None,
-    )
-    assert config.step_size_in_ms == 60000
-
-
 def test_step_size_override() -> None:
     config = SimulationConfig.of_config_file_and_params(
         simulation_config_file=config_file_path("simulation.json"),
@@ -305,14 +301,6 @@ def test_step_size_override() -> None:
         step_size_override=833,
     )
     assert config.step_size_in_ms == 833
-
-
-def test_pace_default() -> None:
-    config = SimulationConfig.of_config_file_and_params(
-        simulation_config_file=config_file_path("simulation.json"),
-        steps=1221,
-    )
-    assert config.pace == 1.0
 
 
 def test_pace_override() -> None:

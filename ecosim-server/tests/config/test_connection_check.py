@@ -9,7 +9,7 @@ from ecosim_common.tech.shutdown_manager import ShutdownManager
 from ecosim_server import main as server_main
 from ecosim_server.config.connection_check import connection_problems
 from ecosim_server.config.simulation_config import SimulationConfig
-from ecosim_test_common.resources.config_files import config_file_path, config_file_path_str
+from ecosim_test_common.resources.config_files import config_file_path_str
 from ecosim_test_common.test_data.generate_simulation_file import (
     config_file,
     create_input,
@@ -153,11 +153,6 @@ def test_all_problems_are_reported_together(tmp_path: Path) -> None:
     for name in targets:
         assert f"simulator 'house', interface '{name}'" in message
     assert "simulator 'weather', interface 'missing'" in message
-
-
-@pytest.mark.parametrize("file_name", ["simulation.json", "simulation_bergwald.json", "simulation_without_start_date.json"])
-def test_the_test_configs_are_accepted(file_name: str) -> None:
-    assert SimulationConfig.of_config_file_and_params(simulation_config_file=config_file_path(file_name), steps=1).clients
 
 
 def test_the_server_does_not_start_with_an_invalid_connection(

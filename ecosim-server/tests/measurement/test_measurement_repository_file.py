@@ -8,16 +8,10 @@ from typing import List, Tuple
 import distributed
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.communication.data.protocol_interface_value import ProtocolInterfaceValue
-from ecosim_server.config.simulation_config import SimulationConfig
 from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.measurement.measurement_repository_file import MeasurementRepositoryFile
-from ecosim_test_common.resources.config_files import config_file_path
 
 TIMESTAMP = datetime.datetime(2026, 8, 26, 10, 0, 0, tzinfo=datetime.timezone.utc)
-
-
-def simulation_config() -> SimulationConfig:
-    return SimulationConfig.of_config_file_and_params(config_file_path("simulation.json"), 100)
 
 
 def create_repository(
