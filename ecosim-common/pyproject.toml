@@ -53,6 +53,9 @@ Source = "https://github.com/KIT-IAI-ESA/eCoSim"
 Issues = "https://github.com/KIT-IAI-ESA/eCoSim/issues"
 Changelog = "https://ecosim.easimov.com/docs/development/release-history"
 
+[tool.uv]
+build-constraint-dependencies = ["setuptools==84.2.1"]
+
 [tool.uv.sources]
 ecosim-test-common = { path = "../ecosim-test-common", editable = true }
 

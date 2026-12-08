@@ -57,6 +57,9 @@ Changelog = "https://ecosim.easimov.com/docs/development/release-history"
 [tool.setuptools.package-data]
 ecosim = ["py.typed"]
 
+[tool.uv]
+build-constraint-dependencies = ["setuptools==84.2.1"]
+
 [tool.uv.sources]
 ecosim-client-fmu-v2 = { path = "../ecosim-client-fmu-v2", editable = true }
 ecosim-client-fmu-v3 = { path = "../ecosim-client-fmu-v3", editable = true }

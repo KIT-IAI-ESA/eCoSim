@@ -38,6 +38,7 @@ Issues = "https://github.com/KIT-IAI-ESA/eCoSim/issues"
 Changelog = "https://ecosim.easimov.com/docs/development/release-history"
 
 [tool.uv]
+build-constraint-dependencies = ["setuptools==84.2.1"]
 python-downloads = "automatic"
 
 [tool.uv.sources]

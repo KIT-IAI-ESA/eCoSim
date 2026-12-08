@@ -37,6 +37,9 @@ Changelog = "https://ecosim.easimov.com/docs/development/release-history"
 [tool.setuptools.package-data]
 ecosim_client_python = ["py.typed"]
 
+[tool.uv]
+build-constraint-dependencies = ["setuptools==84.2.1"]
+
 [tool.uv.sources]
 ecosim-common = { path = "../ecosim-common", editable = true }
 ecosim-test-common = { path = "../ecosim-test-common", editable = true }

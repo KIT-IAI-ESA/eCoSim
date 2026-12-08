@@ -26,6 +26,9 @@ eCoSim is installed from source. The repository holds one uv project per package
 there is no separate install step. The [quick start](quick-start.md) works this way in
 `examples`.
 
+`uv run` also installs the `dev` group of that folder, which holds the test tools. Add `--no-dev` to
+leave them out.
+
 To set up all packages at once, run `python dev/init_dev.py` in the repository root. It creates the
 environment of every package with its development tools and installs the pre-commit hooks, see
 [Project setup](../development/project-setup.md).

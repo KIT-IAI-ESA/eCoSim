@@ -13,6 +13,18 @@
     - it recreates every `.venv` (`uv venv --clear`) first, so prefer the single sync while you work
 - commit the subproject's `uv.lock` together with its `pyproject.toml`
 
+## The build tool
+
+The packages are built with setuptools. `[build-system]` accepts every version from 77 on, so a user can
+build with a newer one. Our own builds always take the same version, which every `pyproject.toml` pins:
+
+```toml
+[tool.uv]
+build-constraint-dependencies = ["setuptools==84.2.1"]
+```
+
+- to update it, change the version in every `pyproject.toml` and run `uv lock` in each subproject
+
 ## Another eCoSim package
 
 The subprojects use each other from the working tree:
