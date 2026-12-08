@@ -130,3 +130,5 @@ def client_run(
     simulator_client.start()
     simulator_client.wait_until_finished()
     dd.rejoin()
+    # the server waits for a client it rejected, only a failed task ends the run
+    simulator_client.raise_if_rejected_by_the_server()

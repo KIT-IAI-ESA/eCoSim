@@ -13,7 +13,7 @@ def early_end_reason(last_handled_message_type: MessageType | None, client_id: C
         case MessageType.INTERFACE_REQUEST:
             return (
                 "the server rejected the interfaces of this client. The simulation config marks an interface "
-                + "as required that the .fmc file does not list. The server output shows which one."
+                + "as required that the .fmc file does not list. The server output shows which one, in an HPC run the output of the Dask workers."
             )
         case MessageType.SIMULATION_START:
             return "the connection to the server ended at the start of the simulation, before the first step. The server output says why."
