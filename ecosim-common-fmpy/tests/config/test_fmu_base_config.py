@@ -72,6 +72,14 @@ def test_start_values_that_differ_only_in_case_reach_the_fmu_under_their_own_nam
     assert fmu_instance.start_calls == ["setReal [6] [2.5]", "setReal [5] [1.5]"]
 
 
+def test_a_start_value_without_the_indent_stops_the_client(tmp_path: Path) -> None:
+    ini_file = tmp_path / "preferences.ini"
+    ini_file.write_text("[fmu]\nfmu_file = [house.fmu]\nstart_values =\nU_wall = 0.3\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r'\[fmu\] has the unknown key "u_wall"\. A start value has to be indented below start_values\.$'):
+        FMUBaseConfig.of_config_parser(config_parser=ConfigParser(ini_file))
+
+
 def test_an_empty_start_values_key_gives_no_start_values(tmp_path: Path) -> None:
     ini_file = tmp_path / "preferences.ini"
     ini_file.write_text("[fmu]\nfmu_file = [house.fmu]\nstart_values =\n", encoding="utf-8")
