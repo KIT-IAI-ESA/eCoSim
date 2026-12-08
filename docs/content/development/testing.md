@@ -106,18 +106,23 @@ def test_run_stores_every_step(communication_protocol: CommunicationProtocol) ->
 ## Performance tests
 
 The performance tests in `integration-tests/integration_tests/server_client/performance/` are not sophisticated
-performance tests. They run the integration tests of `server_client/` and a long running house simulation, and compare
+performance tests. They run the integration tests of `server_client/`, a long running house simulation and a run that
+stores a year of hourly steps in PostgreSQL, and compare
 the times of each run with the expected times of the same test, machine and protocol. So they only show bigger
 deviations: a time counts as slower only if it is beyond its tolerance and also more than `MINIMUM_DIFFERENCE_IN_SECONDS`
 above the expected time, so that times of a few milliseconds do not fail on small differences. The tolerances and the
 minimum difference are in `tooling/performance_setup.py`. A summary of all times is printed at the end of the run.
 
 - run them: `python dev/run_performance_tests.py` runs the tests marked `performance` (arguments are forwarded to pytest, e.g. `-k batch_steps`)
+- the PostgreSQL run starts its database through `testcontainers`, so it needs Docker; it runs with TCP only, because
+  the steps of Dask clients take longer than the writes
 - create new expected data (locally): `python dev/create_performance_test_data.py` runs them several times (`--repetitions N`)
   and writes the mean of each time as new expected data
 - create new expected data (GitHub): `.github/workflows/performance-tests.yml` runs them and `.github/workflows/create-performance-test-data.yml`
   (manual trigger) creates new expected data; both upload their results as artifacts, commit them to make them
   the expected data of later runs
+- a new test fails with `No current result` until its expected times are committed for each machine; only the newest
+  file of a machine and protocol is compared, so that file has to hold every test
 
 The results are stored as JSON lines in `integration-tests/integration_tests/resources/performance/`, one file per
 date, protocol and machine (`DATE_TIME_PROTOCOL_MACHINE.jsonl`). The files in the folder itself are the expected data,
