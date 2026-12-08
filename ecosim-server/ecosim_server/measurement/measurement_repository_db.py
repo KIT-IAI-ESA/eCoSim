@@ -147,7 +147,8 @@ class MeasurementRepositoryDB(MeasurementRepository):
         result: List[MeasurementEntry] = []
         with self._db_connection.session() as session:
             ts_col = getattr(self._dynamic_table, "timestamp")
-            rows: List[Any] = session.query(self._dynamic_table).order_by(ts_col.asc()).all()
+            # plain rows, because the session keeps only one object for two times with the same clock time
+            rows: List[Any] = session.query(getattr(self._dynamic_table, "__table__")).order_by(ts_col.asc()).all()
             for row in rows:
                 values_list: List[ProtocolInterfaceValue] = []
                 # First, collect scalar (float) values
@@ -162,7 +163,8 @@ class MeasurementRepositoryDB(MeasurementRepository):
                         values_list.append(ProtocolInterfaceValue(name=interface_name, value=val))
                 # Deterministic order by interface name
                 values_list.sort(key=lambda v: str(v.name))
-                result.append(MeasurementEntry(values=tuple(values_list), timestamp=row.timestamp))
+                # psycopg gives the times in the time zone of the database session
+                result.append(MeasurementEntry(values=tuple(values_list), timestamp=row.timestamp.astimezone(datetime.timezone.utc)))
         return result
 
     @override
