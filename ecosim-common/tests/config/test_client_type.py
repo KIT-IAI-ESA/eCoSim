@@ -17,3 +17,8 @@ def test_match_fmu_without_version() -> None:
 def test_match_pyro_without_version() -> None:
     client_type = ClientType.of_string("pyro")
     assert client_type == ClientType.Pyro5
+
+
+def test_each_console_script_is_named_after_its_package() -> None:
+    for client_type in ClientType:
+        assert client_type.console_script == client_type.package.replace("_", "-")

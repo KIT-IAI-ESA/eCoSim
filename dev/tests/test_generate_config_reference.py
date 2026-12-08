@@ -8,10 +8,10 @@ from generate_config_reference import CLIENT_TYPE_FILE, render_page, trim_simula
 
 CLIENT_TYPE_SOURCE = """
 class ClientType(Enum):
-    FMU_2 = ("fmu_2", ("fmu", "fmu2"))
-    Matlab = "matlab"
+    FMU_2 = ("fmu_2", ("fmu", "fmu2"), "FMI 2.0", "ecosim_client_fmu_v2", "ecosim-client-fmu-v2")
+    Matlab = ("matlab", (), "MATLAB", "ecosim_client_matlab", "ecosim-client-matlab")
 
-    def __init__(self, serialized, alternatives=None):
+    def __init__(self, serialized, alternatives, readable_name, package, console_script):
         self.serialized = serialized
 """
 SOURCE = """

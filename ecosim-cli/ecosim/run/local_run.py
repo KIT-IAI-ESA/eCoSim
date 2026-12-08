@@ -36,7 +36,7 @@ class LocalRun:
         def note_signal(signal_number: int, frame: FrameType | None) -> None:
             received_signals.append((signal_number, time.monotonic()))
 
-        previous_handlers = {signal_number: signal.signal(signal_number, note_signal) for signal_number in _stop_signals()}
+        previous_handlers = {signal_number: signal.signal(signal_number, note_signal) for signal_number in self._stop_signals()}
         try:
             watch = self.start(working_directory=working_directory, environment=environment)
             return self.wait_for_the_end(watch=watch, received_signals=received_signals)
@@ -67,25 +67,25 @@ class LocalRun:
     def wait_for_the_end(self, watch: RunWatch, received_signals: list[tuple[int, float]]) -> RunOutcome:
         try:
             while watch.is_running():
-                _handle_signals_and_changes(watch=watch, received_signals=received_signals)
+                self._handle_signals_and_changes(watch=watch, received_signals=received_signals)
                 time.sleep(self.poll_interval_in_seconds)
-            _handle_signals_and_changes(watch=watch, received_signals=received_signals)
+            self._handle_signals_and_changes(watch=watch, received_signals=received_signals)
         except BaseException:
             watch.kill()
             raise
         return RunOutcome(end=watch.end or RunEnd.FAILED, exit_code=watch.exit_code(), run_time_in_seconds=time.monotonic() - watch.started_at)
 
+    @staticmethod
+    def _handle_signals_and_changes(watch: RunWatch, received_signals: list[tuple[int, float]]) -> None:
+        while received_signals:
+            signal_number, received_at = received_signals.pop(0)
+            watch.on_stop_signal(interrupted=signal_number == signal.SIGINT, received_at=received_at)
+        watch.handle_changes()
 
-def _handle_signals_and_changes(watch: RunWatch, received_signals: list[tuple[int, float]]) -> None:
-    while received_signals:
-        signal_number, received_at = received_signals.pop(0)
-        watch.on_stop_signal(interrupted=signal_number == signal.SIGINT, received_at=received_at)
-    watch.handle_changes()
-
-
-def _stop_signals() -> list[signal.Signals]:
-    if sys.platform == "win32":
-        # Windows sends the stop of a process group as SIGBREAK
-        return [signal.SIGINT, signal.SIGTERM, signal.SIGBREAK]
-    # a closed terminal does not reach the processes in their own groups
-    return [signal.SIGINT, signal.SIGTERM, signal.SIGHUP]
+    @staticmethod
+    def _stop_signals() -> list[signal.Signals]:
+        if sys.platform == "win32":
+            # Windows sends the stop of a process group as SIGBREAK
+            return [signal.SIGINT, signal.SIGTERM, signal.SIGBREAK]
+        # a closed terminal does not reach the processes in their own groups
+        return [signal.SIGINT, signal.SIGTERM, signal.SIGHUP]
