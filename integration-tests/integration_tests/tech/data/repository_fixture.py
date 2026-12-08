@@ -22,6 +22,11 @@ def repository_postgres_container() -> Generator[PostgresContainer, Any, None]:
     container.stop()
 
 
+@pytest.fixture
+def postgres_database_config(repository_postgres_container: PostgresContainer) -> DatabaseConfig:
+    return _postgres_database_config(repository_postgres_container)
+
+
 @pytest.fixture(
     scope="function",
     params=[DatabaseType.FILE, DatabaseType.POSTGRES],

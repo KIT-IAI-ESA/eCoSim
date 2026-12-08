@@ -2,10 +2,12 @@ from typing import Callable
 
 import pytest
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
+from ecosim_server.config.server_config import DatabaseConfig
 from ecosim_test_common.resources.simulations.house_simulation_data import HouseSimulationData
 
 from integration_tests.server_client import test_client_server_batch_steps as batch_steps
 from integration_tests.server_client.performance.long_running_test import TIMEOUT_IN_SECONDS, run_long_running_simulation_for_performance
+from integration_tests.server_client.performance import postgres_writes_test as postgres_writes
 from integration_tests.server_client.performance.tooling.assert_performance import assert_performance
 from integration_tests.server_client.test_codependent_clients_server import run_codependent_clients_server
 from integration_tests.server_client.test_matrix_transfer import run_matrix_transfer
@@ -49,4 +51,15 @@ def test_client_server_performance(test_name: str, run: RunTest, communication_p
         test_name=test_name,
         run_test=lambda: run(communication_protocol).server_measurements,
         communication_protocol=communication_protocol,
+    )
+
+
+@pytest.mark.performance
+# above the time the run is given, so a hang fails with its message and not at this limit
+@pytest.mark.timeout(postgres_writes.TIMEOUT_IN_SECONDS + 10)
+def test_postgres_writes_performance(postgres_database_config: DatabaseConfig) -> None:
+    assert_performance(
+        test_name="test_postgres_writes",
+        run_test=lambda: postgres_writes.run_postgres_writes_for_performance(database_config=postgres_database_config).server_measurements,
+        communication_protocol=postgres_writes.COMMUNICATION_PROTOCOL,
     )
