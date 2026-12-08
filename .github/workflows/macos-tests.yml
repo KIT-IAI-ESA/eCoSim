@@ -40,6 +40,11 @@ jobs:
       - name: Sync
         working-directory: ${{ matrix.project }}
         run: uv sync --locked --extra dev
+      - name: Put PostgreSQL on the path for the database tests
+        if: matrix.project == 'ecosim-server'
+        run: |
+          brew list --formula | grep -q '^postgresql@' || brew install postgresql@16
+          echo "$(brew --prefix "$(brew list --formula | grep '^postgresql@' | sort -V | tail -1)")/bin" >> "$GITHUB_PATH"
       - name: Test
         timeout-minutes: 20
         run: uv run --no-project python dev/run_unit_tests.py ${{ matrix.project }}
