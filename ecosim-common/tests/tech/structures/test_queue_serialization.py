@@ -36,7 +36,6 @@ def test_push_and_pop_does_not_fall_back_to_pickle(
 
 
 def test_push_and_pop_keeps_the_pushed_object(
-    dask_client: Client,
     esp_structure_type: ESPStructureType,
 ) -> None:
     queue = ESPQueue[_NotMsgpackSerializable].of_type(esp_structure_type)

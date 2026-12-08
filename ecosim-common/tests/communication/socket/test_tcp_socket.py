@@ -133,7 +133,7 @@ def test_send_connects_with_a_new_socket_after_a_failed_send(address: Connection
 
 
 def test_close_does_not_raise_when_the_internal_socket_is_already_closed() -> None:
-    """A failed bind in the accept loop closes the internal socket before anyone calls 'close'."""
+    """A failed bind in '_bind_and_listen' closes the internal socket before anyone calls 'close'."""
     internal_socket = socket.socket()
     internal_socket.close()
     tcp_socket = TCPSocket(_internal_socket=internal_socket, _connection_address=ADDRESS)
