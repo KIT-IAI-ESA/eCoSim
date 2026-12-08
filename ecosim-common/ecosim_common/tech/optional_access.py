@@ -30,12 +30,6 @@ class OptionalAccess(Generic[T]):
             return None
         return getattr(self.obj, name, None)
 
-    def __or__(
-        self,
-        default: T,
-    ) -> T:
-        return self.obj or default
-
 
 def if_exists(obj: T | None) -> T:
     """

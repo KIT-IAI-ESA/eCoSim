@@ -148,9 +148,6 @@ class SimpleTestClient(Client):
         ] = on_simulation_step_return
         self._on_simulation_start_return: Callable[[SimpleTestClient], ClientSimStepData] = on_simulation_start_return
 
-    def reset_accumulated_step_sizes(self) -> None:
-        self.accumulated_step_sizes_in_seconds.set(0.0)
-
     def on_simulation_start(self) -> ClientSimStepData:
         self._on_simulation_start_calls.increment()
         return self._on_simulation_start_return(self)

@@ -65,11 +65,6 @@ class ESPMap(ABC, MutableMapping[K, V], Generic[K, V]):
                     dask_name=dask_name,
                     dask_client=dask_client,
                 )
-            # case ESPStructureType.DASK_ACTOR:
-            #     return DaskActorESPMap(
-            #         data=data,
-            #         dask_client=dask_client,
-            #     )
             case ESPStructureType.THREAD:
                 return ThreadESPMap(
                     data=data,

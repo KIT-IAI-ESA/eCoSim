@@ -28,7 +28,7 @@ class SimpleBinaryMessage:
             _payload=json.dumps(message.payload()).encode("utf-8"),
         )
 
-    def bytecode(self) -> bytes:
+    def raw_message(self) -> bytes:
         data_length = self._length
         bytecode = bytearray(binary_message_header.HEADER_BYTES + data_length)
         bytecode[0 : binary_message_header.HEADER_BYTES] = self._raw_header()
@@ -42,6 +42,3 @@ class SimpleBinaryMessage:
             self._type.to_int(),
             self._length,
         )
-
-    def raw_message(self) -> bytes:
-        return self.bytecode()

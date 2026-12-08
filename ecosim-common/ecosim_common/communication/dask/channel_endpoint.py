@@ -10,7 +10,7 @@ class ChannelEndpoint(Enum):
     ATTENTION: a 'distributed.Queue' name is a cluster wide key, so it has to name the *owner* of a queue
     and never the role that queue plays for whoever asks. Both endpoints run the same code, so a relative
     name - 'my inbox' - would be the same string on both sides, which is one shared queue again. The
-    relative view belongs in the code instead, see 'DaskChannel._inbox' and 'DaskChannel._peer_inbox'.
+    relative view belongs in the code instead, see 'DaskChannel._get_or_create_inbox' and 'DaskChannel._peer_inbox'.
     """
 
     LISTENER = "listener"
