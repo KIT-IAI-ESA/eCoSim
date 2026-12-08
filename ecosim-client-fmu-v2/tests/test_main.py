@@ -42,3 +42,21 @@ def test_a_missing_fmu_file_ends_in_one_line(tmp_path: Path, capsys: pytest.Capt
 
     assert exit_info.value.code == ShutdownManager.FAILED_RUN_EXIT_CODE
     assert capsys.readouterr().err.splitlines() == [f"ecosim-client-fmu-v2: error: No such file or directory: {tmp_path / 'house.fmu'} {DEBUG_HINT}"]
+
+
+def test_a_start_values_section_ends_in_one_line(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    config_file = tmp_path / "preferences.ini"
+    config_file.write_text(
+        "[server]\nip = localhost\nport = 1234\n[simulator]\nsimulator_name = house\nmodel_name = house\ntype = fmu_2\n"
+        + "fmc_file = [house.fmc]\n[fmu]\nfmu_file = [house.fmu]\n[start_values]\nU_wall = 0.3\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "house.fmc").write_text('{"inputs": [], "outputs": []}', encoding="utf-8")
+
+    with pytest.raises(SystemExit) as exit_info:
+        main(passed_arguments=["--config-file", str(config_file)])
+
+    [error_line] = capsys.readouterr().err.splitlines()
+
+    assert exit_info.value.code == ShutdownManager.FAILED_RUN_EXIT_CODE
+    assert error_line.startswith(f"ecosim-client-fmu-v2: error: {config_file} has a [start_values] section.")

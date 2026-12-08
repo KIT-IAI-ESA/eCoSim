@@ -18,6 +18,6 @@ def test_load() -> None:
 
 def test_the_start_values_keep_the_case_of_their_names(tmp_path: Path) -> None:
     config_file = tmp_path / "preferences.ini"
-    config_file.write_text("[fmu]\nfmu_file = [house.fmu]\n[start_values]\nU_wall = 0.3\n", encoding="utf-8")
+    config_file.write_text("[fmu]\nfmu_file = [house.fmu]\nstart_values =\n    U_wall = 0.3\n", encoding="utf-8")
 
     assert FMUBaseConfig.of_config_parser(ConfigParser(config_file)).start_value_texts == {"U_wall": "0.3"}

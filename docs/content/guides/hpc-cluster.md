@@ -70,7 +70,7 @@ The arguments go to `ecosim-hpc`, the default is 100 steps. `DASK_WORKERS=4 ./lo
 3. Edit `ECOSIM_DIR` in `cluster-setup.sh` so it points at the eCoSim directory on your system.
 4. Run it: `bash cluster-setup.sh`
 5. Edit `ECOSIM_DIR` in `cluster-run-hpc.sh` as well.
-6. If an FMU simulator has a `[start_values]` section, check it on the login node now. A client that
+6. If an FMU simulator has start values, check them on the login node now. A client that
    cannot start on its worker stops the job with an error that names the client, but only after the job
    has waited in the queue. A typo in a start value is enough for that. First run the lines of
    `cluster-run-hpc.sh` from `module load` to `source` with your `ECOSIM_DIR`. Your shell then has the

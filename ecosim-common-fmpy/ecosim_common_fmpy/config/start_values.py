@@ -5,13 +5,10 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 from ecosim_common.config.config_parser import ConfigParser
-from ecosim_common.tech.close_name import closest_name
 from ecosim_common.tech.logger.logger import ESPLogger
 from fmpy.model_description import ModelDescription, ModelVariable
 
 from ecosim_common_fmpy.config.start_value import StartValue
-
-START_VALUES_SECTION = "start_values"
 
 
 @dataclass(frozen=True)
@@ -21,15 +18,24 @@ class StartValues:
     values: list[StartValue]
 
     @staticmethod
-    def texts_of(config_parser: ConfigParser) -> dict[str, str]:
-        misspelled = [
-            section
-            for section in config_parser.sections()
-            if section != START_VALUES_SECTION and closest_name(name=section.lower(), known_names=[START_VALUES_SECTION], cutoff=0.8) is not None
-        ]
-        if misspelled:
-            raise ValueError(f"{config_parser.config_file} has a section [{misspelled[0]}]. Did you mean [{START_VALUES_SECTION}]?")
-        return config_parser.get_section(START_VALUES_SECTION)
+    def ensure_not_written_as_a_section(config_parser: ConfigParser) -> None:
+        if "start_values" in config_parser.sections():
+            raise ValueError(
+                f"{config_parser.config_file} has a [start_values] section. Start values now go into [fmu]: "
+                + 'write "start_values =" there and put each name = value on an indented line below it.',
+            )
+
+    @staticmethod
+    def texts_of(lines: list[str], config_file: Path) -> dict[str, str]:
+        texts: dict[str, str] = {}
+        for line in filter(None, map(str.strip, lines)):
+            name, separator, text = map(str.strip, line.partition("="))
+            if not name or not separator:
+                raise ValueError(f"{config_file}: a line of start_values in [fmu] has to be a name = value, not '{line}'")
+            if name in texts:
+                raise ValueError(f"{config_file}: start_values in [fmu] has the name {name} twice")
+            texts[name] = text
+        return texts
 
     @staticmethod
     def of_texts(texts: dict[str, str], model_description: ModelDescription, input_names: list[str], fmu_file: Path) -> StartValues:

@@ -3,7 +3,7 @@ from pathlib import Path
 from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.config.unknown_ini_keys import unknown_key_warnings_of_ini_file
 
-READ_KEYS = {"server": ("host", "port"), "database": ("type", "directory"), "start_values": None}
+READ_KEYS = {"server": ("host", "port"), "database": ("type", "directory")}
 
 
 def _config_parser_of(directory: Path, text: str) -> ConfigParser:
@@ -40,9 +40,3 @@ def test_an_unknown_section_is_warned_once_with_the_section_it_is_close_to(tmp_p
         f"{config_parser.config_file} has the unknown section [databse]. Did you mean [database]?",
         f"{config_parser.config_file} has the unknown section [notes].",
     ]
-
-
-def test_a_section_that_takes_any_key_gives_no_warning(tmp_path: Path) -> None:
-    config_parser = _config_parser_of(directory=tmp_path, text="[start_values]\nU_wall = 0.3\nzon5R1C.capMas.T = 291.15\n")
-
-    assert unknown_key_warnings_of_ini_file(config_parser=config_parser, read_keys=READ_KEYS) == []

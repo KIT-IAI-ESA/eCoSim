@@ -47,7 +47,8 @@ GROUPS = [
         "`ecosim-client-fmu-v2` supports Real interfaces only. "
         "`ecosim-client-fmu-v3` supports `Float64` interfaces only: "
         "scalars and one-dimensional arrays with a fixed size or a size from a structural parameter. "
-        "The optional `[start_values]` section sets variables of the FMU before the run, see [start values](#start-values).",
+        "The optional `start_values` sets variables of the FMU before the run, one `name = value` per indented line, "
+        "see [start values](#start-values).",
         "ecosim-common-fmpy/ecosim_common_fmpy/config/fmu_base_config.py",
     ),
     (

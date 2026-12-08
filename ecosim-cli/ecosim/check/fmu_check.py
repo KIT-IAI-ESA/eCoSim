@@ -137,6 +137,6 @@ def _start_value_findings(
     # the client rejects only start values of .fmc inputs
     connected = [name for name in fmu_config.start_value_texts if name in settings.inputs and name not in fmc_inputs]
     return Findings(
-        problems=[f"{ini_file}: [start_values] {problem}" for problem in problems],
+        problems=[f"{ini_file}: start value {problem}" for problem in problems],
         warnings=[f"{ini_file}: the start value of {name} has no effect. The simulation config connects this input." for name in connected],
     )

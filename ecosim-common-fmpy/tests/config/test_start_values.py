@@ -10,6 +10,7 @@ from ecosim_test_common.resources.resource_utils import fmu2_model_path, fmu3_mo
 
 _SUB1 = resource_path_file("fmu_v2/test_fmus/Sub1_Linux.fmu")
 _HOUSE = resource_path_file("fmu_v2/models/house/linux/house.fmu")
+_INI_FILE = Path("preferences.ini")
 
 
 def _start_values(fmu_file: Path, texts: dict[str, str], input_names: list[str] | None = None) -> StartValues:
@@ -41,8 +42,8 @@ def test_the_values_get_the_type_of_their_variable() -> None:
         (fmu2_model_path(), "time", "the simulation time cannot be set"),
         (fmu3_model_path(), "n", "eCoSim cannot change a structural parameter"),
         (fmu2_model_path(), "Float64_continuous_input", "an input in the .fmc file gets a new value every step"),
-        (fmu3_model_path(), "x0", "an array, but [start_values] takes single values only"),
-        (fmu2_model_path(), "String_input", "[start_values] does not support the type String"),
+        (fmu3_model_path(), "x0", "an array, but start_values takes single values only"),
+        (fmu2_model_path(), "String_input", "start_values does not support the type String"),
     ],
 )
 def test_a_variable_that_cannot_take_a_start_value_is_rejected(fmu_file: Path, name: str, reason: str) -> None:
@@ -133,17 +134,43 @@ def test_a_check_gets_the_same_problems_as_a_list() -> None:
     assert problems == ["Float64_tunable_parameter: 'abc' is not a number"]
 
 
-@pytest.mark.parametrize("section", ["Start_Values", "start_value", "start values", "startvalues"])
-def test_a_misspelled_section_name_is_rejected(tmp_path: Path, section: str) -> None:
+def test_each_line_gives_a_name_and_the_text_after_the_first_equals_sign() -> None:
+    lines = ["U_wall = 0.3", "", "  zon5R1C.capMas.T=291.15  ", "Boolean_input = yes = no"]
+
+    texts = StartValues.texts_of(lines=lines, config_file=_INI_FILE)
+
+    assert texts == {"U_wall": "0.3", "zon5R1C.capMas.T": "291.15", "Boolean_input": "yes = no"}
+
+
+def test_the_same_name_twice_is_rejected() -> None:
+    with pytest.raises(ValueError, match=re.escape("preferences.ini: start_values in [fmu] has the name U_wall twice")):
+        StartValues.texts_of(lines=["U_wall = 0.3", "U_wall = 0.4"], config_file=_INI_FILE)
+
+
+@pytest.mark.parametrize("line", ["U_wall 0.3", "= 0.3"])
+def test_a_line_that_is_not_a_name_and_a_value_is_rejected_with_the_line(line: str) -> None:
+    with pytest.raises(ValueError, match=re.escape(f"preferences.ini: a line of start_values in [fmu] has to be a name = value, not '{line}'")):
+        StartValues.texts_of(lines=["U_floor = 0.2", line], config_file=_INI_FILE)
+
+
+def test_names_that_differ_only_in_case_are_two_variables_of_the_house_fmu() -> None:
+    texts = StartValues.texts_of(lines=["Q_HumApp.k = 1", "q_HumApp.k = 2"], config_file=_INI_FILE)
+    house = read_model_description(file=resource_path_file("hpc/modules/house/house.fmu"))
+
+    problems = StartValues.problems_of(texts=texts, model_description=house, input_names=[])
+
+    # Q_HumApp.k is a parameter of the FMU, q_HumApp.k a constant
+    assert problems == ["q_HumApp.k: a constant of the FMU cannot be changed"]
+
+
+def test_a_start_values_section_is_rejected_with_the_way_to_write_it_now(tmp_path: Path) -> None:
     file = tmp_path / "preferences.ini"
-    file.write_text(f"[{section}]\nU_wall = 0.3\n", encoding="utf-8")
+    file.write_text("[fmu]\nfmu_file = [house.fmu]\n[start_values]\nU_wall = 0.3\n", encoding="utf-8")
 
-    with pytest.raises(ValueError, match=re.escape(f"has a section [{section}]. Did you mean [start_values]?")):
-        StartValues.texts_of(config_parser=ConfigParser(file))
+    with pytest.raises(ValueError) as error:
+        StartValues.ensure_not_written_as_a_section(config_parser=ConfigParser(file))
 
-
-def test_a_section_with_another_name_is_left_alone(tmp_path: Path) -> None:
-    file = tmp_path / "preferences.ini"
-    file.write_text("[parameters]\nU_wall = 0.3\n", encoding="utf-8")
-
-    assert StartValues.texts_of(config_parser=ConfigParser(file)) == {}
+    assert str(error.value) == (
+        f"{file} has a [start_values] section. Start values now go into [fmu]: "
+        + 'write "start_values =" there and put each name = value on an indented line below it.'
+    )

@@ -162,7 +162,7 @@ The target folder must be empty or not exist yet.
 
 The result is a normal simulation folder. After a change, check it again with `ecosim check my_building`.
 `ecosim run my_building` runs it with the length of its setup. `--steps` or `--duration` of `ecosim run` override
-it. A parameter of an FMU goes into `[start_values]` of its client config, see
+it. A parameter of an FMU goes into `start_values` of its client config, see
 [Configuration files](../reference/configuration-files.md#start-values).
 
 To start the server and the clients manually, for example on several machines, see

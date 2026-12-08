@@ -67,9 +67,9 @@ def _ensure_settable(variable: ModelVariable, input_names: list[str]) -> None:
 
 def _ensure_supported_type(variable: ModelVariable) -> None:
     if variable.shape:
-        raise ValueError("an array, but [start_values] takes single values only")
+        raise ValueError("an array, but start_values takes single values only")
     if variable.type not in ("Real", "Float32", "Float64", "Boolean") and not _is_integer(variable):
-        raise ValueError(f"[start_values] does not support the type {variable.type}")
+        raise ValueError(f"start_values does not support the type {variable.type}")
 
 
 def _is_integer(variable: ModelVariable) -> bool:
