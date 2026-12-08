@@ -5,8 +5,6 @@ from ecosim_common.communication.communication_protocol import CommunicationProt
 from ecosim_common.communication.correlation_id import CorrelationId
 from ecosim_common.communication.message_type import MessageType
 from ecosim_common.config.client_id import ClientID
-from ecosim_common.tech.structures.esp_queue import ESPQueue
-from ecosim_server.client.client_message import ClientMessage
 from ecosim_server.client.client_message_buffer import ClientMessageBuffer
 
 
@@ -20,10 +18,6 @@ def _make_message(msg_type: MessageType = MessageType.SIMULATION_STEP, correlati
 
 def _make_client_id(model: str = "model") -> ClientID:
     return ClientID(model_name=model, simulator_name="simulator")
-
-
-def _make_queue(communication_protocol: CommunicationProtocol) -> ESPQueue[ClientMessage]:
-    return ESPQueue.of_communication_protocol(communication_protocol)
 
 
 def test_add_without_subscription_appends_to_buffer(communication_protocol: CommunicationProtocol) -> None:

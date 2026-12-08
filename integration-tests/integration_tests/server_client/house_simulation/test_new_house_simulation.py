@@ -28,6 +28,8 @@ def _write_house_simulation(directory: Path) -> Path:
 
 
 @HouseSimulationData.skip_unless_fmpy_loads_the_fmus()
+# test_house_simulation.py runs the same FMUs on Dask
+@pytest.mark.parametrize("communication_protocol", [CommunicationProtocol.TCP_SOCKET], indirect=True)
 def test_a_simulation_written_by_ecosim_new_reproduces_the_recorded_house_results(
     communication_protocol: CommunicationProtocol,
     tmp_path: Path,

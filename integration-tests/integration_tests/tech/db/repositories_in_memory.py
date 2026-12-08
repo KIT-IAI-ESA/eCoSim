@@ -21,7 +21,6 @@ class RepositoriesInMemory(Repositories):
     server_time_measurement_repository: ServerTimeMeasurementRepository = field(
         default_factory=ServerTimeMeasurementRepositoryInMemory,
     )
-    _protocol: CommunicationProtocol = field(default=CommunicationProtocol.TCP_SOCKET)
 
     @staticmethod
     def for_communication_protocol(protocol: CommunicationProtocol) -> "RepositoriesInMemory":
@@ -32,7 +31,6 @@ class RepositoriesInMemory(Repositories):
             ),
             simulation_state_repository=SimulationStateRepositoryInMemory.for_communication_protocol(protocol),
             server_time_measurement_repository=ServerTimeMeasurementRepositoryInMemory.for_communication_protocol(protocol),
-            _protocol=protocol,
         )
 
     def measurement_repository(
@@ -41,5 +39,5 @@ class RepositoriesInMemory(Repositories):
     ) -> MeasurementRepositoryInMemory:
         with self._client_id_to_measurement_repository.transaction() as client_id_to_measurement:
             if client_id not in client_id_to_measurement:
-                client_id_to_measurement[client_id] = MeasurementRepositoryInMemory.for_protocol(self._protocol)
+                client_id_to_measurement[client_id] = MeasurementRepositoryInMemory()
             return client_id_to_measurement[client_id]

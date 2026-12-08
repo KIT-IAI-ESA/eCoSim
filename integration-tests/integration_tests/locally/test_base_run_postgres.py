@@ -301,10 +301,6 @@ def test_postgres_integration(postgres_container: PostgresFixture) -> None:
         assert client_2_asserts(repo.timestamp, repo.values)
 
 
-def get_decimal_part(value: float) -> float:
-    return float(Decimal(str(value)) % 1)
-
-
 def add_floats(*floats: float) -> float:
     return float(sum([Decimal(str(f)) for f in floats]))
 

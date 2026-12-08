@@ -1,4 +1,3 @@
-import socket
 import time
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
@@ -11,15 +10,10 @@ from ecosim_common.client.simulator_client import SimulatorClient
 from ecosim_common.communication.channel.esp_channel import ESPChannel
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.communication.data.protocol_interface_value import InterfaceValue
+from ecosim_common.tech.port_utils import get_free_port
 
 from integration_tests.clients.base.base_simulation import BaseSimulation
 from integration_tests.test_data.messages.step_batch_request import create_step_batch_message
-
-
-def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-        probe.bind(("localhost", 0))
-        return int(probe.getsockname()[1])
 
 
 def _eventually(condition: Callable[[], bool], timeout_in_seconds: float = 5) -> bool:
@@ -58,7 +52,7 @@ class ClientBaseTest(ABC):
 
     @pytest.fixture
     def simulation(self, communication_protocol: CommunicationProtocol) -> Generator[BaseSimulation, Any, None]:
-        port = _free_port()
+        port = get_free_port()
         override = ClientConfigOverride(server_host="localhost", server_port=port, communication_protocol=communication_protocol)
         simulation = BaseSimulation.of(self.create_client(override), "localhost", port, self.STEPS, self.input_value_generator)
         simulation.run()
@@ -121,7 +115,7 @@ class ClientBaseTest(ABC):
         self.assert_resources_released(simulation.client)
 
     def test_shuts_down_without_ever_connecting(self) -> None:
-        override = ClientConfigOverride(server_host="localhost", server_port=_free_port(), communication_protocol=CommunicationProtocol.TCP_SOCKET)
+        override = ClientConfigOverride(server_host="localhost", server_port=get_free_port(), communication_protocol=CommunicationProtocol.TCP_SOCKET)
         client = self.create_client(override)
         executor = ThreadPoolExecutor(max_workers=1)
 

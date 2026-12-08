@@ -8,12 +8,13 @@ from ecosim_server.measurement.server_time_measurement import ServerTimeMeasurem
 from integration_tests.server_client.performance.tooling.performance_repository import PerformanceRepository
 
 
+@pytest.mark.parametrize("protocol", list(CommunicationProtocol))
 def test_protocol_date_and_machine_are_taken_from_the_file_name(
     tmp_path: Path,
-    communication_protocol: CommunicationProtocol,
+    protocol: CommunicationProtocol,
 ) -> None:
-    repository = PerformanceRepository.of(tmp_path / f"2026-11-04_090507_{communication_protocol.serialized}_local_my_laptop.jsonl")
-    assert repository.communication_protocol == communication_protocol
+    repository = PerformanceRepository.of(tmp_path / f"2026-11-04_090507_{protocol.serialized}_local_my_laptop.jsonl")
+    assert repository.communication_protocol == protocol
     assert repository.date_of_test_run == datetime(2026, 11, 4, 9, 5, 7)
     assert repository.machine_name == "local_my_laptop"
 

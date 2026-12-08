@@ -200,7 +200,6 @@ def run_matrix_transfer(communication_protocol: CommunicationProtocol) -> Simple
     client_2.start()
 
     server.assert_finishing_in_time()
-    server.print_measurement_statistics()
 
     client_1_measurement_repository = server.measurement_repository(client_id=client_1.client_id)
 
@@ -236,10 +235,6 @@ def run_matrix_transfer(communication_protocol: CommunicationProtocol) -> Simple
     (client_2_measurement_repository.assert_entry_count(steps).assert_for_each_record(client_2_asserts))
 
     return server
-
-
-def get_decimal_part(value: float) -> float:
-    return float(Decimal(str(value)) % 1)
 
 
 def add_floats(*floats: float) -> float:

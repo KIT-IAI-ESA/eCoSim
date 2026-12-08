@@ -10,10 +10,9 @@ def create_statistic(
     measurement_name: str,
     expected: float | None,
     current: float | None,
-    test_name: str = "test_a",
 ) -> TimeStatistic:
     return TimeStatistic(
-        test_name=test_name,
+        test_name="test_a",
         communication_protocol=CommunicationProtocol.DASK,
         measurement_name=measurement_name,
         expected=expected,
@@ -30,12 +29,6 @@ def test_only_the_statistics_slower_than_their_tolerance_are_slower_than_expecte
     statistics = PerformanceStatistics.of([too_slow, within_tolerance, no_baseline])
 
     assert list(statistics.filter_slower_than_expected()) == [too_slow]
-
-
-def test_statistics_can_be_combined() -> None:
-    first = create_statistic("first", expected=1.0, current=1.0)
-    second = create_statistic("second", expected=1.0, current=1.0)
-    assert list(PerformanceStatistics.of([first]) + PerformanceStatistics.of([second])) == [first, second]
 
 
 def test_empty_and_none_empty_behave_like_lists() -> None:

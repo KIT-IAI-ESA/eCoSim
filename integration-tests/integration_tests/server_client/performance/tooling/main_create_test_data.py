@@ -12,7 +12,7 @@ from integration_tests.tech.integration_test_resource_utils import performance_d
 
 
 def main(argv: Sequence[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     # argparse formats the help with '%', so the '%' of the format must be escaped
     parser.add_argument("--since", required=True, help=f"start of the first run ({FILE_NAME_DATE_TIME_FORMAT})".replace("%", "%%"))
     since = datetime.strptime(parser.parse_args(argv).since, FILE_NAME_DATE_TIME_FORMAT)

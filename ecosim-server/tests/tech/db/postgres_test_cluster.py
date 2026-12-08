@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
+from ecosim_common.tech.port_utils import get_free_port
 from ecosim_server.config.server_config import ServerConfig
 from psycopg import sql
 from tests.data.generate_server_config import generate_server_config
@@ -14,7 +15,6 @@ from tests.tech.db.postgres_test_process import (
     HOST,
     SUPERUSER,
     SUPERUSER_PASSWORD,
-    free_port,
     start_postgres,
     stop_postgres,
 )
@@ -33,7 +33,7 @@ class PostgresTestCluster:
         directory: Path,
         tls: bool,
     ) -> PostgresTestCluster:
-        cluster = PostgresTestCluster(binaries=binaries, directory=directory, port=free_port(), tls=tls)
+        cluster = PostgresTestCluster(binaries=binaries, directory=directory, port=get_free_port(), tls=tls)
         try:
             start_postgres(binaries=binaries, directory=directory, port=cluster.port, tls=tls)
             cluster.execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(sql.Identifier(GROUP_REJECTED_ON_MAINTENANCE_DATABASE)))

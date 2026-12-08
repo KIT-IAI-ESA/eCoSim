@@ -8,10 +8,9 @@ from ecosim_hpc.hpc_main_process import hpc_main_process
 from ecosim_test_common.tech.threading import exceptions_raised_in_threads
 
 from integration_tests.hpc.hpc_data import server_config
-from integration_tests.hpc.pyro5.hpc_pyro5_setup import Pyro5TestModule
+from integration_tests.hpc.pyro5.hpc_pyro5_setup import PYRO_NODE_IP, Pyro5TestModule
 from integration_tests.tech.db.repositories_in_memory import RepositoriesInMemory
 
-PYRO_NODE_IP = "127.0.0.111"
 # the Pyro object listens on its own node only, as a daemon with an explicit host does
 pytestmark = pytest.mark.parametrize("pyro_port", [PYRO_NODE_IP], indirect=True, ids=["pyro object on its own node"])
 

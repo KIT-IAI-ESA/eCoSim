@@ -18,7 +18,6 @@ class PreSetTwoClientsData:
     server: SimpleTestServer
     step_size_in_ms: int
     steps: int
-    start_date: datetime
     client_1_data: TestClientData
     client_2_data: TestClientData
 

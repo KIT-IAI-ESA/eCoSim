@@ -29,17 +29,6 @@ def test_starting_a_running_registry_is_not_possible(dask_client: dd.Client) -> 
     assert registry.start_listening(MagicMock()) is False
 
 
-def test_stopping_twice_queues_only_one_sentinel(dask_client: dd.Client) -> None:
-    registry = ChannelConnectionRegistry.of(dask_client)
-    registry.start_listening(MagicMock())
-    registry.is_listening_event().wait(2)
-
-    registry.stop_listening()
-    registry.stop_listening()
-
-    assert registry._connection_queue.pop_all() == [registry._closed_sentinel]  # noqa: SLF001
-
-
 def test_stopping_ten_times_queues_only_one_sentinel(dask_client: dd.Client) -> None:
     registry = ChannelConnectionRegistry.of(dask_client)
     registry.start_listening(MagicMock())
