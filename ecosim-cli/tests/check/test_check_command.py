@@ -5,12 +5,13 @@ import pytest
 from ecosim.check.check_command import main
 from ecosim_common.config.argument_parser import USAGE_ERROR_EXIT_CODE
 from ecosim_common.tech.shutdown_manager import ShutdownManager
-from ecosim_test_common.test_data.building_simulation import write_building_simulation
+from ecosim_test_common.test_data.building_simulation import skip_unless_fmpy_loads_the_building_fmus, write_building_simulation
 
 from tests.command_errors import error_of
 from tests.simulation_changes import replace_in_file
 
 
+@skip_unless_fmpy_loads_the_building_fmus()
 def test_problems_end_with_the_failed_exit_code_and_show_their_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     simulation = write_building_simulation(directory=tmp_path / "building")
     replace_in_file(file=simulation / "modules" / "house" / "preferences.ini", old="simulator_name=house", new="simulator_name=hous")
@@ -24,6 +25,7 @@ def test_problems_end_with_the_failed_exit_code_and_show_their_files(tmp_path: P
     assert lines[-1].endswith(f"ecosim check {simulation}")
 
 
+@skip_unless_fmpy_loads_the_building_fmus()
 def test_warnings_alone_end_with_the_success_exit_code(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     simulation = write_building_simulation(directory=tmp_path / "building")
     replace_in_file(file=simulation / "server" / "simulation.json", old='"setup": {', new='"comment": "first try",\n  "setup": {')

@@ -2,14 +2,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-import fmpy
 import pytest
 from ecosim_common.config.argument_parser import USAGE_ERROR_EXIT_CODE
 from ecosim.new.new_command import main
 from ecosim_common.tech.shutdown_manager import ShutdownManager
 from ecosim_server.measurement.postgres_name_check import MAXIMUM_SIMULATOR_NAME_IN_BYTES
 from ecosim_test_common.resources.resource_utils import fmu2_model_path, resource_path_file
-from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_without_binaries_for
+from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_without_binaries_for_this_platform
 
 
 def _setup_of(simulation: Path) -> dict[str, Any]:
@@ -76,7 +75,7 @@ def test_a_step_size_that_does_not_divide_the_default_length_is_a_usage_error(tm
 
 
 def test_a_problem_of_the_check_keeps_the_simulation_and_fails_the_command(tmp_path: Path) -> None:
-    fmu_file = generate_fmu_without_binaries_for(fmu_file=fmu2_model_path(), directory=tmp_path, platform=fmpy.platform)
+    fmu_file = generate_fmu_without_binaries_for_this_platform(fmu_file=fmu2_model_path(), directory=tmp_path)
 
     assert main(passed_arguments=[str(tmp_path / "simulation"), str(fmu_file)]) == ShutdownManager.FAILED_RUN_EXIT_CODE
 

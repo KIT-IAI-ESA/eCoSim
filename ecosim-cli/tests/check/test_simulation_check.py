@@ -4,10 +4,13 @@ from pathlib import Path
 import fmpy
 import pytest
 from ecosim_common.tech.port_utils import get_free_port
-from ecosim_test_common.test_data.building_simulation import write_building_simulation
-from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_without_binaries_for
+from ecosim_test_common.test_data.building_simulation import skip_unless_fmpy_loads_the_building_fmus, write_building_simulation
+from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_without_binaries_for_this_platform
 
 from tests.simulation_changes import add_room_simulator, change_json_file, check_of, interface_named, replace_in_file
+
+# every test checks the building simulation, which has a problem per FMU where fmpy cannot load them
+pytestmark = skip_unless_fmpy_loads_the_building_fmus()
 
 
 @pytest.fixture
@@ -194,7 +197,7 @@ def test_a_simulator_directory_without_an_ini_file_is_a_problem(simulation: Path
 
 def test_an_fmu_without_a_binary_for_this_platform_is_a_problem(simulation: Path, tmp_path: Path) -> None:
     weather_fmu = simulation / "modules" / "weather" / "weather.fmu"
-    generate_fmu_without_binaries_for(fmu_file=weather_fmu, directory=tmp_path, platform=fmpy.platform).replace(weather_fmu)
+    generate_fmu_without_binaries_for_this_platform(fmu_file=weather_fmu, directory=tmp_path).replace(weather_fmu)
 
     [problem] = check_of(simulation).findings.problems
 
