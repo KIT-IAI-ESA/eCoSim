@@ -100,6 +100,19 @@ def test_receive_raises_when_the_connection_closes_inside_a_message(received_byt
         tcp_socket.receive()
 
 
+def test_connect_works_after_an_attempt_that_was_refused(address: ConnectionAddress) -> None:
+    """A client that starts before its server tries again, and macOS does not connect a socket twice."""
+    tcp_socket = TCPSocket.create(connection_address=address)
+    with pytest.raises(ConnectionRefusedError):
+        tcp_socket.connect()
+
+    with socket.create_server((address.ip, address.port)):
+        tcp_socket.connect()
+
+        assert tcp_socket.is_connected()
+    tcp_socket.close()
+
+
 def test_close_does_not_raise_when_the_internal_socket_is_already_closed() -> None:
     """A failed bind in the accept loop closes the internal socket before anyone calls 'close'."""
     internal_socket = socket.socket()
