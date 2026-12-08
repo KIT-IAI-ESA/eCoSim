@@ -1,14 +1,19 @@
+import shutil
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
+import fmpy
 import pytest
 from ecosim_client_fmu_v2.fmu2_client import FMU2Client
 from ecosim_client_fmu_v2.fmu2_simulator_config import FMU2SimulatorConfig
+from ecosim_common.client.config.client_config import ClientConfigOverride
 from ecosim_common.communication.channel.esp_channel import ESPChannel
+from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common_fmpy.config.fmu_base_config import FMUBaseConfig
 from ecosim_test_common.fmpy_platform import skip_unless_fmpy_loads
-from ecosim_test_common.resources.resource_utils import resource_path
+from ecosim_test_common.resources.resource_utils import fmu2_model_path, resource_path
+from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_with_the_apple_binary_in_the_fmi2_folder
 from ecosim_test_common.test_data.spy_fmu_instance import SpyFMUInstance
 from ecosim_test_common.test_data.generate_client_config import generate_mocked_client_config
 
@@ -57,6 +62,19 @@ def test_set_input_float_with_real_fmu() -> None:
     client._do_model_step(input_values={"pos_2": 0.3}, step_size_in_seconds=1)  # noqa: SLF001
 
     assert _read_input(client, "pos_2") == [0.3]
+    client.on_app_shutdown()
+
+
+@pytest.mark.skipif(fmpy.platform_tuple != "aarch64-darwin", reason="needs an Apple processor")
+def test_a_model_with_its_apple_binary_in_the_fmi2_folder_runs(tmp_path: Path) -> None:
+    model_directory = shutil.copytree(src=fmu2_model_path().parent, dst=tmp_path / "fmu2")
+    generate_fmu_with_the_apple_binary_in_the_fmi2_folder(fmu_file=fmu2_model_path(), directory=model_directory)
+    client = FMU2Client.create(config_parser=ConfigParser(model_directory / "configs" / "feedthrough.ini"), config_override=ClientConfigOverride())
+    client._initialize_model()  # noqa: SLF001
+
+    client._do_model_step(input_values={"Float64_continuous_input": 0.3, "Float64_discrete_input": 2.0}, step_size_in_seconds=1)  # noqa: SLF001
+
+    assert client._get_model_output("Float64_continuous_output") == 0.3  # noqa: SLF001
     client.on_app_shutdown()
 
 
