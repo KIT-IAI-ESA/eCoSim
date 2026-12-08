@@ -68,6 +68,9 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           cache-suffix: integration-tests-py${{ env.UV_PYTHON }}
+      - name: Add the loopback addresses of the Pyro5 node tests
+        # macOS only answers on 127.0.0.1, Linux on every 127.x.x.x address
+        run: for last in 2 3 4 5 111; do sudo ifconfig lo0 alias "127.0.0.$last" up; done
       - name: Test
         timeout-minutes: 30
         working-directory: integration-tests
