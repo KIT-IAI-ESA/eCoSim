@@ -12,8 +12,8 @@ start_values =
     zon5R1C.capMas.T = 291.15
 ```
 
-- Each start value is a line `name = value` that is indented below `start_values =`. A line without the
-  indent is not a start value: it is read as another key of `[fmu]` and gets the warning for an unknown key.
+- Each start value is a line `name = value` that is indented below `start_values =`. The client stops for a
+  line without the indent, because it would be read as another key of `[fmu]`.
 - The name is the name of the variable in the FMU, in the same case, so `Q_HumApp.k` and `q_HumApp.k` are
   two start values. The value is in the unit of the FMU. A comment goes on its own line.
 - A variable can be set if it is a parameter, an input that is not in the `.fmc` file, or has

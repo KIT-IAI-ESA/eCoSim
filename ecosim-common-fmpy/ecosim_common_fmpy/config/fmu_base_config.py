@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import ClassVar
 
 from ecosim_common.client.config.client_config import ClientConfig, SimpleClientConfig
 from ecosim_common.config.config_parser import ConfigParser
@@ -13,6 +14,8 @@ from ecosim_common_fmpy.config.start_values import StartValues
 
 @dataclass(frozen=True)
 class FMUBaseConfig:
+    _KEYS_OF_THE_FMU_SECTION: ClassVar[tuple[str, ...]] = ("fmu_file", "start_values")
+
     fmu_file: Path
     start_value_texts: dict[str, str] = field(default_factory=dict)
 
@@ -22,6 +25,7 @@ class FMUBaseConfig:
         config_parser: ConfigParser,
     ) -> FMUBaseConfig:
         StartValues.ensure_not_written_as_a_section(config_parser)
+        FMUBaseConfig._ensure_every_start_value_is_indented(config_parser)
         for warning in FMUBaseConfig.unknown_key_warnings(config_parser=config_parser):
             ClientConfig.logger.warning("%s", warning)
         fmu_file = (config_parser.config_file.parent / config_parser.get_string_array("fmu", "fmu_file")[0]).absolute()
@@ -32,8 +36,18 @@ class FMUBaseConfig:
         )
 
     @staticmethod
+    def _ensure_every_start_value_is_indented(config_parser: ConfigParser) -> None:
+        # a start value without the indent is read as another key of [fmu], a misspelled key gets its own message
+        known_keys = FMUBaseConfig._KEYS_OF_THE_FMU_SECTION
+        other_keys = [key for key in config_parser.options("fmu") if key not in known_keys and closest_name(name=key, known_names=known_keys) is None]
+        if other_keys:
+            raise ValueError(
+                f'{config_parser.config_file}: [fmu] has the unknown key "{other_keys[0]}". A start value has to be indented below start_values.',
+            )
+
+    @staticmethod
     def unknown_key_warnings(config_parser: ConfigParser) -> list[str]:
-        client_type_keys = {"fmu": ("fmu_file", "start_values")}
+        client_type_keys = {"fmu": FMUBaseConfig._KEYS_OF_THE_FMU_SECTION}
         return SimpleClientConfig.unknown_ini_key_warnings(config_parser=config_parser, client_type_keys=client_type_keys)
 
     @staticmethod
