@@ -56,7 +56,7 @@ def reason_not_to_read(options: argparse.Namespace) -> str | None:
     if options.server_config is not None:
         return "pass either FOLDER or --server-config, not both" if options.directory is not None else None
     # --database-type file changes nothing for a FOLDER
-    if database_overwrite_of(options=options) not in (DbConfigOverwrite(), DbConfigOverwrite(_type=DatabaseType.FILE)):
+    if _database_overwrite_of(options=options) not in (DbConfigOverwrite(), DbConfigOverwrite(_type=DatabaseType.FILE)):
         return "the --database options need --server-config"
     directory = Path(options.directory or ".")
     if directory.is_file():
@@ -66,7 +66,7 @@ def reason_not_to_read(options: argparse.Namespace) -> str | None:
     return None
 
 
-def database_overwrite_of(options: argparse.Namespace) -> DbConfigOverwrite:
+def _database_overwrite_of(options: argparse.Namespace) -> DbConfigOverwrite:
     return DbConfigOverwrite(
         _host=options.database_host,
         _port=options.database_port,
@@ -88,7 +88,7 @@ class ResultsSource:
         if options.server_config is None:
             return ResultsSource(results=results_directory_of(directory=Path(options.directory or ".")))
         server_config = Path(options.server_config)
-        database = DatabaseConfig.from_config(config=ConfigParser(server_config), db_overwrite=database_overwrite_of(options=options))
+        database = DatabaseConfig.from_config(config=ConfigParser(server_config), db_overwrite=_database_overwrite_of(options=options))
         if database.type is DatabaseType.POSTGRES:
             return ResultsSource(results=database)
         if not database.directory.is_dir():

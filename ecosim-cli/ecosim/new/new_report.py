@@ -13,7 +13,7 @@ from ecosim.new.input_connections import Connection, InputConnections, Unconnect
 from ecosim.new.simulation_length import SimulationLength
 from ecosim.new.simulation_model import SimulationModel, input_at, output_at
 from ecosim.new.simulation_model_interface_id import SimulationModelInterfaceId
-from ecosim.report_lines import and_joined, client_type_text, command_text, ecosim_program, length_line, simulator_lines, with_shown_paths
+from ecosim.report_lines import and_joined, command_text, ecosim_program, length_line, simulator_lines, with_shown_paths
 from ecosim.simulation_directory import SimulationDirectory
 
 
@@ -121,7 +121,7 @@ class NewReport:
 
 def _left_out_line(model: SimulationModel) -> str:
     variables = ", ".join(f"{variable.name} ({variable.type})" for variable in model.interfaces.skipped)
-    client = client_type_text(client_type=model.interfaces.client_type())
+    client = model.interfaces.client_type().readable_name
     supported_type = FMUBaseConfig.supported_type(fmi_major_version=int(model.interfaces.fmi_version.split(".")[0]))
     return f"  {model.name}: {variables}. The {client} client exchanges {supported_type} variables only."
 

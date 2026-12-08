@@ -17,19 +17,19 @@ def main() -> None:
 
 def run_command(arguments: Sequence[str]) -> int:
     if not arguments or arguments[0] in ("-h", "--help"):
-        print(help_text())
+        print(_help_text())
         return 0
     if arguments[0] == "--version":
         print(f"ecosim {get_module_version(name='ecosim-cli')}")
         return 0
     command = next((command for command in COMMANDS if command.name == arguments[0]), None)
     if command is None:
-        print(f"{USAGE}\necosim: error: {unknown_command_message(name=arguments[0])}", file=sys.stderr)
+        print(f"{USAGE}\necosim: error: {_unknown_command_message(name=arguments[0])}", file=sys.stderr)
         return USAGE_ERROR_EXIT_CODE
-    return run(command=command, passed_arguments=arguments[1:])
+    return _run(command=command, passed_arguments=arguments[1:])
 
 
-def run(command: Command, passed_arguments: Sequence[str]) -> int:
+def _run(command: Command, passed_arguments: Sequence[str]) -> int:
     # these imports take a second, ecosim --help needs neither
     from ecosim_common.tech.one_line_errors import exits_with_one_line_errors
     from ecosim_common.tech.shutdown_manager import ShutdownManager
@@ -41,14 +41,14 @@ def run(command: Command, passed_arguments: Sequence[str]) -> int:
         return ShutdownManager.INTERRUPT_EXIT_CODE
 
 
-def unknown_command_message(name: str) -> str:
+def _unknown_command_message(name: str) -> str:
     names = [command.name for command in COMMANDS]
     # short names need a lower cutoff
     hint = did_you_mean(name=name, known_names=names, cutoff=0.6) or f" The commands are {', '.join(names)}."
     return f"'{name}' is not a command.{hint}"
 
 
-def help_text() -> str:
+def _help_text() -> str:
     width = max(len(command.name) for command in COMMANDS)
     return "\n".join(
         [
