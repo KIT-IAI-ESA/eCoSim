@@ -153,8 +153,8 @@ A pull request can only be merged when `tests-passed`, `docs-reference`, `docs-b
 `.github/workflows/windows-tests.yml` runs the tests of `ecosim-common`, `ecosim-server` and both FMU clients, plus the
 end-to-end run, on Windows. It is not required: a failed test turns the run red, but does not block a merge.
 
-`.github/workflows/macos-tests.yml` does the same on macOS, and also runs the tests of `ecosim-common-fmpy`,
-`ecosim-client-python` and `ecosim-cli`. It is not required either.
+`.github/workflows/macos-tests.yml` runs the unit tests of all subprojects that have some and the integration tests
+that need no Docker on macOS. It is not required either.
 
 ## Secret leaks
 
