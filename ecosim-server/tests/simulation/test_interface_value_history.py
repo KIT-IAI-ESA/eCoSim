@@ -69,6 +69,41 @@ def test_the_entries_are_added_in_the_order_they_were_handed_over() -> None:
     assert [entry.values for entry in repositories.measurement_repository(client_id).all()] == [values(float(step)) for step in range(100)]
 
 
+def test_the_steps_that_wait_in_the_queue_are_added_to_the_repository_together() -> None:
+    repositories = RecordingRepositories()
+    client_id = generate_random_client_id()
+    value_history = history(repositories, blocked=True, client_id=client_id)
+    repository = repositories.measurement_repository(client_id)
+
+    value_history.add(time_step=0, client_id=client_id, interface_values=values())
+    assert repository.add_started.wait(timeout=TIMEOUT_IN_SECONDS), "the adding thread did not start"
+    for step in range(1, 4):
+        value_history.add(time_step=step, client_id=client_id, interface_values=values(float(step)))
+    repository.blocker.set()
+    value_history.close()
+
+    assert repository.entries_added_together == [1, 3]
+
+
+def test_a_failed_write_of_one_client_keeps_the_waiting_steps_of_another() -> None:
+    repositories = RecordingRepositories()
+    client_id, failing_client_id = generate_random_client_id(), generate_random_client_id()
+    value_history = history(repositories, blocked=True, client_id=client_id)
+    repository, failing_repository = repositories.measurement_repository(client_id), repositories.measurement_repository(failing_client_id)
+    failing_repository.failure = RuntimeError("db is gone")
+    failing_repository.blocker.set()
+
+    value_history.add(time_step=0, client_id=client_id, interface_values=values())
+    assert repository.add_started.wait(timeout=TIMEOUT_IN_SECONDS), "the adding thread did not start"
+    value_history.add(time_step=1, client_id=failing_client_id, interface_values=values())
+    value_history.add(time_step=1, client_id=client_id, interface_values=values())
+    repository.blocker.set()
+
+    with pytest.raises(RuntimeError):
+        value_history.close()
+    assert len(repository.all()) == 2
+
+
 def test_storing_a_step_does_not_copy_the_entries() -> None:
     repositories = RecordingRepositories()
     client_id = generate_random_client_id()

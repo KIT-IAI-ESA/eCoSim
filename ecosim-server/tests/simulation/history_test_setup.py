@@ -6,7 +6,7 @@ import datetime
 import threading
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Any, Generator, List, Tuple, cast, override
+from typing import Any, Generator, List, Sequence, Tuple, cast, override
 
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.communication.data.client_sim_step_data import ClientSimStepData
@@ -34,6 +34,7 @@ class RecordingMeasurementRepository(MeasurementRepository):
     def __init__(self) -> None:
         self.entries: List[MeasurementEntry] = []
         self.adding_thread_ids: List[int] = []
+        self.entries_added_together: List[int] = []
         self.blocker = threading.Event()
         self.add_started = threading.Event()
         self.failure: Exception | None = None
@@ -52,6 +53,11 @@ class RecordingMeasurementRepository(MeasurementRepository):
         with self._lock:
             self.adding_thread_ids.append(threading.get_ident())
             self.entries.append(MeasurementEntry(values=values, timestamp=timestamp))
+
+    @override
+    def add_all(self, entries: Sequence[MeasurementEntry]) -> None:
+        self.entries_added_together.append(len(entries))
+        super().add_all(entries=entries)
 
     @override
     def all(self) -> List[MeasurementEntry]:
