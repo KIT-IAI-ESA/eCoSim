@@ -3,6 +3,7 @@ import signal
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
@@ -27,6 +28,7 @@ from integration_tests.hpc.hpc_client_modules import (
 from integration_tests.hpc.hpc_data import client_manager_config, fmu_files, server_config, simulation_config, single_client_simulation_config
 from integration_tests.hpc.hpc_run_in_a_subprocess import start_hpc_run_in_a_subprocess
 from integration_tests.tech.db.repositories_in_memory import RepositoriesInMemory
+from integration_tests.test_data.test_client_data import TestClientData
 
 # a thread that dies in the main process would otherwise only be a warning
 pytestmark = pytest.mark.filterwarnings("error::pytest.PytestUnhandledThreadExceptionWarning")
@@ -95,6 +97,30 @@ def test_a_client_task_that_fails_before_it_connects_ends_the_run_as_failed(dask
 
     run.assert_ends_within(timeout_in_seconds=WAIT_TIMEOUT_IN_SECONDS)
     assert str(client_id) in str(run.error)
+    assert repositories.simulation_state_repository.current() is SimulationState.FAILED
+
+
+def test_a_client_the_server_rejects_ends_the_run_as_failed(dask_client: distributed.Client, tmp_path: Path) -> None:
+    # kept in this process, the Dask client is closed after the run
+    repositories = RepositoriesInMemory()
+    client_id = write_client_module(simulator_dir=tmp_path, kind=ClientKind.PYTHON)
+    # the .fmc file of the module does not list this output
+    client_data = TestClientData.with_output(simulator_name=client_id.simulator_name, model_name=client_id.model_name, output_name="missing")
+    run = ErrorRecordingThread(
+        target=partial(
+            hpc_main_process,
+            dask_client=dask_client,
+            server_config=server_config(),
+            simulation_config=replace(single_client_simulation_config(client_id=client_id), clients=[client_data.to_client_simulator_config()]),
+            client_manager_config=ClientManagerConfig(host="localhost", port=9090, simulator_dir=tmp_path),
+            repositories=repositories,
+        ),
+    )
+
+    run.start()
+
+    run.assert_ends_within(timeout_in_seconds=WAIT_TIMEOUT_IN_SECONDS)
+    assert f"Client {client_id} failed: the server rejected the interfaces of this client" in str(run.error)
     assert repositories.simulation_state_repository.current() is SimulationState.FAILED
 
 

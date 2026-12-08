@@ -46,6 +46,26 @@ def test_a_client_rejected_after_its_interfaces_is_pointed_to_a_required_interfa
     assert any(required_interface in message for message in caplog.messages)
 
 
+def test_a_client_rejected_after_its_names_raises_the_rejection() -> None:
+    client = SpySimulatorClient.of_ended_run(message_types=[MessageType.CLIENT_META_DATA_REQUEST])
+
+    with pytest.raises(RuntimeError, match="^the server rejected simulator name 'house' and model name 'house'"):
+        client.raise_if_rejected_by_the_server()
+
+
+def test_a_client_rejected_after_its_interfaces_raises_the_rejection() -> None:
+    client = SpySimulatorClient.of_ended_run(message_types=[MessageType.CLIENT_META_DATA_REQUEST, MessageType.INTERFACE_REQUEST])
+
+    with pytest.raises(RuntimeError, match="^the server rejected the interfaces of this client"):
+        client.raise_if_rejected_by_the_server()
+
+
+def test_a_client_whose_connection_ended_after_the_start_was_not_rejected() -> None:
+    client = SpySimulatorClient.of_ended_run(message_types=[MessageType.SIMULATION_START])
+
+    client.raise_if_rejected_by_the_server()
+
+
 def test_a_model_that_fails_at_the_start_is_reported_with_its_error(caplog: pytest.LogCaptureFixture) -> None:
     SpySimulatorClient.of_ended_run(message_types=[MessageType.SIMULATION_START], initialize_fails=True)
 

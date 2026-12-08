@@ -162,6 +162,10 @@ class Client(ShutdownListener):
             return ShutdownManager.SUCCESS_EXIT_CODE
         return ShutdownManager.FAILED_RUN_EXIT_CODE
 
+    def raise_if_rejected_by_the_server(self) -> None:
+        if self._last_handled_message_type in (MessageType.CLIENT_META_DATA_REQUEST, MessageType.INTERFACE_REQUEST):
+            raise RuntimeError(self._why_the_connection_ended())
+
     def _connect_channel(
         self,
         timeout_in_seconds: int = 30,

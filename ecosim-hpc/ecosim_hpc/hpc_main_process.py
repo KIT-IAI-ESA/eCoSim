@@ -31,7 +31,7 @@ def hpc_main_process(
     client_manager = ClientManager(client_manager_config)
     try:
         client_manager.clients_start(simulation_config)
-        # a client whose task failed never connects, the server would wait for it forever
+        # the server would wait forever for a client whose task failed
         while not server_thread.ends_within(timeout_in_seconds=1.0):
             client_manager.raise_if_a_client_task_failed()
     except SystemExit:
