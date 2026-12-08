@@ -35,16 +35,17 @@ def _run_with_signal_handlers(simulator_dir: Path, client_id: ClientID, schedule
     dask_client = (
         distributed.Client(n_workers=2, threads_per_worker=2) if scheduler_address is None else distributed.Client(address=scheduler_address)
     )
-    ShutdownManager().init()
-    init_logger(log_level=logging.INFO)
-    init_dask(log_level=logging.INFO, client=dask_client)
-    hpc_main_process(
-        dask_client=dask_client,
-        server_config=server_config(),
-        simulation_config=single_client_simulation_config(client_id=client_id),
-        client_manager_config=ClientManagerConfig(host="localhost", port=9090, simulator_dir=simulator_dir),
-        repositories=RepositoriesInMemory.for_communication_protocol(CommunicationProtocol.DASK),
-    )
+    with dask_client:
+        ShutdownManager().init()
+        init_logger(log_level=logging.INFO)
+        init_dask(log_level=logging.INFO, client=dask_client)
+        hpc_main_process(
+            dask_client=dask_client,
+            server_config=server_config(),
+            simulation_config=single_client_simulation_config(client_id=client_id),
+            client_manager_config=ClientManagerConfig(host="localhost", port=9090, simulator_dir=simulator_dir),
+            repositories=RepositoriesInMemory.for_communication_protocol(CommunicationProtocol.DASK),
+        )
 
 
 if __name__ == "__main__":

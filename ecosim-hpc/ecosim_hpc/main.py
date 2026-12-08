@@ -17,38 +17,38 @@ from ecosim_server.data.repositories import create_repositories
 @exits_with_one_line_errors(program_name=CONSOLE_SCRIPT.name)
 def main(passed_arguments: Sequence[str] | None = None) -> None:
     cli_arguments = HPCServerCliArguments(passed_arguments=passed_arguments)
-    dask_client = connect_or_start_dask_cluster(cli_arguments)
-    CONSOLE_SCRIPT.print_banner()
+    with connect_or_start_dask_cluster(cli_arguments) as dask_client:
+        CONSOLE_SCRIPT.print_banner()
 
-    ShutdownManager().init()
-    log_level = logging.DEBUG if cli_arguments.debug_enabled() else logging.INFO
-    init_logger(log_level=log_level)
-    init_dask(
-        log_level=log_level,
-        client=dask_client,
-    )
-    server_config = ServerConfig.of_cli_args(cli_arguments)
-    simulation_config = SimulationConfig.of_config_file_and_params(
-        simulation_config_file=cli_arguments.simulation_config(),
-        steps=cli_arguments.simulation_steps(),
-        step_size_override=cli_arguments.step_size_override(),
-        pace=cli_arguments.pace(),
-        restore=cli_arguments.restore_simulation_run(),
-    )
+        ShutdownManager().init()
+        log_level = logging.DEBUG if cli_arguments.debug_enabled() else logging.INFO
+        init_logger(log_level=log_level)
+        init_dask(
+            log_level=log_level,
+            client=dask_client,
+        )
+        server_config = ServerConfig.of_cli_args(cli_arguments)
+        simulation_config = SimulationConfig.of_config_file_and_params(
+            simulation_config_file=cli_arguments.simulation_config(),
+            steps=cli_arguments.simulation_steps(),
+            step_size_override=cli_arguments.step_size_override(),
+            pace=cli_arguments.pace(),
+            restore=cli_arguments.restore_simulation_run(),
+        )
 
-    hpc_main_process(
-        dask_client=dask_client,
-        server_config=server_config,
-        simulation_config=simulation_config,
-        client_manager_config=client_manager_config.ClientManagerConfig.of_server_config_and_cli_args(
-            server_config=server_config,
-            cli_args=cli_arguments,
-        ),
-        repositories=create_repositories(
+        hpc_main_process(
+            dask_client=dask_client,
             server_config=server_config,
             simulation_config=simulation_config,
-        ),
-    )
+            client_manager_config=client_manager_config.ClientManagerConfig.of_server_config_and_cli_args(
+                server_config=server_config,
+                cli_args=cli_arguments,
+            ),
+            repositories=create_repositories(
+                server_config=server_config,
+                simulation_config=simulation_config,
+            ),
+        )
 
 
 if __name__ == "__main__":
