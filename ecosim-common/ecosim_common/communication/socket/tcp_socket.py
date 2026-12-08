@@ -44,14 +44,18 @@ class TCPSocket(ESPChannel, ShutdownListener):
 
     @staticmethod
     def create(connection_address: ConnectionAddress) -> TCPSocket:
+        return TCPSocket(
+            _internal_socket=TCPSocket._create_internal_socket(),
+            _connection_address=connection_address,
+        )
+
+    @staticmethod
+    def _create_internal_socket() -> socket.socket:
         # AF_INET: address family internet => socket is using IPv4
         # SOCK_STREAM: byte-stream communication (by TCP)
         internal_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         TCPSocket._setup_internal_socket(internal_socket)
-        return TCPSocket(
-            _internal_socket=internal_socket,
-            _connection_address=connection_address,
-        )
+        return internal_socket
 
     @staticmethod
     def _setup_internal_socket(internal_socket: socket.socket) -> None:
@@ -316,9 +320,15 @@ class TCPSocket(ESPChannel, ShutdownListener):
         if self._connected.is_set():
             TCPSocket._logger.debug("Socket is already connected.")
             return
-        self._internal_socket.connect(
-            (self._connection_address.ip, self._connection_address.port),
-        )
+        try:
+            self._internal_socket.connect(
+                (self._connection_address.ip, self._connection_address.port),
+            )
+        except OSError:
+            # macOS refuses every later connect() on a socket whose connect() failed
+            self._internal_socket.close()
+            self._internal_socket = TCPSocket._create_internal_socket()
+            raise
         self._connected.set()
 
     @override
