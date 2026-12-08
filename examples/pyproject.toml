@@ -27,6 +27,9 @@ dependencies = [
 [tool.setuptools]
 py-modules=[]
 
+[tool.uv]
+build-constraint-dependencies = ["setuptools==84.2.1"]
+
 [tool.uv.sources]
 ecosim-cli = { path = "../ecosim-cli", editable = true }
 ecosim-common = { path = "../ecosim-common", editable = true }
