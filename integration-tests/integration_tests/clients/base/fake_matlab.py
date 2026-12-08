@@ -22,11 +22,10 @@ class FakeMatlabEngine:
 
     fails_on_finishing: bool = False
     workspace: dict[str, Any] = field(default_factory=dict)
-    paths: list[str] = field(default_factory=list)
     is_shut_down: bool = False
 
     def addpath(self, path: str) -> None:
-        self.paths.append(path)
+        pass
 
     def setup(self, nargout: int, stdout: io.StringIO, stderr: io.StringIO) -> None:
         self.workspace.update(y=0.0, time=0.0)

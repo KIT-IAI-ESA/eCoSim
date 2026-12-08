@@ -29,9 +29,6 @@ class PerformanceStatistics:
     def __len__(self) -> int:
         return len(self.statistics)
 
-    def __add__(self, other: PerformanceStatistics) -> PerformanceStatistics:
-        return PerformanceStatistics(statistics=self.statistics + other.statistics)
-
     def filter_slower_than_expected(self) -> PerformanceStatistics:
         return PerformanceStatistics.of(statistic for statistic in self.statistics if statistic.is_too_slow())
 

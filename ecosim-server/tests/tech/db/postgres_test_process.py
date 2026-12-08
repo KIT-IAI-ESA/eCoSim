@@ -1,6 +1,5 @@
 import os
 import shutil
-import socket
 import subprocess
 from pathlib import Path
 
@@ -21,12 +20,6 @@ def find_postgres_binaries() -> Path | None:
     if on_path:
         return Path(on_path).parent
     return next((initdb.parent for initdb in Path("/usr/lib/postgresql").glob("*/bin/initdb")), None)
-
-
-def free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind((HOST, 0))
-        return int(probe.getsockname()[1])
 
 
 def start_postgres(

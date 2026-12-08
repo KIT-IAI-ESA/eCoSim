@@ -25,11 +25,10 @@ class PerformanceMeanStatistics:
         protocol: CommunicationProtocol,
         time_of_calculation: datetime,
         save_path: Path,
-    ) -> PerformanceRepository:
+    ) -> None:
         repository = PerformanceRepository.of(save_path)
         for results_of_test in self._grouped_results_by_test_name(self._actual_results(machine_name, since, protocol)).values():
             repository.add(self._mean_of_results(results=results_of_test, date=time_of_calculation))
-        return repository
 
     def _actual_results(self, machine_name: str, since: datetime, protocol: CommunicationProtocol) -> List[PerformanceResult]:
         results: List[PerformanceResult] = []

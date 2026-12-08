@@ -48,8 +48,7 @@ class Pyro5TestModule:
     path: Path
     client_id: ClientID
     simulation_config: SimulationConfig
-    client_data: TestClientData
-    steps: int = 5
+    steps: int
 
     @staticmethod
     def generate_pyro5_module(simulator_dir: Path, pyro_port: int, pyro_host: str = "localhost") -> Pyro5TestModule:
@@ -69,7 +68,6 @@ class Pyro5TestModule:
         return Pyro5TestModule(
             path=simulator_dir,
             client_id=client_data.to_client_simulator_config().client_id,
-            client_data=client_data,
             simulation_config=Pyro5TestModule._simulation_config_of(client_data, steps),
             steps=steps,
         )

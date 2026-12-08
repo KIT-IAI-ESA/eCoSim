@@ -43,7 +43,6 @@ class PerformanceRepositories:
 
     _expected_repositories: ESPMap[Path, PerformanceRepository]
     _actual_repositories: ESPMap[Path, PerformanceRepository]
-    _expected_folder: Path
     _actual_folder: Path
 
     @classmethod
@@ -53,7 +52,6 @@ class PerformanceRepositories:
         return PerformanceRepositories(
             _expected_repositories=cls._repositories_of_folder(expected_folder),
             _actual_repositories=cls._repositories_of_folder(actual_folder),
-            _expected_folder=expected_folder,
             _actual_folder=actual_folder,
         )
 

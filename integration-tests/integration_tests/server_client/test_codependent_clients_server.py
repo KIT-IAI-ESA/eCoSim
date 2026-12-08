@@ -304,7 +304,6 @@ def run_codependent_clients_server(communication_protocol: CommunicationProtocol
     client_3.start()
 
     server.assert_finishing_in_time()
-    server.print_measurement_statistics()
 
     client_1_measurement_repository = server.measurement_repository(client_id=client_1.client_id)
     if not isinstance(client_1_measurement_repository, MeasurementRepositoryInMemory):

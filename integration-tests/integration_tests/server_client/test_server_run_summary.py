@@ -1,3 +1,4 @@
+import pytest
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_common.tech.shutdown_manager import ShutdownManager
@@ -55,6 +56,8 @@ def test_the_summary_of_a_failed_run_gives_the_error_as_the_reason(communication
     assert summary.failure_reason == str(server_run.error)
 
 
+# the TCP run is in ecosim-server/tests/test_server_stopped_by_a_signal.py
+@pytest.mark.parametrize("communication_protocol", [CommunicationProtocol.DASK], indirect=True)
 def test_a_run_that_the_shutdown_of_a_signal_ends_counts_as_stopped_by_a_signal(communication_protocol: CommunicationProtocol) -> None:
     server = SimpleTestServer.for_client_ids(
         communication_protocol=communication_protocol,

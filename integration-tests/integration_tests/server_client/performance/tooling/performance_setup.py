@@ -28,16 +28,8 @@ def fallback_machine_name_for_local_repository() -> str:
     return os.environ.get("ECOSIM_MACHINE_NAME_FOR_FALLBACK_LOCAL_REPOSITORY", default=DEFAULT_MACHINE_NAME_FOR_FALLBACK_LOCAL_REPOSITORY)
 
 
-def current_test_name() -> str | None:
-    """The running pytest function, without the parametrization (`path::test_name[dask] (call)` -> `test_name`)."""
-    current_test = os.environ.get("PYTEST_CURRENT_TEST")
-    if current_test is None:
-        return None
-    return current_test.split("::")[-1].split(" ")[0].split("[")[0]
-
-
 def is_local_machine(machine_name: str) -> bool:
-    return machine_name != GITHUB_CI_MACHINE and machine_name.startswith("local_")
+    return machine_name.startswith("local_")
 
 
 def primary_tolerance_for(machine_name: str) -> float:

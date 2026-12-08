@@ -63,9 +63,8 @@ def test_the_current_run_uses_the_same_repository_for_everything(tmp_path: Path)
     assert (repository.communication_protocol, repository.machine_name) == (CommunicationProtocol.DASK, current_machine())
 
 
-def test_actual_and_expected_paths(tmp_path: Path) -> None:
+def test_the_actual_folder_is_in_the_data_folder(tmp_path: Path) -> None:
     repositories = PerformanceRepositories.create(tmp_path)
-    assert repositories._expected_folder == tmp_path  # noqa: SLF001
     assert repositories._actual_folder == tmp_path / "actual"  # noqa: SLF001
 
 

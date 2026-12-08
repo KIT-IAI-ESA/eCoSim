@@ -56,6 +56,5 @@ def _run_with_completed_steps(
     pre_set_two_clients.start_client_1_async()
     pre_set_two_clients.start_client_2_async()
     pre_set_two_clients.server.assert_finishing_in_time()
-    pre_set_two_clients.server.print_measurement_statistics()
     pre_set_two_clients.verify_successful_run()
     return pre_set_two_clients.server

@@ -10,16 +10,13 @@ from ecosim_common.client.config.client_config import (
     SimulatorConfig,
 )
 from ecosim_common.client.config.client_type import ClientType
-from ecosim_common.client.renderer.simulation_renderer_service import (
-    SimulationRendererService,
-)
 from ecosim_common.communication.channel.connection_address import ConnectionAddress
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.communication.data.client_sim_step_data import ClientSimStepData
 from ecosim_common.communication.data.protocol_interface_value import InterfaceValue
 from ecosim_common.config.client_id import ClientID
 from ecosim_common.simulation.interface_id import InterfaceId
-from ecosim_common.tech.atomic import AtomicFloat, AtomicInteger
+from ecosim_common.tech.atomic import AtomicFloat
 from integration_tests.test_data.test_client_data import TestClientData
 
 
@@ -137,9 +134,6 @@ class SimpleTestClient(Client):
         on_simulation_start_return: Callable[[SimpleTestClient], ClientSimStepData] = default_simulation_start_answer,
     ):
         super().__init__(client_config)
-        self._on_simulation_start_calls = AtomicInteger.for_protocol(client_config.communication_protocol(), 0)
-        self._on_simulation_step_calls = AtomicInteger.for_protocol(client_config.communication_protocol(), 0)
-        self._on_simulation_stop_calls = AtomicInteger.for_protocol(client_config.communication_protocol(), 0)
         self.accumulated_step_sizes_in_seconds = AtomicFloat.for_protocol(client_config.communication_protocol(), 0.0)
         # the parameters: the instance of itself, the received_inputs and the step_size_in_seconds
         self._on_simulation_step_return: Callable[
@@ -148,11 +142,7 @@ class SimpleTestClient(Client):
         ] = on_simulation_step_return
         self._on_simulation_start_return: Callable[[SimpleTestClient], ClientSimStepData] = on_simulation_start_return
 
-    def reset_accumulated_step_sizes(self) -> None:
-        self.accumulated_step_sizes_in_seconds.set(0.0)
-
     def on_simulation_start(self) -> ClientSimStepData:
-        self._on_simulation_start_calls.increment()
         return self._on_simulation_start_return(self)
 
     def on_simulation_step(
@@ -160,7 +150,6 @@ class SimpleTestClient(Client):
         received_inputs: dict[InterfaceId, InterfaceValue],
         step_size_in_seconds: float,
     ) -> ClientSimStepData:
-        self._on_simulation_step_calls.increment()
         self.accumulated_step_sizes_in_seconds.increment(step_size_in_seconds)
         return self._on_simulation_step_return(
             self,
@@ -170,10 +159,6 @@ class SimpleTestClient(Client):
 
     @override
     def on_simulation_stop(self) -> None:
-        self._on_simulation_stop_calls.increment()
-
-    @override
-    def image_renderer_service(self) -> SimulationRendererService:  # type: ignore # we don't need this in our test client
         pass
 
 

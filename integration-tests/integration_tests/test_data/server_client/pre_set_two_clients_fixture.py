@@ -133,7 +133,6 @@ def create_pre_set_two_clients(communication_protocol: CommunicationProtocol) ->
         server=server,
         step_size_in_ms=step_size_in_ms,
         steps=steps,
-        start_date=simulation_start_date,
         client_1_data=client_data_1,
         client_2_data=client_data_2,
     )

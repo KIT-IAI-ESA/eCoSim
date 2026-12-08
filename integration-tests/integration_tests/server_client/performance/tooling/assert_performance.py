@@ -18,7 +18,6 @@ def assert_performance(
     test_name: str,
     run_test: Callable[[], ServerTimeMeasurement],
     communication_protocol: CommunicationProtocol,
-    machine_name: str | None = None,
 ) -> None:
     """
     Runs the test with `run_test`, which returns the time measurement of the test's server, writes the times to the results of
@@ -26,7 +25,6 @@ def assert_performance(
 
     The result is stored under `test_name` and in addition to a global list, which is printed in the end.
     """
-    machine_name = machine_name or current_machine()
     repositories = PerformanceRepositories.create()
     # the dask workers are separate processes; only the dask tests have a client, which is closed after each test
     with suppress(ValueError):
@@ -35,7 +33,7 @@ def assert_performance(
     server_measurement = _run_without_debug_logs(run_test)
     total_time = time.perf_counter() - start
 
-    result = repositories.get_repository_for_current_run(communication_protocol, machine_name).write(
+    result = repositories.get_repository_for_current_run(communication_protocol=communication_protocol, machine_name=current_machine()).write(
         measurement=server_measurement,
         test_name=test_name,
         total_time=total_time,

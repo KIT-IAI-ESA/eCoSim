@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable, List, Tuple, override
 
-from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.communication.data.protocol_interface_value import InterfaceValue, ProtocolInterfaceValue
 from ecosim_common.simulation.interface_id import InterfaceId
 from ecosim_common.tech.structures.esp_map import ESPMap, ThreadESPMap
@@ -15,10 +14,6 @@ from ecosim_server.measurement.measurement_repository import MeasurementReposito
 @dataclass(frozen=True)
 class MeasurementRepositoryInMemory(MeasurementRepository):
     _records: ESPMap[datetime, Tuple[ProtocolInterfaceValue, ...]] = field(default_factory=lambda: ThreadESPMap())
-
-    @staticmethod
-    def for_protocol(protocol: CommunicationProtocol) -> MeasurementRepositoryInMemory:
-        return MeasurementRepositoryInMemory(_records=ThreadESPMap())
 
     @override
     def add(
