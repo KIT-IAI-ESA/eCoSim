@@ -109,8 +109,7 @@ class SimulationExecutor:
         # the log line is a file write, so it stays out of the stop time
         SimulationExecutor.logger.info("All steps done, stopping the clients")
         self._server_measurement.set_start(ServerTimeMeasurementType.SIMULATION_STOP)
-        self._server_state.set_is_finished(True)
-        self._handle_image_renderer(wait_for_finish_timeout=9)
+        self._server_state.set_is_finished()
         self._server_measurement.set_end(ServerTimeMeasurementType.SIMULATION_STOP)
 
         with self._subscribe_to(MessageType.SIMULATION_STOP) as subscription:
@@ -347,7 +346,7 @@ class SimulationExecutor:
         subscription: MessageSubscription,
     ) -> None:
         while not self._current_step_data.all_clients_executed():
-            if not self._execute_possible_parts("Periodic possible parts execution", subscription):
+            if not self._execute_possible_parts(subscription):
                 waiting_inputs = ", ".join(str(waiting_input) for waiting_input in self._current_step_data.waiting_inputs())
                 raise RuntimeError(
                     f"Step {self._current_step}: no client is ready for execution but the step is not complete. "
@@ -376,7 +375,6 @@ class SimulationExecutor:
 
     def _execute_possible_parts(
         self,
-        part_description: str,
         subscription: MessageSubscription,
     ) -> bool:
         """Executes every client whose inputs are complete. Returns False if no client was ready, so no progress was made."""
@@ -385,18 +383,17 @@ class SimulationExecutor:
             List[ProtocolInterfaceValue],
         ] = self._current_step_data.get_ready_for_execution()
         if len(ready_for_execution_data_by_clients) == 0:
-            self.logger.debug("Step %s: Executing possible parts: %s: Nothing to do.", self._current_step, part_description)
+            self.logger.debug("Step %s: Executing possible parts: Nothing to do.", self._current_step)
             return False
         if self.logger.is_debug_enabled:
             self.logger.debug(
-                "Step %s: Execute possible parts: %s - %s clients are ready: %s",
+                "Step %s: Execute possible parts - %s clients are ready: %s",
                 self._current_step,
-                part_description,
                 len(ready_for_execution_data_by_clients),
                 ", ".join(str(client_id) for client_id in ready_for_execution_data_by_clients.keys()),
             )
         for client_id in ready_for_execution_data_by_clients:
-            self.logger.debug("Step %s: Execute possible parts: %s - execute client %s", self._current_step, part_description, client_id)
+            self.logger.debug("Step %s: Execute possible parts - execute client %s", self._current_step, client_id)
             self._pace_throttle()
             self._client_communication.send_simulation_step(
                 current_step=self._current_step,
@@ -405,7 +402,7 @@ class SimulationExecutor:
             )
         handled_clients: dict[ClientID, bool] = {client_id: False for client_id in ready_for_execution_data_by_clients}
 
-        self.logger.debug("Step %s: Waiting for results after executing possible parts: %s", self._current_step, part_description)
+        self.logger.debug("Step %s: Waiting for results after executing possible parts", self._current_step)
 
         while not all(handled_clients.values()):
             received_message = subscription.next_message(
@@ -429,7 +426,7 @@ class SimulationExecutor:
         for client in handled_clients:
             self._current_step_data.set_is_executed(client)
 
-        self.logger.debug("Finished executing possible parts: %s", part_description)
+        self.logger.debug("Finished executing possible parts")
         return True
 
     def _handle_received_sim_step(
@@ -437,8 +434,7 @@ class SimulationExecutor:
         received_message: ClientMessage,
         ready_for_execution_data_by_clients: dict[ClientID, List[ProtocolInterfaceValue]],
         handled_clients: dict[ClientID, bool],
-    ) -> bool:
-        """Returns False if the message did not belong to the clients this round is waiting for."""
+    ) -> None:
         client_id = received_message.client_id
         if received_message.message.correlation_id().to_int() != self._current_step:
             SimulationExecutor.logger.error(
@@ -448,7 +444,7 @@ class SimulationExecutor:
                 self._current_step,
                 received_message.message.correlation_id(),
             )
-            return False
+            return
         sim_step_data: ClientSimStepData = received_message.payload(
             ClientSimStepData,
         )
@@ -472,29 +468,23 @@ class SimulationExecutor:
             sim_step_data,
         )
         handled_clients[client_id] = True
-        return True
 
     def _pace_throttle(self) -> None:
         if self._pace_sleep == 0:
             return
         time.sleep(self._pace_sleep)
 
-    def _handle_image_renderer(
-        self,
-        wait_for_finish_timeout: int | None = None,
-    ) -> None:
+    def _handle_image_renderer(self) -> None:
         if not self._rendering_socket:
             return
         if not self._rendering_interval:
             return
         step = self._current_step
         # NOTE: step counts start from zero (so for modulo we need to add 1)
-        if step != 0 and (step + 1) % self._rendering_interval != 0 or step >= self.simulation_config.steps:
+        if step != 0 and (step + 1) % self._rendering_interval != 0:
             return
         SimulationExecutor.logger.debug("Rendering images at %s", step)
-        end_event = self._rendering_socket.request_and_send_images(step)
-        if wait_for_finish_timeout is not None:
-            end_event.wait(wait_for_finish_timeout)
+        self._rendering_socket.request_and_send_images(step)
 
     def force_stop(self) -> None:
         if self._server_state.is_running_event().is_set():

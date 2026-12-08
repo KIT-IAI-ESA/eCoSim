@@ -50,7 +50,6 @@ class ServerTimeMeasurementRepositoryFile(ServerTimeMeasurementRepository):
                 continue
             self._entries.add(entry)
 
-    @override
     def get_start(
         self,
         type: ServerTimeMeasurementType,
@@ -58,7 +57,6 @@ class ServerTimeMeasurementRepositoryFile(ServerTimeMeasurementRepository):
         entry = self._latest_entry_of(type)
         return entry.start_time if entry is not None else None
 
-    @override
     def get_end(
         self,
         type: ServerTimeMeasurementType,

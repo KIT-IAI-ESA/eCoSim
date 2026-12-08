@@ -188,12 +188,6 @@ class ClientCommunication(ShutdownListener):
     ) -> bool:
         return self._client_states.add_if_needed(client_config, connection)
 
-    def interfaces_validated(self, client_id: ClientID) -> None:
-        self._client_states.interfaces_validated(client_id)
-
-    def step_size_accepted(self, client_id: ClientID) -> None:
-        self._client_states.step_size_accepted(client_id)
-
     def set_client_ready_for_simulation(self, client_id: ClientID) -> None:
         self._client_states.set_client_ready_for_simulation(client_id)
 

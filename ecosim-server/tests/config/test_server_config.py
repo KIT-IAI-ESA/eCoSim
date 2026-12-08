@@ -125,11 +125,13 @@ def test_an_unknown_database_type_fails() -> None:
 
 
 def test_the_default_results_directory_is_used_if_the_config_file_has_none() -> None:
-    assert generate_server_config_from_file_and_cli_arguments().database.directory == Path("simulation_results")
+    config = generate_server_config_from_file_and_cli_arguments(database_type=DatabaseType.FILE.serialized)
+
+    assert config.database.directory == Path("simulation_results")
 
 
 def test_the_results_directory_can_be_overwritten() -> None:
-    config = generate_server_config_from_file_and_cli_arguments(results_directory="/tmp/ecosim_results")
+    config = generate_server_config_from_file_and_cli_arguments(database_type=DatabaseType.FILE.serialized, results_directory="/tmp/ecosim_results")
 
     assert config.database.directory == Path("/tmp/ecosim_results")
 

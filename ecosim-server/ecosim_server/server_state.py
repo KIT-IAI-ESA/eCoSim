@@ -41,11 +41,8 @@ class ServerState(ShutdownListener):
         if self._simulation_state_repository.current() != SimulationState.FINISHED:
             self.set_simulation_state(SimulationState.FAILED)
 
-    def set_is_finished(
-        self,
-        state: bool,
-    ) -> None:
-        self._is_finished.set_state(state)
+    def set_is_finished(self) -> None:
+        self._is_finished.set()
         self._update_is_running()
         self.set_simulation_state(SimulationState.FINISHED)
 

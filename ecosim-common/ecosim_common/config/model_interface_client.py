@@ -3,7 +3,6 @@ from typing import Any
 
 from ecosim_common.config import config_parser
 from ecosim_common.config.interface_type import InterfaceType
-from ecosim_common.config.model_interface_server import ModelInterfaceServer
 from ecosim_common.simulation.model_interface_id import ModelInterfaceId
 
 
@@ -49,9 +48,3 @@ class ModelInterfaceClient:
 
     def __repr__(self) -> str:
         return f"{self.model_interface_id} ({self.type})"
-
-    def matches_server_interface(
-        self,
-        server_interface: ModelInterfaceServer,
-    ) -> bool:
-        return self.model_interface_id == server_interface.model_interface_id

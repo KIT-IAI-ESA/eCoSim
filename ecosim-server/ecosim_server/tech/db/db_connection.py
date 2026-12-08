@@ -6,7 +6,7 @@ from typing import Any, ClassVar
 from ecosim_common.tech.logger.logger import ESPLogger
 from ecosim_server.config.server_config import DatabaseConfig
 from ecosim_server.tech.db.db_types import DTO, GenericEntity, GenericId
-from sqlalchemy import URL, Engine, Executable, create_engine, inspect
+from sqlalchemy import Engine, create_engine, inspect
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -15,7 +15,6 @@ from sqlalchemy.orm import Session
 class DBConnection:
     _logger: ClassVar[ESPLogger] = ESPLogger("DBConnection")
 
-    _db_url: URL = field()
     _base_model: Any = field()
     _db_engine: Engine = field()
     default_schema: str = field()
@@ -26,7 +25,6 @@ class DBConnection:
         base_model: Any,
     ) -> DBConnection:
         return DBConnection(
-            _db_url=db_config.generate_sqlalchemy_db_url(),
             _base_model=base_model,
             _db_engine=DBConnection.engine_of(db_config),
             default_schema=db_config.schema,
@@ -97,22 +95,6 @@ class DBConnection:
             for key, value in param.__dict__.items():
                 if key != table.id_column().name and not key.startswith("_sa_"):
                     setattr(current, key, value)
-            session.commit()
-
-    def clear_table(
-        self,
-        table: type[DTO[GenericId]],
-    ) -> None:
-        with Session(self._db_engine) as session:
-            session.query(table).delete()
-            session.commit()
-
-    def execute(
-        self,
-        statement: Executable,
-    ) -> None:
-        with Session(self._db_engine) as session:
-            session.execute(statement)
             session.commit()
 
     def session(self) -> Session:
