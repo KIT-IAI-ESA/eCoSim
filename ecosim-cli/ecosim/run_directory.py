@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from ecosim_common.config.client_id import ClientID
+
 
 @dataclass(frozen=True)
 class RunDirectory:
@@ -50,8 +52,13 @@ class RunDirectory:
     def simulation_state_file(self) -> Path:
         return self.path / "simulation_state.jsonl"
 
-    def log_file_of(self, process_name: str) -> Path:
-        return self.logs / f"{process_name}.log"
+    @property
+    def server_log_file(self) -> Path:
+        return self.logs / "server.log"
+
+    def log_file_of(self, client_id: ClientID) -> Path:
+        # the '#' of a ClientID keeps every client out of the server log
+        return self.logs / f"{client_id}.log"
 
     def has_a_run(self) -> bool:
         return self.simulation_state_file.is_file() or self.simulation_config_copy.is_file()

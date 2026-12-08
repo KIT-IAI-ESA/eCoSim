@@ -15,7 +15,7 @@ from ecosim_common.tech.shutdown_manager import ShutdownManager
 from ecosim_test_common.test_data.building_simulation import BUILDING_SIMULATORS, skip_unless_fmpy_loads_the_building_fmus, write_building_simulation
 
 from tests.command_errors import error_of
-from tests.simulation_changes import add_room_simulator, change_json_file, interface_named, replace_in_file
+from tests.simulation_changes import add_room_simulator, change_json_file, interface_named, rename_simulator, replace_in_file
 
 pytestmark = skip_unless_fmpy_loads_the_building_fmus()
 
@@ -33,12 +33,16 @@ def line_count(file: Path) -> int:
     return len(file.read_text(encoding="utf-8").splitlines())
 
 
+def log_file_names(run_directory: Path) -> list[str]:
+    return sorted(log_file.name for log_file in (run_directory / "logs").iterdir())
+
+
 def test_the_building_simulation_runs_to_the_end_and_writes_results_and_logs(simulation: Path) -> None:
     assert main(passed_arguments=[str(simulation), "--steps", "10"]) == ShutdownManager.SUCCESS_EXIT_CODE
 
     [run_directory] = run_directories(simulation=simulation)
     assert [line_count(file=run_directory / f"module_{name}.jsonl") for name in BUILDING_SIMULATORS] == [10, 10, 10]
-    assert sorted(log_file.stem for log_file in (run_directory / "logs").iterdir()) == sorted(["server", *BUILDING_SIMULATORS])
+    assert log_file_names(run_directory=run_directory) == ["house#house.log", "occupancy#occupancy.log", "server.log", "weather#weather.log"]
 
 
 def test_the_tmp_directory_of_a_run_is_removed_at_its_end(simulation: Path) -> None:
@@ -91,7 +95,7 @@ def test_a_misspelled_input_stops_the_run_within_seconds_and_shows_the_client(si
     assert main(passed_arguments=[str(simulation), "--steps", "100", "--no-check"]) == ShutdownManager.FAILED_RUN_EXIT_CODE
 
     assert time.monotonic() - started_at < 20
-    assert "house stopped with exit code 1." in capsys.readouterr().out
+    assert "house#house stopped with exit code 1." in capsys.readouterr().out
 
 
 def test_a_run_without_its_length_is_a_usage_error(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -162,6 +166,33 @@ def test_a_pyro5_object_that_nothing_listens_on_stops_the_run_before_it_starts(s
 
     assert capsys.readouterr().out.splitlines()[-1] == "Found 1 problem. Nothing was started. Use --no-check to start anyway."
     assert not (simulation / "results").exists()
+
+
+def test_a_simulator_named_server_has_its_own_log(simulation: Path) -> None:
+    rename_simulator(simulation=simulation, name="weather", new_name="server")
+
+    assert main(passed_arguments=[str(simulation), "--steps", "2"]) == ShutdownManager.SUCCESS_EXIT_CODE
+
+    [run_directory] = run_directories(simulation=simulation)
+    assert log_file_names(run_directory=run_directory) == ["house#house.log", "occupancy#occupancy.log", "server.log", "weather#server.log"]
+
+
+def test_two_simulators_with_the_same_name_stop_the_run_before_it_starts(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    rename_simulator(simulation=simulation, name="occupancy", new_name="house")
+
+    assert main(passed_arguments=[str(simulation), "--steps", "2"]) == ShutdownManager.FAILED_RUN_EXIT_CODE
+
+    assert capsys.readouterr().out.splitlines()[-1] == "Found 1 problem. Nothing was started. Use --no-check to start anyway."
+    assert not (simulation / "results").exists()
+
+
+def test_two_simulators_with_the_same_name_have_their_own_logs_in_a_run_without_the_check(simulation: Path) -> None:
+    rename_simulator(simulation=simulation, name="occupancy", new_name="house")
+
+    assert main(passed_arguments=[str(simulation), "--steps", "2", "--no-check"]) == ShutdownManager.SUCCESS_EXIT_CODE
+
+    [run_directory] = run_directories(simulation=simulation)
+    assert log_file_names(run_directory=run_directory) == ["house#house.log", "occupancy#house.log", "server.log", "weather#weather.log"]
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no SIGINT for another process")

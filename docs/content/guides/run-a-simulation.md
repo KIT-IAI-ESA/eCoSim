@@ -90,12 +90,13 @@ another folder.
 | `simulation_state.jsonl` | the states of the run, ending with `{"state": "Finished"}` |
 | `server_time_measurement.jsonl` | how long the server took |
 | `simulation.json` | a copy of the simulation config of the run |
-| `logs/server.log`, `logs/<simulator>.log` | the output of the server and of each client |
+| `logs/server.log`, `logs/<model>#<simulator>.log` | the output of the server and of each client |
 
 `ecosim results building` shows the results of the newest run, see [Read the results](results.md).
 
-The warnings of a model, like those of the house FMU in its first step, are only in its log. `--debug` adds the
-debug messages to the logs.
+A client log is named after the model and the simulator, like `logs/house#house.log`. The server names a client the
+same way in its messages. The warnings of a model, like those of the house FMU in its first step, are only in its
+log. `--debug` adds the debug messages to the logs.
 
 `--database-type postgres` stores the results in PostgreSQL with the `[database]` section of the server config.
 The run folder then has only the logs and the copy of `simulation.json`. Options of `ecosim-server` that
@@ -131,7 +132,7 @@ When the server or a client fails, the run shows why and stops the others:
 ```text
 server: Client house#house closed the connection
 server: The run failed: Lost client house#house while waiting for all clients to start their simulation -> closing the client connections and the server
-house stopped with exit code 1. The end of building/results/2026-11-14_14-25-37/logs/house.log:
+house#house stopped with exit code 1. The end of building/results/2026-11-14_14-25-37/logs/house#house.log:
     The simulation config does not fit the model. The FMU building/modules/house/house.fmu has no input weatherBus_TDryBull. Did you mean weatherBus_TDryBul? This client does not start the simulation.
     house#house did not start the simulation. The error above says why.
 Stopping the server and the other clients.

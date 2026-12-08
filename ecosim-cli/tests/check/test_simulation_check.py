@@ -7,7 +7,7 @@ from ecosim_common.tech.port_utils import get_free_port
 from ecosim_test_common.test_data.building_simulation import write_building_simulation
 from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_without_binaries_for
 
-from tests.simulation_changes import add_room_simulator, change_json_file, check_of, interface_named, replace_in_file
+from tests.simulation_changes import add_room_simulator, change_json_file, check_of, interface_named, rename_simulator, replace_in_file
 
 
 @pytest.fixture
@@ -39,6 +39,23 @@ def test_a_simulator_without_its_directory_is_not_counted(simulation: Path) -> N
     replace_in_file(file=simulation / "modules" / "house" / "preferences.ini", old="simulator_name=house", new="simulator_name=hous")
 
     assert check_of(simulation).simulator_count == 2
+
+
+def test_two_simulators_with_the_same_name_are_a_problem_of_the_simulation_config(simulation: Path) -> None:
+    rename_simulator(simulation=simulation, name="occupancy", new_name="house")
+
+    assert check_of(simulation).findings.problems == [
+        f"{simulation}/server/simulation.json: 2 simulators have the name 'house'. Their results are stored under that name, "
+        + "so they would share one result file. Give each simulator its own name.",
+    ]
+
+
+def test_two_simulators_with_the_same_name_are_one_problem_for_postgres_results(simulation: Path) -> None:
+    rename_simulator(simulation=simulation, name="occupancy", new_name="house")
+
+    assert check_of(simulation, "--database-type", "postgres").findings.problems == [
+        f"{simulation}/server/simulation.json: simulator 'house': the name is used by 2 simulators, which would share one table",
+    ]
 
 
 def test_a_misspelled_input_in_the_simulation_config_suggests_the_input_of_the_fmu(simulation: Path) -> None:

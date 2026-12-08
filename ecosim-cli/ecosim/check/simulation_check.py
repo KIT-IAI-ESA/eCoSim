@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import contextlib
 import logging
+from collections import Counter
 from dataclasses import dataclass
 from typing import Iterator
 
+from ecosim_common.config.database_type import DatabaseType
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_server.config.server_config import ServerConfig
 from ecosim_server.config.simulation_config import ClientSimulatorConfig, SimulationConfig
@@ -50,6 +52,7 @@ class SimulationCheck:
             findings = Findings()
             findings.add(simulation_config_check.findings)
             findings.add(server_side.findings)
+            findings.problems += SimulationCheck._shared_result_file_problems(simulation=simulation, server_side=server_side)
             findings.add(findings_of_the_simulators)
             findings.warnings += manual_start_warnings(server_config_file=simulation.server_config, simulators=simulators)
         return SimulationCheck(
@@ -60,6 +63,20 @@ class SimulationCheck:
             server_config=server_side.server_config,
             length_is_known=run_options.steps is not None or simulation_config_check.has_steps(),
         )
+
+    @staticmethod
+    def _shared_result_file_problems(simulation: SimulationDirectory, server_side: ServerSideCheck) -> list[str]:
+        server_config = server_side.server_config
+        if server_config is not None and server_config.database.type is DatabaseType.POSTGRES:
+            # the check of the PostgreSQL names reports a shared table
+            return []
+        name_counts = Counter(client.simulator_name for client in server_side.clients or [])
+        return [
+            f"{simulation.simulation_config}: {count} simulators have the name '{name}'. Their results are stored under that name, "
+            + "so they would share one result file. Give each simulator its own name."
+            for name, count in name_counts.items()
+            if count > 1
+        ]
 
 
 def simulators_of(simulation: SimulationDirectory, clients: list[ClientSimulatorConfig]) -> tuple[list[CheckedSimulator], Findings]:

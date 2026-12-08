@@ -45,7 +45,7 @@ class SimulationRun:
             server=ProcessToStart(
                 name="server",
                 command=[*server_program(), *arguments],
-                log_file=self.run_directory.log_file_of(process_name="server"),
+                log_file=self.run_directory.server_log_file,
             ),
             clients=[self._client(simulator=simulator) for simulator in self.simulators],
         )
@@ -114,7 +114,9 @@ class SimulationRun:
             *("--communication-protocol", CommunicationProtocol.TCP_SOCKET.serialized),
             *DEBUG_PARAMETER.to_passed_arguments(self.run_options.debug),
         ]
-        return ProcessToStart(name=simulator.name, command=command, log_file=self.run_directory.log_file_of(process_name=simulator.name))
+        client_id = simulator.directory.client_id
+        # the server logs a lost client by its ClientID, RunWatch looks for that name
+        return ProcessToStart(name=str(client_id), command=command, log_file=self.run_directory.log_file_of(client_id=client_id))
 
     def _environment(self) -> dict[str, str]:
         temporary_files = str(self.run_directory.temporary_files.absolute())

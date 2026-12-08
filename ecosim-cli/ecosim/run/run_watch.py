@@ -40,7 +40,7 @@ class RunWatch:
     _server_ended_at: float | None = None
     _ended: list[RunProcess] = field(default_factory=list)
     _killed: list[RunProcess] = field(default_factory=list)
-    _lost_simulator_names: list[str] = field(default_factory=list)
+    _lost_client_ids: list[str] = field(default_factory=list)
     _lost_clients_named_at: float | None = None
     _server_stops_the_run: bool = False
 
@@ -96,7 +96,7 @@ class RunWatch:
         lost_clients_pattern = f"{re.escape(LOST_CLIENTS_PREFIX)}(?P<client_ids>.+?){re.escape(LOST_CLIENTS_SUFFIX)}"
         lost_clients = re.search(pattern=lost_clients_pattern, string=log_line.message)
         if lost_clients is not None:
-            self._lost_simulator_names += [client_id.split("#")[-1] for client_id in lost_clients["client_ids"].split(", ")]
+            self._lost_client_ids += lost_clients["client_ids"].split(", ")
             self._lost_clients_named_at = self._lost_clients_named_at or time.monotonic()
         line = line_to_show(log_line=log_line, shows_warnings=self.end is None and not self._server_stops_the_run)
         if line is not None:
@@ -105,17 +105,15 @@ class RunWatch:
 
     def _waits_for_the_lost_clients(self, process: RunProcess, ended: list[RunProcess]) -> bool:
         """A process that failed only because the server lost a client waits until that client has ended, so its error is shown."""
-        if self.end is not None or self._lost_clients_named_at is None or process.exit_code() == 0 or process.name in self._lost_simulator_names:
+        if self.end is not None or self._lost_clients_named_at is None or process.exit_code() == 0 or process.name in self._lost_client_ids:
             return False
-        lost_clients_run = any(
-            client.name in self._lost_simulator_names and client not in ended and client not in self._ended for client in self.clients
-        )
+        lost_clients_run = any(client.name in self._lost_client_ids and client not in ended and client not in self._ended for client in self.clients)
         return lost_clients_run and time.monotonic() - self._lost_clients_named_at < self.lost_client_wait_in_seconds
 
     def _the_first_failure_first(self, ended: list[RunProcess]) -> list[RunProcess]:
         # the other processes only lost their connection
         failed = [process for process in ended if process.exit_code() != 0]
-        lost = [process for process in failed if process.name in self._lost_simulator_names]
+        lost = [process for process in failed if process.name in self._lost_client_ids]
         first = (lost or [process for process in failed if process is self.server] or failed)[:1]
         return [*first, *(process for process in ended if process not in first)]
 
