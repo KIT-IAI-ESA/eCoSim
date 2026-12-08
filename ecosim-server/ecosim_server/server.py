@@ -150,9 +150,7 @@ class Server(ShutdownListener):
 
     @staticmethod
     def handle_simulation_setup(
-        client_communication: ClientCommunication,
         simulation_config: SimulationConfig,
-        client_id: ClientID,
         connection: ClientConnection,
     ) -> None:
         connection.send(
@@ -165,7 +163,6 @@ class Server(ShutdownListener):
         )
         connection.receive(expected_type=MessageType.SIMULATION_SETUP)
         Server._logger.debug("Client %s accepted step size", connection.address)
-        client_communication.step_size_accepted(client_id)
 
     @staticmethod
     def handle_interface_settings(
@@ -191,7 +188,6 @@ class Server(ShutdownListener):
 
     @staticmethod
     def handle_interface_request(
-        client_communication: ClientCommunication,
         simulation_config: SimulationConfig,
         client_id: ClientID,
         connection: ClientConnection,
@@ -206,7 +202,6 @@ class Server(ShutdownListener):
                 + f"but its .fmc file does not list {'it' if len(missing) == 1 else 'them'}.",
             )
         Server._logger.debug("Successfully validated interfaces for client %s", connection.address)
-        client_communication.interfaces_validated(client_id)
 
     def _start_image_renderer_socket(self) -> None:
         rendering_interval = self._server_config.server.image_renderer_interval
@@ -264,9 +259,9 @@ class Server(ShutdownListener):
                     connection.close()
                     return
 
-                Server.handle_interface_request(client_communication, simulation_config, client_id, connection)
+                Server.handle_interface_request(simulation_config, client_id, connection)
                 Server.handle_interface_settings(simulation_config, client_id, connection)
-                Server.handle_simulation_setup(client_communication, simulation_config, client_id, connection)
+                Server.handle_simulation_setup(simulation_config, connection)
 
                 client_communication.set_client_ready_for_simulation(
                     client_id,

@@ -14,14 +14,12 @@ from ecosim_common.config.db_config_overwrite import DbConfigOverwrite
 from ecosim_common.config.unknown_ini_keys import unknown_key_warnings_of_ini_file
 from ecosim_common.tech.logger.global_logger import GlobalLogger
 from ecosim_common.tech.logger.logger import ESPLogger
-from ecosim_common.tech.optional_access import if_exists
 from ecosim_server.config.cli_arguments import CLIArguments, ServerConfigOverride
 from ecosim_common.config.database_type import DatabaseType
 
 
 @dataclass(frozen=True)
 class ServerConfig:
-    _protocol_version: ClassVar[str] = "2.0"
     logger: ClassVar[ESPLogger] = ESPLogger("ServerConfig")
 
     server: MainConfig
@@ -92,19 +90,15 @@ class MainConfig:
     @staticmethod
     def of_config_parser(
         config_parser: ConfigParser,
-        config_override: ServerConfigOverride = ServerConfigOverride(
-            server_host=None,
-            server_port=None,
-            communication_protocol=None,
-        ),
-        image_renderer_port: int | None = None,
-        image_renderer_interval: int | None = None,
+        config_override: ServerConfigOverride,
+        image_renderer_port: int | None,
+        image_renderer_interval: int | None,
     ) -> MainConfig:
         return MainConfig(
             port=MainConfig._get_port(config_parser, config_override),
             host=config_override.server_host or config_parser.get_string("server", "host", default="localhost"),
             communication_protocol=(
-                if_exists(config_override).communication_protocol
+                config_override.communication_protocol
                 or config_parser.get_enum(CommunicationProtocol, "server", "communication_protocol", CommunicationProtocol.TCP_SOCKET)
             ),
             image_renderer_port=image_renderer_port,
@@ -175,7 +169,7 @@ class DatabaseConfig:
             directory = db_overwrite.directory(
                 read_default=lambda: Path(config.get_string("database", "directory", DatabaseConfig._default_directory.name)),
             )
-            return cls.for_files(directory=directory, drop_existing_schema=db_overwrite.drop_existing_schema(False))
+            return cls.for_files(directory=directory)
         try:
             return cls._for_postgres(config=config, db_overwrite=db_overwrite)
         except MissingSectionOrKeyException as error:
@@ -186,12 +180,12 @@ class DatabaseConfig:
             ) from error
 
     @classmethod
-    def for_files(cls, directory: Path, drop_existing_schema: bool = False) -> DatabaseConfig:
+    def for_files(cls, directory: Path) -> DatabaseConfig:
         return cls(
             host="",
             port=0,
             ssl=False,
-            drop_existing_schema=drop_existing_schema,
+            drop_existing_schema=False,
             username="",
             password="",
             schema="sim_control",
@@ -215,7 +209,6 @@ class DatabaseConfig:
             ),
             drop_existing_schema=db_overwrite.drop_existing_schema(False),
             type=DatabaseType.POSTGRES,
-            directory=db_overwrite.directory(read_default=lambda: DatabaseConfig._default_directory),
         )
 
     def generate_sqlalchemy_db_url(self) -> URL:

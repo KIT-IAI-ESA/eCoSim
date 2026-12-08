@@ -69,19 +69,15 @@ def test_a_client_whose_fmc_file_lacks_a_required_interface_is_rejected(tmp_path
     file = config_file(tmp_path, create_simulator("weather", {**create_output("T_out"), "required": "true"}, create_output("rain")))
     channel = MagicMock(spec=ESPChannel)
     channel.listen_blocking.return_value = ESPChannelMessageJson.create(type=MessageType.INTERFACE_REQUEST, payload=ModelInterfaceIds(interfaces=[]))
-    client_communication = MagicMock(spec=ClientCommunication)
 
     message = "The simulation config marks T_out of weather#weather as required, but its .fmc file does not list it."
 
     with pytest.raises(RuntimeError, match=re.escape(message)):
         Server.handle_interface_request(
-            client_communication=client_communication,
             simulation_config=SimulationConfig.of_config_file_and_params(simulation_config_file=file, steps=1),
             client_id=ClientID(model_name="weather", simulator_name="weather"),
             connection=ClientConnection(_channel=channel, address=ConnectionAddress(ip="127.0.0.1", port=1)),
         )
-
-    client_communication.interfaces_validated.assert_not_called()
 
 
 @pytest.mark.parametrize(

@@ -2,10 +2,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import List, Tuple, Set, ClassVar, Any
+from typing import List, Tuple, ClassVar, Any
 
 from ecosim_common.config.interface_type import InterfaceType
-from ecosim_common.config.model_interface_client import ModelInterfaceClient
 from ecosim_common.config.model_interface_server import ModelInterfaceServer
 from ecosim_common.simulation.model_interface_id import ModelInterfaceId
 from ecosim_common.communication.data.model_interface_ids import ModelInterfaceIds
@@ -149,20 +148,6 @@ class SimulationConfig:
             if interface.required and interface.model_interface_id not in client_interface_ids.interfaces
         ]
 
-    def connected_output_interfaces_by_simulator_interface_id(
-        self,
-        simulator_interface_id: SimulatorInterfaceId,
-    ) -> Tuple[SimulatorInterfaceId, ...]:
-        result: Set[SimulatorInterfaceId] = set([])
-        for client in self.clients:
-            for interface in client.interfaces:
-                if interface.type != InterfaceType.INPUT:
-                    continue
-                for connected_data in interface.connected_to:
-                    if connected_data.simulator_interface_id == simulator_interface_id:
-                        result.add(interface.simulator_interface_id)
-        return tuple(result)
-
     def date_time_for_step(
         self,
         step: int,
@@ -241,26 +226,11 @@ class ClientSimulatorConfig:
             outputs=outputs,
         )
 
-    def contains(
-        self,
-        client_interface: ModelInterfaceClient,
-    ) -> bool:
-        for interface in self.interfaces:
-            if client_interface.matches_server_interface(interface):
-                return True
-        return False
-
     def output_interfaces(self) -> Tuple[ModelInterfaceServer, ...]:
         return tuple(interface for interface in self.interfaces if interface.type == InterfaceType.OUTPUT)
 
-    def output_interfaces_model_interface_ids(self) -> Tuple[ModelInterfaceId, ...]:
-        return tuple(interface.model_interface_id for interface in self.output_interfaces())
-
     def input_interfaces(self) -> Tuple[ModelInterfaceServer, ...]:
         return tuple(interface for interface in self.interfaces if interface.type == InterfaceType.INPUT)
-
-    def input_interfaces_model_interface_ids(self) -> Tuple[ModelInterfaceId, ...]:
-        return tuple(interface.model_interface_id for interface in self.input_interfaces())
 
 
 class LogicalDelay:

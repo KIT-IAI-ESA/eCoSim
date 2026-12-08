@@ -147,17 +147,11 @@ class CurrentStepData:
         interface_values: Tuple[ProtocolInterfaceValue, ...],
     ) -> None:
         CurrentStepData._logger.debug("CurrentStepData#add_received_data: entry for %s", client_id_sender)
-        client_config_sender = self._simulation_config.client_simulator_config_for(client_id_sender)
-
-        if client_config_sender is None:
-            CurrentStepData._logger.error("CurrentStepData#add_received_data: Cannot find client sender for client %s", client_id_sender)
-            return
-
         for interface_value in interface_values:
             simulator_interface_id_sender = SimulatorInterfaceId(
-                simulator_name=client_config_sender.simulator_name,
+                simulator_name=client_id_sender.simulator_name,
                 model_interface_id=ModelInterfaceId(
-                    model_name=client_config_sender.model_name,
+                    model_name=client_id_sender.model_name,
                     interface=interface_value.name,
                 ),
             )
@@ -166,21 +160,14 @@ class CurrentStepData:
                 for client_id_receiver in data_by_client.keys():
                     if client_id_receiver == client_id_sender:
                         continue
-                    client_config_receiver = self._simulation_config.client_simulator_config_for(client_id_receiver)
-                    if client_config_receiver is None:
-                        CurrentStepData._logger.error(
-                            "CurrentStepData#add_received_data: Cannot find client receiver for client %s",
-                            client_id_receiver,
-                        )
-                        return
                     for interface_data_entry in data_by_client[client_id_receiver].interface_data:
                         if interface_data_entry.settable_by(simulator_interface_id_sender):
                             self._set_value_internal(
                                 data_by_client,
                                 SimulatorInterfaceId(
-                                    simulator_name=client_config_receiver.simulator_name,
+                                    simulator_name=client_id_receiver.simulator_name,
                                     model_interface_id=ModelInterfaceId(
-                                        model_name=client_config_receiver.model_name,
+                                        model_name=client_id_receiver.model_name,
                                         interface=interface_data_entry.interface_value.name,
                                     ),
                                 ),

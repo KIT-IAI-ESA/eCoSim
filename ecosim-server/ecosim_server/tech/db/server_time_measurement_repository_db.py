@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any, override
 
 from sqlalchemy import Column, DateTime, Enum, Integer
@@ -29,34 +28,6 @@ class ServerTimeMeasurementRepositoryDB(ServerTimeMeasurementRepository):
             if entry is None:  # a phase the run never entered doesn't have anything to persist
                 continue
             self._db_connection.upsert(ServerTimeMeasurementDBEntry.of(entry))
-
-    @override
-    def get_start(
-        self,
-        type: ServerTimeMeasurementType,
-    ) -> datetime | None:
-        measurement: ServerTimeMeasurementDBEntry | None = self._db_connection.select_by_id(  # type: ignore[assignment]
-            ServerTimeMeasurementDBEntry,
-            type,
-        )
-        if measurement is None:
-            self._logger.debug("DB: Measurement type %s not found", type)
-            return None
-        return measurement.start_time  # type: ignore
-
-    @override
-    def get_end(
-        self,
-        type: ServerTimeMeasurementType,
-    ) -> datetime | None:
-        measurement: ServerTimeMeasurementDBEntry | None = self._db_connection.select_by_id(  # type: ignore[assignment]
-            ServerTimeMeasurementDBEntry,
-            type,
-        )
-        if measurement is None:
-            self._logger.debug("DB: Measurement type %s not found", type)
-            return None
-        return measurement.end_time  # type: ignore
 
 
 class ServerTimeMeasurementDBEntry(SimControlDB_Base, DTO[ServerTimeMeasurementType]):

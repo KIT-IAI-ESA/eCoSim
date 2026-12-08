@@ -33,9 +33,6 @@ class BinaryMessageHeader:
         self.message_type: MessageType = MessageType.of_int(unpacked_values[1])
         self.data_length: int = unpacked_values[2]
 
-    def raw(self) -> bytes:
-        return self._raw
-
     def __eq__(
         self,
         other: Any,

@@ -179,9 +179,6 @@ class SimpleESPMap(ESPMap[K, V]):
         yield current
         self._internal_map = current
 
-    def _overwrite_internal(self, overwrite: dict[K, V]) -> None:
-        self._internal_map = overwrite
-
 
 class DaskVariableESPMap(ESPMap[K, V]):
     def __init__(

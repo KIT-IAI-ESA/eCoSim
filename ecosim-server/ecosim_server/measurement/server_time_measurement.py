@@ -46,17 +46,7 @@ class ServerTimeMeasurement:
     def _run_time_hh_mm_ss(
         self,
         type: ServerTimeMeasurementType,
-    ) -> str | None:
-        if type not in self._start_times.keys():
-            ServerTimeMeasurement._logger.warning("Measurement type %s has no start time -> cannot calculate runtime", type)
-            return None
-        if type not in self._end_times.keys():
-            ServerTimeMeasurement._logger.warning(
-                "Measurement type %s as no end time (start time: %s) -> cannot calculate runtime",
-                type,
-                self._start_times[type],
-            )
-            return None
+    ) -> str:
         delta = self._end_times[type] - self._start_times[type]
         total_seconds = delta.total_seconds()
         hours, remainder = divmod(total_seconds, 3600)
@@ -66,7 +56,7 @@ class ServerTimeMeasurement:
     def print_statistics(self) -> None:
         GlobalLogger.print_values(header="SERVER MEASUREMENT", value_pairs=self.statistics_values())
 
-    def statistics_values(self) -> dict[str, str | None]:
+    def statistics_values(self) -> dict[str, str]:
         labels = {
             ServerTimeMeasurementType.SIMULATION_START: "Simulation start time",
             ServerTimeMeasurementType.RESTORE_SIMULATION_RUN: "Restore time",

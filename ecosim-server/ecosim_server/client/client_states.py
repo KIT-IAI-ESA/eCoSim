@@ -100,25 +100,9 @@ class ClientStates(ShutdownListener):
             client_states[client_id].close_connection()
             client_states[client_id].connection = None
             client_states[client_id].connected = False
-            client_states[client_id].interfaces_validated = False
-            client_states[client_id].step_size_accepted = False
             client_states[client_id].simulation_started = False
             client_states[client_id].ready_for_simulation = False
             self._update_events(client_states)
-
-    def interfaces_validated(
-        self,
-        client_id: ClientID,
-    ) -> None:
-        with self._client_states.transaction() as client_states:
-            client_states[client_id].interfaces_validated = True
-
-    def step_size_accepted(
-        self,
-        client_id: ClientID,
-    ) -> None:
-        with self._client_states.transaction() as client_states:
-            client_states[client_id].step_size_accepted = True
 
     def simulation_started(
         self,
@@ -153,13 +137,6 @@ class ClientStates(ShutdownListener):
     @override
     def on_app_shutdown(self) -> None:
         self._shutdown_triggered = True
-
-    def is_connected(
-        self,
-        client_id: ClientID,
-    ) -> bool:
-        client_state = self._client_states.value_of(client_id)
-        return client_state is not None and client_state.connected
 
     def are_all_clients_connected_and_ready(self) -> bool:
         with self._client_states.transaction() as client_states:
@@ -199,9 +176,6 @@ class ClientStates(ShutdownListener):
 
     def all_client_ids(self) -> Tuple[ClientID, ...]:
         return self._client_ids
-
-    def all_connections(self) -> Tuple[ClientConnection | None, ...]:
-        return tuple(client_state.connection for client_state in self._client_states.values())
 
     def all_states(self) -> Tuple[ClientState, ...]:
         return tuple(self._client_states.values())
