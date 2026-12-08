@@ -13,7 +13,7 @@ class FMPyCliArguments(CLIArguments):
             AppConfigParameter(
                 name="validate-fmu-file-only",
                 is_flag=True,
-                help_text="Only check the FMU, the .fmc file and the [start_values] of the client config. Starts no client.",
+                help_text="Only check the FMU, the .fmc file and the start values of the client config. Starts no client.",
             ),
         ]
 

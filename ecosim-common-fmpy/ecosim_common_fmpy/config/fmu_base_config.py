@@ -8,7 +8,7 @@ from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.tech.close_name import closest_name
 from fmpy.model_description import ModelDescription
 
-from ecosim_common_fmpy.config.start_values import START_VALUES_SECTION, StartValues
+from ecosim_common_fmpy.config.start_values import StartValues
 
 
 @dataclass(frozen=True)
@@ -21,18 +21,19 @@ class FMUBaseConfig:
         cls,
         config_parser: ConfigParser,
     ) -> FMUBaseConfig:
+        StartValues.ensure_not_written_as_a_section(config_parser)
         for warning in FMUBaseConfig.unknown_key_warnings(config_parser=config_parser):
             ClientConfig.logger.warning("%s", warning)
         fmu_file = (config_parser.config_file.parent / config_parser.get_string_array("fmu", "fmu_file")[0]).absolute()
+        start_value_lines = config_parser.get_string("fmu", "start_values", default="").splitlines()
         return FMUBaseConfig(
             fmu_file=fmu_file,
-            start_value_texts=StartValues.texts_of(config_parser),
+            start_value_texts=StartValues.texts_of(lines=start_value_lines, config_file=config_parser.config_file),
         )
 
     @staticmethod
     def unknown_key_warnings(config_parser: ConfigParser) -> list[str]:
-        # the keys of [start_values] are the names of variables of the FMU
-        client_type_keys = {"fmu": ("fmu_file",), START_VALUES_SECTION: None}
+        client_type_keys = {"fmu": ("fmu_file", "start_values")}
         return SimpleClientConfig.unknown_ini_key_warnings(config_parser=config_parser, client_type_keys=client_type_keys)
 
     @staticmethod

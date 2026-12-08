@@ -6,6 +6,8 @@ from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common_fmpy.config.fmu_base_config import FMUBaseConfig
 from ecosim_common_fmpy.tech.read_model_description import read_model_description
 from ecosim_test_common.resources.resource_utils import fmu2_model_path, resource_path
+from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_with_renamed_variable
+from ecosim_test_common.test_data.spy_fmu_instance import SpyFMUInstance
 
 
 def test_the_written_fmu_section_reads_back_the_same_fmu_file(tmp_path: Path) -> None:
@@ -34,11 +36,47 @@ def test_the_fmu_client_configs_of_the_test_resources_have_no_unknown_key(ini_fi
     assert FMUBaseConfig.unknown_key_warnings(config_parser=ConfigParser(ini_file)) == []
 
 
-def test_the_start_values_section_takes_any_name(tmp_path: Path) -> None:
+def test_the_start_values_are_the_indented_lines_below_their_key(tmp_path: Path) -> None:
     ini_file = tmp_path / "preferences.ini"
-    ini_file.write_text("[fmu]\nfmu_file = [house.fmu]\n[start_values]\nU_wall = 0.3\nzon5R1C.capMas.T = 291.15\n", encoding="utf-8")
+    start_values = "start_values =\n    U_wall = 0.3\n\n    # the temperature of the thermal mass\n    zon5R1C.capMas.T = 291.15\n"
+    ini_file.write_text(f"[fmu]\nfmu_file = [house.fmu]\n{start_values}", encoding="utf-8")
+
+    fmu_config = FMUBaseConfig.of_config_parser(config_parser=ConfigParser(ini_file))
+
+    assert fmu_config.start_value_texts == {"U_wall": "0.3", "zon5R1C.capMas.T": "291.15"}
+
+
+def test_the_start_values_key_gives_no_warning(tmp_path: Path) -> None:
+    ini_file = tmp_path / "preferences.ini"
+    ini_file.write_text("[fmu]\nfmu_file = [house.fmu]\nstart_values =\n    U_wall = 0.3\n", encoding="utf-8")
 
     assert FMUBaseConfig.unknown_key_warnings(config_parser=ConfigParser(ini_file)) == []
+
+
+def test_start_values_that_differ_only_in_case_reach_the_fmu_under_their_own_names(tmp_path: Path) -> None:
+    fmu_file = generate_fmu_with_renamed_variable(
+        fmu_file=fmu2_model_path(),
+        directory=tmp_path,
+        old_name="Float64_fixed_parameter",
+        new_name="float64_tunable_parameter",
+    )
+    ini_file = tmp_path / "preferences.ini"
+    start_values = "start_values =\n    Float64_tunable_parameter = 2.5\n    float64_tunable_parameter = 1.5\n"
+    ini_file.write_text(f"[fmu]\nfmu_file = [{fmu_file.name}]\n{start_values}", encoding="utf-8")
+    fmu_instance = SpyFMUInstance()
+
+    fmu_config = FMUBaseConfig.of_config_parser(config_parser=ConfigParser(ini_file))
+    fmu_config.start_values(model_description=read_model_description(file=fmu_file), input_names=[]).set_on(fmu_instance)
+
+    # Float64_tunable_parameter has the value reference 6, the renamed parameter 5
+    assert fmu_instance.start_calls == ["setReal [6] [2.5]", "setReal [5] [1.5]"]
+
+
+def test_an_empty_start_values_key_gives_no_start_values(tmp_path: Path) -> None:
+    ini_file = tmp_path / "preferences.ini"
+    ini_file.write_text("[fmu]\nfmu_file = [house.fmu]\nstart_values =\n", encoding="utf-8")
+
+    assert FMUBaseConfig.of_config_parser(config_parser=ConfigParser(ini_file)).start_value_texts == {}
 
 
 def test_a_misspelled_key_is_logged_as_a_warning_and_the_config_is_read(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:

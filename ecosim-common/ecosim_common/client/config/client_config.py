@@ -122,9 +122,9 @@ class SimpleClientConfig(ClientConfig):
         )
 
     @staticmethod
-    def unknown_ini_key_warnings(config_parser: ConfigParser, client_type_keys: Mapping[str, Collection[str] | None]) -> list[str]:
+    def unknown_ini_key_warnings(config_parser: ConfigParser, client_type_keys: Mapping[str, Collection[str]]) -> list[str]:
         """client_type_keys maps the sections that only one type of client reads to their keys."""
-        read_keys: dict[str, Collection[str] | None] = {
+        read_keys: dict[str, Collection[str]] = {
             "server": ("ip", "port", "communication_protocol"),
             "simulator": ("simulator_name", "model_name", "type", "fmc_file"),
             **client_type_keys,

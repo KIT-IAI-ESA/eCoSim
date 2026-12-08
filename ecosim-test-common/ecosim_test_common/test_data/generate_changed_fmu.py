@@ -41,6 +41,11 @@ def generate_fmu_with_the_apple_binary_in_the_fmi2_folder(fmu_file: Path, direct
     return target
 
 
+def generate_fmu_with_renamed_variable(fmu_file: Path, directory: Path, old_name: str, new_name: str) -> Path:
+    model_description = _model_description(fmu_file=fmu_file).replace(f'name="{old_name}"'.encode(), f'name="{new_name}"'.encode())
+    return _copy_with(fmu_file=fmu_file, target=directory / fmu_file.name, model_description=model_description)
+
+
 def generate_fmi1_fmu(directory: Path) -> Path:
     """Writes an FMI 1.0 FMU with one input and no binary."""
     model_description = """<?xml version="1.0" encoding="UTF-8"?>

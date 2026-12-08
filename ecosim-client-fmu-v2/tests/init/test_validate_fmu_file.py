@@ -104,7 +104,7 @@ def test_validation_fails_for_swapped_inputs_and_outputs(tmp_path: Path) -> None
 def test_validation_fails_for_a_start_value_the_fmu_does_not_have(tmp_path: Path) -> None:
     config_directory = shutil.copytree(src=fmu2_model_path().parent, dst=tmp_path / "fmu2") / "configs"
     with open(config_directory / "feedthrough.ini", "a", encoding="utf-8") as config_file:
-        config_file.write("[start_values]\nFloat64_tunable_paramter = 2.5\n")
+        config_file.write("start_values =\n    Float64_tunable_paramter = 2.5\n")
 
     with pytest.raises(ValueError, match=re.escape("Float64_tunable_paramter: not a variable of the FMU. Did you mean Float64_tunable_parameter?")):
         validate_fmu_file_or_error(config=ConfigParser(config_directory / "feedthrough.ini"), fmi_major_version=2)

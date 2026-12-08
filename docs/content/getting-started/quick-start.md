@@ -109,15 +109,16 @@ The run folder contains:
 
 ## 5. Change a parameter of the house
 
-The client config of the house, `building/modules/house/preferences.ini`, ends with a `[start_values]` section:
+The client config of the house, `building/modules/house/preferences.ini`, ends with the key `start_values`:
 
 ```ini
-[start_values]
-# Remove the # to give the walls a U-value of 0.3 W/(m2.K) instead of the 1.2 in the FMU
-# U_wall = 0.3
+start_values =
+    # Remove the # to give the walls a U-value of 0.3 W/(m2.K) instead of the 1.2 in the FMU
+    # U_wall = 0.3
 ```
 
-Remove the `#` before `U_wall = 0.3`. Then run the simulation again and look only at the room temperature:
+Remove the `#` before `U_wall = 0.3` and leave the line indented. Then run the simulation again and look only at
+the room temperature:
 
 ```shell
 uv run ecosim run building --steps 100
@@ -138,7 +139,7 @@ Add --csv results.csv to write the table to a file.
 ```
 
 With the better walls the room stays a little warmer. `logs/house#house.log` of the run lists the value under
-`Start values`. The section takes any parameter of the FMU, see
+`Start values`. The key takes any parameter of the FMU, one per indented line, see
 [Start values](../reference/configuration-files.md#start-values). Put the `#` back to use the value of the FMU again.
 
 ## 6. Make a simulation from FMUs

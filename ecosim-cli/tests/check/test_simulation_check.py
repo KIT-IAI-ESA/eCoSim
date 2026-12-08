@@ -223,11 +223,20 @@ def test_an_fmu_without_a_binary_for_this_platform_is_a_problem(simulation: Path
 
 def test_a_start_value_the_fmu_cannot_take_is_a_problem(simulation: Path) -> None:
     with (simulation / "modules" / "house" / "preferences.ini").open("a", encoding="utf-8") as ini_file:
-        ini_file.write("\n[start_values]\nU_wal = 0.3\n")
+        ini_file.write("\nstart_values =\n    U_wal = 0.3\n")
 
     [problem] = check_of(simulation).findings.problems
 
-    assert problem.startswith(f"{simulation}/modules/house/preferences.ini: [start_values] U_wal")
+    assert problem.startswith(f"{simulation}/modules/house/preferences.ini: start value U_wal")
+
+
+def test_a_start_values_section_is_a_problem(simulation: Path) -> None:
+    with (simulation / "modules" / "house" / "preferences.ini").open("a", encoding="utf-8") as ini_file:
+        ini_file.write("\n[start_values]\nU_wall = 0.3\n")
+
+    [problem] = check_of(simulation).findings.problems
+
+    assert problem.startswith(f"{simulation}/modules/house/preferences.ini has a [start_values] section.")
 
 
 def test_a_start_value_of_an_input_connected_by_the_simulation_config_is_a_warning(simulation: Path) -> None:
@@ -236,7 +245,7 @@ def test_a_start_value_of_an_input_connected_by_the_simulation_config_is_a_warni
         change=lambda fmc: fmc.update(inputs=[interface for interface in fmc["inputs"] if interface["name"] != "weatherBus_TDryBul"]),
     )
     with (simulation / "modules" / "house" / "preferences.ini").open("a", encoding="utf-8") as ini_file:
-        ini_file.write("\n[start_values]\nweatherBus_TDryBul = 280\n")
+        ini_file.write("\nstart_values =\n    weatherBus_TDryBul = 280\n")
 
     check = check_of(simulation)
 
