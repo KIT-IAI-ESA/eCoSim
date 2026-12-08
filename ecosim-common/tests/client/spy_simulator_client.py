@@ -4,11 +4,9 @@ import threading
 from dataclasses import dataclass, field
 from typing import override
 
-from ecosim_common.client.config.client_config import SimulatorConfig
 from ecosim_common.client.simulator_client import SimulatorClient
 from ecosim_common.communication.channel.esp_channel import ESPChannel
 from ecosim_common.communication.channel.message_data import MessageData
-from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.communication.data.protocol_interface_value import FloatMatrix, InterfaceValue
 from ecosim_common.communication.data.server_interface_settings import ServerInterfaceSettings
 from ecosim_common.communication.message_type import MessageType
@@ -33,10 +31,9 @@ class SpySimulatorClient(SimulatorClient):
     @staticmethod
     def create(
         channel: ESPChannel | None = None,
-        communication_protocol: CommunicationProtocol = CommunicationProtocol.TCP_SOCKET,
     ) -> SpySimulatorClient:
         return SpySimulatorClient(
-            _client_config=generate_mocked_client_config(communication_protocol),
+            _client_config=generate_mocked_client_config(),
             _channel_or_none=channel,
         )
 
@@ -49,12 +46,11 @@ class SpySimulatorClient(SimulatorClient):
         model_problem: str | None = None,
         failing_step: int | None = None,
         client_id: ClientID = ClientID(model_name="house", simulator_name="house"),
-        simulator_config: SimulatorConfig | None = None,
     ) -> SpySimulatorClient:
         """The client after a server sent it these messages and closed the connection."""
         server = SingleConnectionServer.listen()
         client = SpySimulatorClient(
-            _client_config=generate_mocked_client_config(server_address=server.address(), client_id=client_id, simulator_config=simulator_config),
+            _client_config=generate_mocked_client_config(server_address=server.address(), client_id=client_id),
             initialize_fails=initialize_fails,
             stop_fails=stop_fails,
             model_problem=model_problem,

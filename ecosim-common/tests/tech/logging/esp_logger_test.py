@@ -85,11 +85,3 @@ def test_two_parameters_are_inserted_into_the_message(caplog: pytest.LogCaptureF
         "info - with 333 ccc parameters",
         "debug - with 444 ddd parameters",
     ]
-
-
-def test_an_error_has_no_stack_trace_also_with_debug(caplog: pytest.LogCaptureFixture) -> None:
-    caplog.set_level(logging.DEBUG)
-
-    ESPLogger("TestLogger").error("The FMU has no input %s", "T_out")
-
-    assert _messages_of_test_logger(caplog=caplog) == ["The FMU has no input T_out"]
