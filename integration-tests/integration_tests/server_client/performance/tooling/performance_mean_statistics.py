@@ -54,7 +54,6 @@ class PerformanceMeanStatistics:
             start_time_in_seconds=cls._mean_of([result.start_time_in_seconds for result in results]),
             execution_time_in_seconds=cls._mean_of([result.execution_time_in_seconds for result in results]),
             stop_time_in_seconds=cls._mean_of([result.stop_time_in_seconds for result in results]),
-            server_uptime_in_seconds=cls._mean_of([result.server_uptime_in_seconds for result in results]),
             total_time_in_seconds=round(fmean(result.total_time_in_seconds for result in results), cls._MEAN_DECIMALS),
             tags=[f"mean_of_{len(results)}_runs"],
             communication_protocol=first.communication_protocol,

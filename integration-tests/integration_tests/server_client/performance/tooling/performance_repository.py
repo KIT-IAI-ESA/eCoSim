@@ -92,7 +92,6 @@ class PerformanceRepository(FileRepository[PerformanceResult]):
             start_time_in_seconds=measurement.get_runtime_in_seconds(ServerTimeMeasurementType.SIMULATION_START),
             execution_time_in_seconds=measurement.get_runtime_in_seconds(ServerTimeMeasurementType.SIMULATION_EXECUTION),
             stop_time_in_seconds=measurement.get_runtime_in_seconds(ServerTimeMeasurementType.SIMULATION_STOP),
-            server_uptime_in_seconds=measurement.get_runtime_in_seconds(ServerTimeMeasurementType.SERVER_UPTIME),
             total_time_in_seconds=total_time,
             tags=[],
             communication_protocol=self.communication_protocol,

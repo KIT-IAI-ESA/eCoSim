@@ -17,7 +17,6 @@ class PerformanceResult:
     start_time_in_seconds: float | None
     execution_time_in_seconds: float | None
     stop_time_in_seconds: float | None
-    server_uptime_in_seconds: float | None
     total_time_in_seconds: float
     tags: List[str]
     communication_protocol: CommunicationProtocol
@@ -28,11 +27,7 @@ class PerformanceResult:
         self,
         baseline: PerformanceResult | None,
     ) -> PerformanceStatistics:
-        """
-        The compared times of `self` next to the ones of the `baseline` (expected is None without a baseline).
-
-        `server_uptime_in_seconds` is skipped, because total_time is more meaningful.
-        """
+        """The compared times of `self` next to the ones of the `baseline` (expected is None without a baseline)."""
         primary_tolerance = primary_tolerance_for(self.machine)
         secondary_tolerance = secondary_tolerance_for(self.machine)
         return PerformanceStatistics.of(
