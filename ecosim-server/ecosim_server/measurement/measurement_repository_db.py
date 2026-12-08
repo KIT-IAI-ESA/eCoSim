@@ -127,12 +127,19 @@ class MeasurementRepositoryDB(MeasurementRepository):
         values: Tuple[ProtocolInterfaceValue, ...],
         timestamp: datetime.datetime,
     ) -> None:
+        self.add_all(entries=[MeasurementEntry(values=values, timestamp=timestamp)])
+
+    @override
+    def add_all(self, entries: Sequence[MeasurementEntry]) -> None:
+        """Stores the entries in one transaction."""
         with self._db_connection.session() as session:
-            new_record = self._dynamic_table(
-                timestamp=timestamp,
-                **{f"{self._select_column(v)}": v.value for v in values},
+            session.add_all(
+                self._dynamic_table(
+                    timestamp=entry.timestamp,
+                    **{self._select_column(value): value.value for value in entry.values},
+                )
+                for entry in entries
             )
-            session.add(new_record)
             session.commit()
 
     @override

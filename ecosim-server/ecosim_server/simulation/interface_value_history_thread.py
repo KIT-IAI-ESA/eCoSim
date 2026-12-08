@@ -11,6 +11,7 @@ from ecosim_common.tech.structures.esp_map import ESPMap
 from ecosim_common.tech.structures.esp_queue import ESPQueue
 from ecosim_server.config.simulation_config import SimulationConfig
 from ecosim_server.data.repositories import Repositories
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 
 DEFAULT_VALUES_MARKER = -1
 _WAKE_UP_MARKER = -2
@@ -54,7 +55,8 @@ class InterfaceValueHistoryThread:
     """
     Pops the entries of the 'InterfaceValueHistory' and adds the default values to the entries and the steps to
     the repositories - so the caller of 'InterfaceValueHistory.add' does not wait for the (slow) repository write.
-    There is only one thread, so the entries are added in the order they were pushed in.
+    There is only one thread, so the entries of a client are added in the order they were pushed in. The steps
+    that wait in the queue are added together, so a repository can store them in one transaction.
 
     ATTENTION: an entry is added some time after it was pushed - so call 'flush' before reading the entries or
                the repositories, and 'close' when nothing is pushed anymore.
@@ -127,10 +129,11 @@ class InterfaceValueHistoryThread:
             entry = self._entries_queue.pop_or_none(timeout=InterfaceValueHistoryThread._pop_timeout_in_seconds)
             if entry is None:  # the safety net expired - nothing to do but check whether the thread was stopped
                 continue
-            if entry.is_wake_up():
-                self._report_wake_up_consumed()
-                continue
-            self._add(entry)
+            waiting_entries = [entry, *self._entries_queue.pop_all()]
+            self._add_by_client(waiting_entries)
+            for waiting_entry in waiting_entries:
+                if waiting_entry.is_wake_up():
+                    self._report_wake_up_consumed()
 
     def _report_wake_up_consumed(self) -> None:
         """Lets the 'flush' that pushed this wake up return - everything it waited for is added."""
@@ -138,16 +141,24 @@ class InterfaceValueHistoryThread:
             self._wake_ups_consumed += 1
             self._condition.notify_all()
 
-    def _add(self, entry: InterfaceValueHistoryEntry) -> None:
+    def _add_by_client(self, entries: List[InterfaceValueHistoryEntry]) -> None:
+        entries_by_client: dict[ClientID, List[InterfaceValueHistoryEntry]] = {}
+        for entry in entries:
+            if not entry.is_wake_up():
+                entries_by_client.setdefault(entry.client_id, []).append(entry)
+        for client_id, entries_of_client in entries_by_client.items():
+            self._add(client_id=client_id, entries=entries_of_client)
+
+    def _add(self, client_id: ClientID, entries: List[InterfaceValueHistoryEntry]) -> None:
         """Runs in the adding thread - so it must not let an exception escape."""
         try:
-            if entry.time_step == DEFAULT_VALUES_MARKER:
-                self._add_default_values_to_entries(entry)
-            else:
-                self._add_to_repository(entry)
-            InterfaceValueHistoryThread.logger.debug("Adding new entry: %s ... done.", entry)
-        except Exception as error:  # one failed entry must not kill the adding thread
-            InterfaceValueHistoryThread.logger.error("Adding new entry %s failed: %s", entry, error)
+            for entry in entries:
+                if entry.time_step == DEFAULT_VALUES_MARKER:
+                    self._add_default_values_to_entries(entry)
+            self._add_to_repository(client_id=client_id, entries=entries)
+            InterfaceValueHistoryThread.logger.debug("Adding %s entries of %s ... done.", len(entries), client_id)
+        except Exception as error:  # the failed entries of one client must not kill the adding thread
+            InterfaceValueHistoryThread.logger.error("Adding %s entries of %s failed: %s", len(entries), client_id, error)
             self._remember_failure(error)
 
     def _add_default_values_to_entries(self, entry: InterfaceValueHistoryEntry) -> None:
@@ -155,10 +166,13 @@ class InterfaceValueHistoryThread:
         with self._entries.transaction() as current_entries:
             add_to_entries(entries=current_entries, entry=entry)
 
-    def _add_to_repository(self, entry: InterfaceValueHistoryEntry) -> None:
-        self._repositories.measurement_repository(entry.client_id).add(
-            values=entry.interface_values,
-            timestamp=self._simulation_config.date_time_for_step(entry.time_step),
+    def _add_to_repository(self, client_id: ClientID, entries: List[InterfaceValueHistoryEntry]) -> None:
+        self._repositories.measurement_repository(client_id).add_all(
+            entries=[
+                MeasurementEntry(values=entry.interface_values, timestamp=self._simulation_config.date_time_for_step(entry.time_step))
+                for entry in entries
+                if entry.time_step != DEFAULT_VALUES_MARKER
+            ],
         )
 
     def _remember_failure(self, error: BaseException) -> None:
