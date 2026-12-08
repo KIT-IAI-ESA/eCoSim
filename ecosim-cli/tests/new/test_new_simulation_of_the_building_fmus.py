@@ -5,7 +5,12 @@ from typing import Any
 import pytest
 from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common_fmpy.config.validate_fmu_file_or_error import validate_fmu_file_or_error
-from ecosim_test_common.test_data.building_simulation import BUILDING_MODULES, BUILDING_SIMULATORS, building_fmu_files
+from ecosim_test_common.test_data.building_simulation import (
+    BUILDING_MODULES,
+    BUILDING_SIMULATORS,
+    building_fmu_files,
+    skip_unless_fmpy_loads_the_building_fmus,
+)
 
 from tests.new.written_simulation import WrittenSimulation
 
@@ -53,5 +58,6 @@ def test_the_building_simulation_passes_the_fmu_validation_of_the_client(buildin
     validate_fmu_file_or_error(config=ConfigParser(building_simulation.directory / "modules" / simulator / "preferences.ini"), fmi_major_version=2)
 
 
+@skip_unless_fmpy_loads_the_building_fmus()
 def test_the_check_at_the_end_finds_no_problem_in_the_building_simulation(building_simulation: WrittenSimulation) -> None:
     assert building_simulation.report_lines[0] == "Wrote building: 3 simulators, 18 connections, no problems."
