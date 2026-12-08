@@ -15,8 +15,8 @@ from ecosim_common.tech.shutdown_manager import ShutdownManager
 from ecosim_hpc.client_manager_config import ClientManagerConfig
 from ecosim_hpc.hpc_main_process import hpc_main_process
 from ecosim_server.simulation.state.simulation_state import SimulationState
-from ecosim_test_common.fmpy_platform import skip_unless_fmpy_loads
 from ecosim_test_common.resources.resource_utils import python_counter_config_path
+from ecosim_test_common.test_data.building_simulation import skip_unless_fmpy_loads_the_building_fmus
 from ecosim_test_common.test_data.error_recording_thread import ErrorRecordingThread
 from ecosim_test_common.timeouts import WAIT_TIMEOUT_IN_SECONDS
 from integration_tests.hpc.hpc_client_modules import (
@@ -25,7 +25,7 @@ from integration_tests.hpc.hpc_client_modules import (
     write_python_module_that_never_loads,
     write_python_module_without_its_model,
 )
-from integration_tests.hpc.hpc_data import client_manager_config, fmu_files, server_config, simulation_config, single_client_simulation_config
+from integration_tests.hpc.hpc_data import client_manager_config, server_config, simulation_config, single_client_simulation_config
 from integration_tests.hpc.hpc_run_in_a_subprocess import start_hpc_run_in_a_subprocess
 from integration_tests.tech.db.repositories_in_memory import RepositoriesInMemory
 from integration_tests.test_data.test_client_data import TestClientData
@@ -34,7 +34,7 @@ from integration_tests.test_data.test_client_data import TestClientData
 pytestmark = pytest.mark.filterwarnings("error::pytest.PytestUnhandledThreadExceptionWarning")
 
 
-@skip_unless_fmpy_loads(*fmu_files())
+@skip_unless_fmpy_loads_the_building_fmus()
 def test_hpc_main_process(dask_client: distributed.Client) -> None:
     hpc_main_process(
         dask_client=dask_client,

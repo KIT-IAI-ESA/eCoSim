@@ -7,9 +7,9 @@ import pytest
 from ecosim_hpc.hpc_main_process import hpc_main_process
 from ecosim_server.config.server_config import DatabaseConfig, ServerConfig
 from ecosim_server.data.repositories_db import RepositoriesDB
-from ecosim_test_common.fmpy_platform import skip_unless_fmpy_loads
 from ecosim_test_common.tech.threading import exceptions_raised_in_threads
-from integration_tests.hpc.hpc_data import client_manager_config, fmu_files, server_config, simulation_config
+from ecosim_test_common.test_data.building_simulation import skip_unless_fmpy_loads_the_building_fmus
+from integration_tests.hpc.hpc_data import client_manager_config, server_config, simulation_config
 from testcontainers.postgres import PostgresContainer
 
 
@@ -23,7 +23,7 @@ def postgres_container() -> Generator[PostgresContainer, Any, None]:
     container.stop()
 
 
-@skip_unless_fmpy_loads(*fmu_files())
+@skip_unless_fmpy_loads_the_building_fmus()
 def test_hpc_main_process_with_database_repositories(
     dask_client: distributed.Client,
     postgres_container: PostgresContainer,
