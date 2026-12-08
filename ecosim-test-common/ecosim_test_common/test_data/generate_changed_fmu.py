@@ -30,6 +30,17 @@ def generate_fmu_without_binaries_for_this_platform(fmu_file: Path, directory: P
     return target
 
 
+def generate_fmu_with_the_apple_binary_in_the_fmi2_folder(fmu_file: Path, directory: Path) -> Path:
+    # FMI 2 has no folder name for an Apple processor, so tools put that binary into darwin64
+    target = directory / fmu_file.name
+    with zipfile.ZipFile(fmu_file) as source, zipfile.ZipFile(target, mode="w") as copy:
+        for entry in source.infolist():
+            copy.writestr(zinfo_or_arcname=entry, data=source.read(entry))
+            if entry.filename.startswith("binaries/aarch64-darwin/") and not entry.is_dir():
+                copy.writestr(zinfo_or_arcname=entry.filename.replace("aarch64-darwin", "darwin64", 1), data=source.read(entry))
+    return target
+
+
 def generate_fmi1_fmu(directory: Path) -> Path:
     """Writes an FMI 1.0 FMU with one input and no binary."""
     model_description = """<?xml version="1.0" encoding="UTF-8"?>
