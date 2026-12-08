@@ -313,6 +313,8 @@ A complete `simulation.json` for the two models above. Unlike the shortened exam
 
 - `name` and `model` of a simulator have to match `simulator_name` and `model_name` in the ini file
   of its client.
+- Every simulator needs its own `name`, because its results are stored under it. `ecosim check` reports
+  two simulators with the same `name` as a problem.
 - `logical_delays` has to be present, with `[]` if there are none.
 
 ## Logical delays

@@ -60,7 +60,7 @@ Read them with: uv run ecosim results building
 `ecosim run` checks the simulation again. Then it starts the server and one client per model. Each run gets a new
 folder in `building/results`, named after its start time.
 
-The server and the clients write their output to the `logs` folder of the run. `logs/house.log` has some warnings
+The server and the clients write their output to the `logs` folder of the run. `logs/house#house.log` has some warnings
 of the house model at time 0. They are expected. `logs/server.log` ends with a summary of the run.
 
 A longer run also shows a progress line from time to time. This one is from a run with `--duration 30d`:
@@ -137,7 +137,7 @@ house.T_indoor         291.917       293.889       295.161
 Add --csv results.csv to write the table to a file.
 ```
 
-With the better walls the room stays a little warmer. `logs/house.log` of the run lists the value under
+With the better walls the room stays a little warmer. `logs/house#house.log` of the run lists the value under
 `Start values`. The section takes any parameter of the FMU, see
 [Start values](../reference/configuration-files.md#start-values). Put the `#` back to use the value of the FMU again.
 

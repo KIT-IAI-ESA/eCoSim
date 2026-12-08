@@ -2,6 +2,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ecosim.run_directory import RunDirectory
+from ecosim_common.config.client_id import ClientID
 
 START = datetime(year=2026, month=11, day=16, hour=9, minute=30, second=12)
 
@@ -59,3 +60,16 @@ def test_a_simulation_config_that_changed_since_the_run_started_is_noticed(tmp_p
 
     assert not changed_before
     assert run_directory.has_changed(simulation_config=simulation_config)
+
+
+def test_the_log_of_a_client_is_named_by_its_client_id(tmp_path: Path) -> None:
+    log_file = RunDirectory(path=tmp_path).log_file_of(client_id=ClientID(model_name="house", simulator_name="kitchen"))
+
+    assert log_file == tmp_path / "logs" / "house#kitchen.log"
+
+
+def test_a_client_named_server_does_not_write_into_the_log_of_the_server(tmp_path: Path) -> None:
+    run_directory = RunDirectory(path=tmp_path)
+
+    assert run_directory.server_log_file == tmp_path / "logs" / "server.log"
+    assert run_directory.log_file_of(client_id=ClientID(model_name="server", simulator_name="server")) != run_directory.server_log_file
