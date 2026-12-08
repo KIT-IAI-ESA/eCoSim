@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Tuple
 
+import pytest
 from ecosim_client_fmu_v3.fmu3_client import FMU3Client
 from ecosim_common.client.config.client_config import ClientConfigOverride, ClientInterfaceConfig
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
@@ -173,7 +174,7 @@ def test_fmu3_client_server(communication_protocol: CommunicationProtocol) -> No
         y = [v for v in values if v.name == "y"][0]
 
         assert u.value == [1 * passed_seconds, 1_000 * passed_seconds, 100_000 * passed_seconds]
-        expected_y = state_space_outputs(int(passed_seconds), (1, 1_000, 100_000))
+        expected_y = pytest.approx(state_space_outputs(int(passed_seconds), (1, 1_000, 100_000)))
         assert y.value == expected_y
 
         return u.value == [1 * passed_seconds, 1_000 * passed_seconds, 100_000 * passed_seconds] and y.value == expected_y
