@@ -41,8 +41,10 @@ class FMUBaseConfig:
         known_keys = FMUBaseConfig._KEYS_OF_THE_FMU_SECTION
         other_keys = [key for key in config_parser.options("fmu") if key not in known_keys and closest_name(name=key, known_names=known_keys) is None]
         if other_keys:
+            keys = ", ".join(f'"{key}"' for key in other_keys)
             raise ValueError(
-                f'{config_parser.config_file}: [fmu] has the unknown key "{other_keys[0]}". A start value has to be indented below start_values.',
+                f"{config_parser.config_file}: [fmu] has the unknown {'key' if len(other_keys) == 1 else 'keys'} {keys}. "
+                + "A key that is supposed to be a start value has to be indented below start_values.",
             )
 
     @staticmethod

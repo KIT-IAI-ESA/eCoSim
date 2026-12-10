@@ -23,8 +23,7 @@ start_values =
 - The client stops at start-up for a name the FMU does not have, a variable that cannot be set, a value
   of the wrong type, a name that is there twice and a line without `=`. `--validate-fmu-file-only` reports
   the same.
-- Start values used to be written in a `[start_values]` section. The client stops for an ini file that
-  still has this section and says how to write it now.
+- The client stops for an ini file with a `[start_values]` section and says how to write the start values in `[fmu]`.
 - A value outside `min` and `max` of the FMU gets a warning at start-up and is set anyway. If the FMU does
   not accept it, the run fails at the start.
 - The values the FMU gets are listed under `Start values` in the `CLIENT CONFIG` block at start-up.

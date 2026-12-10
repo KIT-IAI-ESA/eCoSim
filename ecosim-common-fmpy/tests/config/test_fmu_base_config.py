@@ -76,7 +76,16 @@ def test_a_start_value_without_the_indent_stops_the_client(tmp_path: Path) -> No
     ini_file = tmp_path / "preferences.ini"
     ini_file.write_text("[fmu]\nfmu_file = [house.fmu]\nstart_values =\nU_wall = 0.3\n", encoding="utf-8")
 
-    with pytest.raises(ValueError, match=r'\[fmu\] has the unknown key "u_wall"\. A start value has to be indented below start_values\.$'):
+    expected = r'\[fmu\] has the unknown key "u_wall"\. A key that is supposed to be a start value has to be indented below start_values\.$'
+    with pytest.raises(ValueError, match=expected):
+        FMUBaseConfig.of_config_parser(config_parser=ConfigParser(ini_file))
+
+
+def test_every_start_value_without_the_indent_is_named(tmp_path: Path) -> None:
+    ini_file = tmp_path / "preferences.ini"
+    ini_file.write_text("[fmu]\nfmu_file = [house.fmu]\nstart_values =\nU_wall = 0.3\nT_start = 291.15\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r'\[fmu\] has the unknown keys "u_wall", "t_start"\. A key that is supposed'):
         FMUBaseConfig.of_config_parser(config_parser=ConfigParser(ini_file))
 
 

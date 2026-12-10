@@ -163,7 +163,7 @@ def test_names_that_differ_only_in_case_are_two_variables_of_the_house_fmu() -> 
     assert problems == ["q_HumApp.k: a constant of the FMU cannot be changed"]
 
 
-def test_a_start_values_section_is_rejected_with_the_way_to_write_it_now(tmp_path: Path) -> None:
+def test_a_start_values_section_is_rejected_with_the_way_to_write_it(tmp_path: Path) -> None:
     file = tmp_path / "preferences.ini"
     file.write_text("[fmu]\nfmu_file = [house.fmu]\n[start_values]\nU_wall = 0.3\n", encoding="utf-8")
 
@@ -171,6 +171,6 @@ def test_a_start_values_section_is_rejected_with_the_way_to_write_it_now(tmp_pat
         StartValues.ensure_not_written_as_a_section(config_parser=ConfigParser(file))
 
     assert str(error.value) == (
-        f"{file} has a [start_values] section. Start values now go into [fmu]: "
+        f"{file} has a [start_values] section. Start values go into [fmu]: "
         + 'write "start_values =" there and put each name = value on an indented line below it.'
     )
