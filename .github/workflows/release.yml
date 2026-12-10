@@ -76,6 +76,15 @@ jobs:
           name: packages
           path: dist/
           if-no-files-found: error
+      # ecosim example downloads this zip, it stays out of dist because all of dist goes to PyPI
+      - name: Build the zip of the building example
+        working-directory: dev
+        run: python -m release.build_example_zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: example
+          path: examples/building.zip
+          if-no-files-found: error
 
   publish:
     needs: build
@@ -92,6 +101,10 @@ jobs:
         with:
           name: packages
           path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: example
+          path: examples
       # skip-existing: "Re-run failed jobs" after a partial upload publishes only the rest
       - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
@@ -100,5 +113,5 @@ jobs:
       # the tag comes last: until it exists, the version counts as not released
       - name: Tag the released commit and create the GitHub release
         run: >-
-          gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
+          gh release create "v$VERSION" dist/* examples/building.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
           --title "eCoSim $VERSION" --generate-notes
