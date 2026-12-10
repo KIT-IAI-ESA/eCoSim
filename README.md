@@ -6,9 +6,7 @@
 
 A co-simulation framework for energy systems.
 
-[![tests](https://img.shields.io/github/actions/workflow/status/KIT-IAI-ESA/eCoSim/tests.yml?branch=main&label=tests&style=for-the-badge)](https://github.com/KIT-IAI-ESA/eCoSim/actions/workflows/tests.yml)
-[![windows tests](https://img.shields.io/github/actions/workflow/status/KIT-IAI-ESA/eCoSim/windows-tests.yml?branch=main&label=windows%20tests&style=for-the-badge)](https://github.com/KIT-IAI-ESA/eCoSim/actions/workflows/windows-tests.yml)
-[![CodeQL](https://img.shields.io/github/actions/workflow/status/KIT-IAI-ESA/eCoSim/github-code-scanning/codeql?branch=main&label=CodeQL&style=for-the-badge)](https://github.com/KIT-IAI-ESA/eCoSim/actions/workflows/github-code-scanning/codeql)
+[![checks](https://img.shields.io/github/check-runs/KIT-IAI-ESA/eCoSim/main?label=checks&style=for-the-badge)](https://github.com/KIT-IAI-ESA/eCoSim/actions?query=branch%3Amain)
 [![docs](https://img.shields.io/github/actions/workflow/status/KIT-IAI-ESA/eCoSim/docs.yml?branch=main&label=docs&style=for-the-badge)](https://ecosim.easimov.com/docs)
 [![licence](https://img.shields.io/badge/licence-Apache%202.0-00876c?style=for-the-badge)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.12%20%7C%203.14-00876c?style=for-the-badge)](https://ecosim.easimov.com/docs/getting-started/installation)
