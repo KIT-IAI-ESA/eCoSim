@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from ecosim_common.communication.data.protocol_interface_value import ProtocolInterfaceValue
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.results import read_file_results
 from ecosim_server.simulation.state.simulation_state import SimulationState
 from tests.results.stored_run import StoredRun
@@ -48,7 +49,8 @@ def test_with_the_inputs_each_simulator_shows_its_outputs_before_its_inputs(tmp_
 
 def test_whole_numbers_and_booleans_become_floats(tmp_path: Path) -> None:
     values = (ProtocolInterfaceValue(name="count", value=3), ProtocolInterfaceValue(name="on", value=True))
-    StoredRun.file_repository(directory=tmp_path, simulator_name="meter").add(values=values, timestamp=StoredRun.time_of(step=0))
+    entry = MeasurementEntry(values=values, timestamp=StoredRun.time_of(step=0))
+    StoredRun.file_repository(directory=tmp_path, simulator_name="meter").add(entries=[entry])
 
     row = read_file_results(tmp_path).rows[0]
 
@@ -58,8 +60,8 @@ def test_whole_numbers_and_booleans_become_floats(tmp_path: Path) -> None:
 
 def test_a_null_value_of_an_array_gives_empty_cells_and_no_separate_column(tmp_path: Path) -> None:
     repository = StoredRun.file_repository(directory=tmp_path, simulator_name="source")
-    repository.add(values=(ProtocolInterfaceValue(name="y", value=[1.0, 2.0]),), timestamp=StoredRun.time_of(step=0))
-    repository.add(values=(ProtocolInterfaceValue(name="y", value=None),), timestamp=StoredRun.time_of(step=1))
+    repository.add(entries=[MeasurementEntry(values=(ProtocolInterfaceValue(name="y", value=[1.0, 2.0]),), timestamp=StoredRun.time_of(step=0))])
+    repository.add(entries=[MeasurementEntry(values=(ProtocolInterfaceValue(name="y", value=None),), timestamp=StoredRun.time_of(step=1))])
 
     table = read_file_results(tmp_path)
 

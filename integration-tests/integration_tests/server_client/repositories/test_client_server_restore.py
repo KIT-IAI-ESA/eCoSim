@@ -11,6 +11,7 @@ from ecosim_common.config.client_id import ClientID
 from ecosim_common.config.interface_type import InterfaceType
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_server.config.server_config import DatabaseConfig
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.simulation.state.simulation_state import SimulationState
 from integration_tests.test_data.server_client.logical_delay_setup import (
     RecordingReceiver,
@@ -126,7 +127,7 @@ def _store_steps(
 ) -> None:
     repository = server.measurement_repository(client_id=client_id)
     for step, values in enumerate(stored_values):
-        repository.add(values=values, timestamp=server.step_to_date(step))
+        repository.add(entries=[MeasurementEntry(values=values, timestamp=server.step_to_date(step))])
 
 
 def _client_data(simulator_name: str) -> TestClientData:
@@ -165,7 +166,7 @@ def _store_steps_of_the_aborted_run(
     repository = server.measurement_repository(client_id=client_data.to_client_simulator_config().client_id)
     for step in range(steps):
         output_value = client_data.interface_protocol_value_of(interface_name=OUTPUT_INTERFACE, value=_accumulated_step_sizes_in_seconds_after(step))
-        repository.add(values=(output_value,), timestamp=server.step_to_date(step))
+        repository.add(entries=[MeasurementEntry(values=(output_value,), timestamp=server.step_to_date(step))])
 
 
 def _accumulated_step_sizes_in_seconds_after(step: int) -> float:

@@ -167,7 +167,7 @@ class InterfaceValueHistoryThread:
             add_to_entries(entries=current_entries, entry=entry)
 
     def _add_to_repository(self, client_id: ClientID, entries: List[InterfaceValueHistoryEntry]) -> None:
-        self._repositories.measurement_repository(client_id).add_all(
+        self._repositories.measurement_repository(client_id).add(
             entries=[
                 MeasurementEntry(values=entry.interface_values, timestamp=self._simulation_config.date_time_for_step(entry.time_step))
                 for entry in entries

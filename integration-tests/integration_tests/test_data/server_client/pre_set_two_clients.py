@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Tuple
 
 from ecosim_common.communication.data.protocol_interface_value import InterfaceValue, ProtocolInterfaceValue
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.measurement.measurement_repository import MeasurementRepository
 from integration_tests.tech.db.measurement_repository_in_memory import MeasurementRepositoryInMemory
 from integration_tests.test_data.server_client.simple_test_client import SimpleTestClient
@@ -39,7 +40,7 @@ class PreSetTwoClientsData:
         input_value: float,
         output_value: float,
     ) -> None:
-        self.measurement_repository_client_1().add(
+        entry = MeasurementEntry(
             values=(
                 self.client_1_data.interface_protocol_value_of(
                     interface_name="Interface_Output_1",
@@ -52,13 +53,14 @@ class PreSetTwoClientsData:
             ),
             timestamp=self._step_to_date(step),
         )
+        self.measurement_repository_client_1().add(entries=[entry])
 
     def add_client_2_measurement(
         self,
         step: int,
         output_value: float,
     ) -> None:
-        self.measurement_repository_client_2().add(
+        entry = MeasurementEntry(
             values=(
                 self.client_2_data.interface_protocol_value_of(
                     interface_name="Interface_Output_2",
@@ -67,6 +69,7 @@ class PreSetTwoClientsData:
             ),
             timestamp=self._step_to_date(step),
         )
+        self.measurement_repository_client_2().add(entries=[entry])
 
     def _step_to_date(self, step: int) -> datetime:
         return self.server.step_to_date(step)

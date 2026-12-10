@@ -8,6 +8,7 @@ import pytest
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.communication.data.protocol_interface_value import ProtocolInterfaceValue
 from ecosim_server.config.simulation_config import SimulationConfig
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.measurement.measurement_repository_file import MeasurementRepositoryFile
 from ecosim_test_common.resources.config_files import config_file_path
 
@@ -33,6 +34,6 @@ def test_a_timestamp_read_from_a_file_gives_the_step_it_was_written_for(
     config = SimulationConfig.of_config_file_and_params(config_file_path("simulation.json"), 100)
     repository = MeasurementRepositoryFile.create(tmp_path, simulator_name="house", communication_protocol=communication_protocol)
 
-    repository.add((ProtocolInterfaceValue(name="T_room", value=293.15),), config.date_time_for_step(5))
+    repository.add(entries=[MeasurementEntry(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=config.date_time_for_step(5))])
 
     assert config.date_time_to_step(repository.all()[0].timestamp) == 5

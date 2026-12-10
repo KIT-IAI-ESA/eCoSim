@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
 from ecosim_common.communication.data.protocol_interface_value import ProtocolInterfaceValue
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.measurement.measurement_repository import MeasurementRepository
 from ecosim_server.measurement.measurement_repository_file import MeasurementRepositoryFile
 from ecosim_server.simulation.state.simulation_state import SimulationState
@@ -54,4 +55,5 @@ class StoredRun:
 
     def write_steps(self, repository: MeasurementRepository, simulator_name: str, steps: int) -> None:
         for step in range(steps):
-            repository.add(values=self.values_of(simulator_name=simulator_name, step=step), timestamp=StoredRun.time_of(step))
+            entry = MeasurementEntry(values=self.values_of(simulator_name=simulator_name, step=step), timestamp=StoredRun.time_of(step))
+            repository.add(entries=[entry])
