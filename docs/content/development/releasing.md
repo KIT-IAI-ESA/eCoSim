@@ -11,8 +11,6 @@ repository only, see [Project setup](project-setup.md):
 
 - the subprojects use each other from the working tree (`[tool.uv.sources]`), and a change often
   touches several of them at once
-- the `dev` extras need `ecosim-test-common`, **which is not published**, so an extra like
-  `ecosim-server[dev]` cannot be installed from PyPI
 - there is no repository per package; issues and pull requests go to this one
 
 ## Versions
