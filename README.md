@@ -47,7 +47,9 @@ into PostgreSQL. To spread the clients of a simulation over the nodes of a clust
 
 ## Quick start
 
-You need Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). eCoSim is installed from source:
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you have no Python 3.12 to
+3.14, write `--python 3.14` after the first `uv run`. uv then downloads it. The building example runs on Linux and
+Windows. Its FMUs have no binary for macOS yet. eCoSim is installed from source:
 
 ```shell
 git clone https://github.com/KIT-IAI-ESA/ecosim.git
