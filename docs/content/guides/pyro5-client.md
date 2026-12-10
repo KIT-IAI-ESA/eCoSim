@@ -21,17 +21,12 @@ The `[pyro]` section of the client's `preferences.ini` tells the client where to
 | `pyro_port` | The port Pyro uses. Choose a different port than the one of the server and the database. |
 | `pyro_object_name` | The name of the published Pyro object, the `objectId` passed to `daemon.register()` |
 
-:::note
-
-The section name is `pyro`, in lowercase. Section names in the ini files are case-sensitive.
-
-:::
-
-The other keys are the same as for every client, see the [configuration reference](../reference/configuration-files.md).
+The section is `[pyro]` in lower case. The other keys are the same as for every client, see the
+[configuration reference](../reference/configuration-files.md).
 
 ## The Pyro object
 
-The object provides three methods, which the client calls:
+The object has three methods:
 
 | Method | Called |
 | --- | --- |
@@ -72,8 +67,8 @@ daemon.close()
 ```
 
 Start the script before the client. Here `pyro_host` is `localhost`, `pyro_port` is `51234` and
-`pyro_object_name` is `room`. To reach it from another machine, use that machine's host name or IP address
-instead of `localhost`.
+`pyro_object_name` is `room`. For a client on another machine, see
+[Reach the Pyro object](#reach-the-pyro-object).
 
 The script ends after the client has called `clear()`.
 
@@ -82,27 +77,24 @@ script of the Pyro object there.
 
 ## Reach the Pyro object
 
-eCoSim does not start the Python process with the Pyro object, it only connects to it. Whoever sets up the run
-makes sure the client reaches the object:
+eCoSim does not start the Python process with the Pyro object. Start it before the run. The object has to be
+registered under `pyro_object_name` before the simulation starts. The client connects when it calls
+`initialize()`.
 
-- the process runs and the object is registered under `pyro_object_name` before the simulation starts; the client
-  connects when it calls `initialize()`
-- the daemon listens on an address the client can reach. A `Pyro5.api.Daemon()` without a host listens on
-  `localhost` only, so a client on another machine needs the host set explicitly:
+A Pyro object started on `localhost` only answers on `localhost`, not on the IP address of its machine. A
+`Pyro5.api.Daemon()` without a host listens on `localhost` too. For a client on another machine, give the daemon
+the host name or IP address of its machine:
 
-  ```python
-  daemon = Pyro5.api.Daemon(host="<host name or IP address>", port=<pyro_port>)
-  daemon.register(model, objectId="<pyro_object_name>")
-  daemon.requestLoop()
-  ```
+```python
+daemon = Pyro5.api.Daemon(host="<host name or IP address>", port=<pyro_port>)
+daemon.register(model, objectId="<pyro_object_name>")
+daemon.requestLoop()
+```
 
-- `pyro_host` and `pyro_port` in `preferences.ini` are the same host and port, and no firewall blocks the port
-- several Pyro objects on one host use different ports
+`pyro_host` and `pyro_port` in `preferences.ini` are the same host and port. No firewall may block the port.
+Several Pyro objects on one host need different ports. On an HPC cluster the client most likely runs on another
+machine than the Pyro object, see [HPC cluster](hpc-cluster.md#pyro5-simulators).
 
-`ecosim run` starts the Pyro5 client, not the Pyro object. `ecosim check` warns when nothing listens on
-`pyro_host` and `pyro_port` yet, see [Run a simulation](run-a-simulation.md). A client that cannot reach the Pyro
-object, or loses it during the run, stops with an error that names its ini file, `pyro_host` and `pyro_port`.
-
-A Pyro object started on `localhost` only answers on `localhost`, not on the IP address of its machine.
-`localhost` as `pyro_host` only works if the client runs on the same machine as the Pyro object. On an HPC
-cluster that is most likely not the case, see [HPC cluster](hpc-cluster.md#pyro5-simulators).
+`ecosim check` warns when nothing listens on `pyro_host` and `pyro_port` yet, see
+[Run a simulation](run-a-simulation.md). A client that cannot reach the Pyro object, or loses it during the run,
+stops with an error that names its ini file, `pyro_host` and `pyro_port`.

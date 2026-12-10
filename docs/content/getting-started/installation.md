@@ -10,7 +10,7 @@ description: Requirements, and how to get eCoSim from source.
 - Linux, Windows or macOS. An FMU needs a binary for the system it runs on. The FMUs of the examples have one for
   Linux and Windows only, so the quick start does not run on macOS yet.
 - Python 3.12 or newer. The MATLAB client needs exactly Python 3.12.
-- [uv](https://docs.astral.sh/uv/), which creates the environments and installs the dependencies
+- [uv](https://docs.astral.sh/uv/)
 - PostgreSQL, only if the results should go into a database, see the
   [`[database]` section of the server config](../reference/configuration-files.md#server) for options
 - Docker, only for the [Docker guide](../guides/docker.md)
@@ -22,10 +22,8 @@ git clone https://github.com/KIT-IAI-ESA/ecosim.git
 cd ecosim
 ```
 
-eCoSim is installed from source. The repository holds one uv project per package, and
-`uv run --project <folder>` creates the environment of that folder the first time it is used, so
-there is no separate install step. The [quick start](quick-start.md) works this way in
-`examples`.
+eCoSim runs from the clone. There is no install step. Every package folder is a uv project. The first `uv run`
+in a folder creates its environment. The [quick start](quick-start.md) works this way in `examples`.
 
 `uv run` also installs the `dev` group of that folder, which holds the test tools. Add `--no-dev` to
 leave them out.
@@ -39,7 +37,7 @@ environment of every package with its development tools and installs the pre-com
 | Package | Command | Purpose |
 | --- | --- | --- |
 | `ecosim-cli` | `ecosim` | Runs a simulation locally with `ecosim new`, `ecosim check`, `ecosim run` and `ecosim results`. Installs the server, both FMU clients and the Python client |
-| `ecosim-server` | `ecosim-server` | The simulation server: state, repositories, measurements |
+| `ecosim-server` | `ecosim-server` | The server. It runs the steps and stores the results |
 | `ecosim-client-fmu-v2` | `ecosim-client-fmu-v2` | Client for FMI 2.0 models |
 | `ecosim-client-fmu-v3` | `ecosim-client-fmu-v3` | Client for FMI 3.0 models |
 | `ecosim-client-matlab` | `ecosim-client-matlab` | Client for MATLAB models, see the [MATLAB client](../guides/matlab-client.md) |

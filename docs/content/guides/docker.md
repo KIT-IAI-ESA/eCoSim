@@ -80,7 +80,7 @@ docker exec ecosim-example-db psql -U postgres -d sim_control \
   -c "SELECT * FROM ecosim_example.module_house LIMIT 5;"
 ```
 
-Expected: state `finished` and one row per simulation step in each `module_*` table.
+The state is `finished` and each `module_*` table has one row per step.
 
 ### Clean up
 
@@ -94,13 +94,11 @@ docker compose --file postgres/compose.yaml down -v
 docker compose --file file/compose.yaml up --abort-on-container-exit
 ```
 
-Same run, but without a database service, so nothing has to be started or waited for besides the
-server itself.
+The same run without a database.
 
 ### Check the results
 
-The server writes into `/results`, which is mounted to `file/results` on the host, so the results
-are plain files that can be read without any client:
+The results are in `file/results` on the host:
 
 ```shell
 ls file/results
@@ -108,11 +106,11 @@ head -n 1 file/results/module_house.jsonl
 cat file/results/simulation_state.jsonl
 ```
 
-Expected: one `module_*.jsonl` per simulator, each with one line per simulation step (60 lines for
-`--steps=60`), a `server_time_measurement.jsonl` with the runtimes the server prints as
-`SERVER MEASUREMENT`, and a `simulation_state.jsonl` that ends with `{"state": "Finished"}`. The folder also
-has a copy of the run's `simulation.json`. With the `ecosim` command on the host, `ecosim results file/results` shows
-the results as a table, see [Read the results](results.md).
+Each simulator has a `module_*.jsonl` file with one line per step, 60 lines for `--steps=60`.
+`server_time_measurement.jsonl` has the times that the server prints as `SERVER MEASUREMENT`.
+`simulation_state.jsonl` ends with `{"state": "Finished"}`. The folder also has a copy of the run's
+`simulation.json`. With the `ecosim` command on the host, `ecosim results file/results` shows the results as a
+table, see [Read the results](results.md).
 
 Every line is one JSON object. A measurement of the `house` simulator, shortened to one interface:
 
@@ -127,7 +125,8 @@ docker compose --file file/compose.yaml down
 rm -rf file/results
 ```
 
-With a rootful Docker daemon the files belong to root, so remove them with `sudo rm -rf file/results`.
+The server container runs as root. With a rootful Docker daemon the files belong to root, so remove them with
+`sudo rm -rf file/results`. Rootless Podman gives them to your user.
 
 ## Files
 
@@ -140,39 +139,31 @@ With a rootful Docker daemon the files belong to root, so remove them with `sudo
 `simulation.json` is identical in both variants: what is simulated does not depend on where the
 results end up.
 
-## Notes
+## Details of the example
 
-- The `*_preferences_linux.ini` next to the models point at `localhost:1234`. The clients override
-  this with `--server-host=server`, so the shared resources stay untouched.
-- The clients retry the connect for 30 seconds, so a plain `depends_on` is enough to start them
-  together with the server.
-- The executable is the `ENTRYPOINT` of the images, so `command:` only lists arguments, which are
-  appended to it. `docker run localhost/ecosim-server:latest --help` works the same way.
-- No service publishes a port: the clients reach the server over the compose network. So the variants
-  can run at the same time, and next to anything else on the host that uses `1234` or `5432`.
-- The FMUs are x86-64 only, so every service sets `platform: linux/amd64` and arm64 hosts run the images under emulation.
-- After rebuilding an image, run `docker compose down` before `up`. `up` reuses the existing
-  containers and keeps running the old image.
-- `docker` may be Podman, where `podman compose` hands over to `podman-compose`. It should not make
-  a difference, but check which one runs when something fails.
-- The models are mounted from three levels up (`../../../ecosim-test-common/...`). With a wrong
-  path, the container fails on a missing model, not on the mount.
+No service publishes a port. The clients reach the server over the compose network. Both variants can run at the
+same time, also next to something on the host that uses port `1234` or `5432`.
 
-### postgres
+The FMUs are built for x86-64. Every service sets `platform: linux/amd64`, and an arm64 host runs the images
+under emulation.
 
-- The server writes into the database `sim_control` and the schema `ecosim_example`. It connects to
-  the maintenance database `postgres` to create `sim_control` if it is missing.
-- `ssl=false` in `server_config.ini` connects with `sslmode=disable`, because TLS is off in the
-  container. `ssl=true` connects with `sslmode=require` and fails against a server without TLS.
-- `--database-drop-existing-schema` makes the example repeatable. Without it the server aborts when
-  the schema of a previous run is still present.
+After you rebuild an image, run `docker compose down` before `up`. `up` reuses the existing containers and keeps
+running the old image.
 
-### file
+`docker` may be Podman. `podman compose` then hands over to `podman-compose`. Check which one runs when
+something fails.
 
-- `type=file` and `directory=/results` in `server_config.ini` select the file based repositories. The
-  `[database]` section needs no other key for that. `--database-type=file` and `--results-directory=...` do
-  the same on the command line.
-- The repositories append to their files, so a second run adds its results to the ones that are
-  already there. Delete `file/results` in between to start clean.
-- The server container runs as root, so with a rootful Docker daemon the files in `file/results` belong
-  to root. Rootless Podman maps them to the calling user.
+The client configs next to the models point at `localhost:1234`. The compose files give the clients
+`--server-host=server` on the command line, and the configs stay as they are. The clients start together with the
+server and try to connect for 30 seconds. The command of an image is its `ENTRYPOINT`. `command:` in a compose
+file only lists the arguments, and `docker run localhost/ecosim-server:latest --help` works the same way. The
+models are mounted from `../../../ecosim-test-common/`. With a wrong path a client fails on a missing model, not
+on the mount.
+
+In the `postgres` variant the server writes into the database `sim_control` and the schema `ecosim_example`.
+`--database-drop-existing-schema` in the compose file lets the example run again. Without it the server stops
+when the schema of an earlier run is still there. `ssl=false` in `server_config.ini` fits the database
+container, where TLS is off.
+
+In the `file` variant `type=file` and `directory=/results` in `server_config.ini` make the server write files.
+A second run adds its results to the files that are already there. Delete `file/results` before the next run.

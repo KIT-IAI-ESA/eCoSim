@@ -85,8 +85,7 @@ Questions, bug reports and pull requests are welcome, see [Contributing](CONTRIB
 
 ## Citing eCoSim
 
-If you use eCoSim in your work, please cite it. The details are in [CITATION.cff](CITATION.cff), and
-GitHub shows them under "Cite this repository" on the repository page.
+To cite eCoSim, use [CITATION.cff](CITATION.cff) or "Cite this repository" on the GitHub page.
 
 ## Licence
 

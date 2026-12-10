@@ -6,8 +6,8 @@ description: What eCoSim is and how a co-simulation runs.
 
 # <span className="brand-e">e</span>CoSim
 
-eCoSim couples independent simulation models into one co-simulation. A **server** owns the clock
-and the data flow. One **client** per model advances it step by step.
+eCoSim couples independent simulation models into one co-simulation. A server keeps the time and passes the
+values from model to model. Each model runs in its own client.
 
 The building example of the [quick start](getting-started/quick-start.md) has three models:
 
@@ -17,10 +17,10 @@ flowchart LR
   occupancy -- "7 interfaces" --> house
 ```
 
-Models are plugged in through a client for FMI 2.0, FMI 3.0, MATLAB, Python or Pyro5. The server
-stores the results in PostgreSQL or as JSON lines on disk. On one computer, the `ecosim`
-command writes a simulation from FMUs, checks it, runs it and shows its results. On a cluster,
-`ecosim-hpc` runs one simulation with Dask and spreads its clients over the nodes.
+There are clients for FMI 2.0 and 3.0 FMUs, MATLAB scripts and Python code. The server stores the results in
+PostgreSQL or as JSON lines on disk. On one computer, the `ecosim` command writes a simulation from FMUs, checks
+it, runs it and shows its results. On a cluster, `ecosim-hpc` runs one simulation with Dask and spreads its
+clients over the nodes.
 
 ## How a simulation runs
 
@@ -34,14 +34,5 @@ command writes a simulation from FMUs, checks it, runs it and shows its results.
 The [glossary](reference/glossary.md) explains words like simulator, client and interface.
 The [architecture](development/architecture.md) page describes the messages and the storage in detail.
 
-## Where to go next
-
-- [Quick start](getting-started/quick-start.md): run the building example in a few minutes
-- [Your own models](getting-started/your-own-models.md): write a simulation from your FMUs
-- [Guides](guides/run-a-simulation.md): run a simulation, read the results, Docker, an HPC cluster, the MATLAB,
-  the Pyro5 and the Python client
-- [Reference](reference/command-line.md): every command-line option and config key
-- [Development](development/project-setup.md): set up the repository, architecture, tests
-
-If you are stuck, open an [issue on GitHub](https://github.com/KIT-IAI-ESA/eCoSim/issues) and attach the `logs`
-folder of the run.
+Start with the [quick start](getting-started/quick-start.md). If you are stuck, open an
+[issue on GitHub](https://github.com/KIT-IAI-ESA/eCoSim/issues) and attach the `logs` folder of the run.
