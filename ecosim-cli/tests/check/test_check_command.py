@@ -20,7 +20,7 @@ def test_problems_end_with_the_failed_exit_code_and_show_their_files(tmp_path: P
 
     lines = capsys.readouterr().out.splitlines()
     assert lines[0] == "Checked building: 2 simulators, 1 problem."
-    assert lines[lines.index("Problems:") + 1].startswith(f"  {simulation}/modules/house/preferences.ini: simulator_name is 'hous'")
+    assert lines[lines.index("Problems:") + 1].startswith(f"  {simulation / 'modules' / 'house' / 'preferences.ini'}: simulator_name is 'hous'")
     assert lines[-1].startswith("Fix it and run the check again: ")
     assert lines[-1].endswith(f"ecosim check {simulation}")
 

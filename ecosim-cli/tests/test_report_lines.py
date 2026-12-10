@@ -22,9 +22,10 @@ def test_the_simulator_lines_line_up_their_columns(tmp_path: Path) -> None:
 
     lines = simulator_lines(simulators=simulators)
 
+    modules = Path("building") / "modules"
     assert [line.replace(str(simulation), "building") for line in lines] == [
-        "  house      FMI 2.0  building/modules/house      18 inputs  6 outputs",
-        "  occupancy  FMI 2.0  building/modules/occupancy   0 inputs  7 outputs",
+        f"  house      FMI 2.0  {modules / 'house'}      18 inputs  6 outputs",
+        f"  occupancy  FMI 2.0  {modules / 'occupancy'}   0 inputs  7 outputs",
     ]
 
 

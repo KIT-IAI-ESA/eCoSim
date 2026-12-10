@@ -33,8 +33,8 @@ def test_a_misspelled_simulator_name_in_an_ini_file_is_one_problem(simulation: P
     replace_in_file(file=simulation / "modules" / "house" / "preferences.ini", old="simulator_name=house", new="simulator_name=hous")
 
     assert check_of(simulation).findings.problems == [
-        f"{simulation}/modules/house/preferences.ini: simulator_name is 'hous', "
-        + f"but {simulation}/server/simulation.json has no simulator 'hous'. Did you mean house?",
+        f"{simulation / 'modules' / 'house' / 'preferences.ini'}: simulator_name is 'hous', "
+        + f"but {simulation / 'server' / 'simulation.json'} has no simulator 'hous'. Did you mean house?",
     ]
 
 
@@ -48,7 +48,7 @@ def test_two_simulators_with_the_same_name_are_a_problem_of_the_simulation_confi
     rename_simulator(simulation=simulation, name="occupancy", new_name="house")
 
     assert check_of(simulation).findings.problems == [
-        f"{simulation}/server/simulation.json: 2 simulators have the name 'house'. Their results are stored under that name, "
+        f"{simulation / 'server' / 'simulation.json'}: 2 simulators have the name 'house'. Their results are stored under that name, "
         + "so they would share one result file. Give each simulator its own name.",
     ]
 
@@ -57,7 +57,7 @@ def test_two_simulators_with_the_same_name_are_one_problem_for_postgres_results(
     rename_simulator(simulation=simulation, name="occupancy", new_name="house")
 
     assert check_of(simulation, "--database-type", "postgres").findings.problems == [
-        f"{simulation}/server/simulation.json: simulator 'house': the name is used by 2 simulators, which would share one table",
+        f"{simulation / 'server' / 'simulation.json'}: simulator 'house': the name is used by 2 simulators, which would share one table",
     ]
 
 
@@ -69,7 +69,7 @@ def test_a_misspelled_input_in_the_simulation_config_suggests_the_input_of_the_f
 
     [problem] = check_of(simulation).findings.problems
 
-    assert problem.startswith(f"{simulation}/modules/house: ")
+    assert problem.startswith(f"{simulation / 'modules' / 'house'}: ")
     assert problem.endswith("Did you mean weatherBus_TDryBul?")
 
 
@@ -79,7 +79,7 @@ def test_a_misspelled_output_in_the_fmc_file_is_one_finding_with_the_fmu_variabl
     check = check_of(simulation)
 
     [finding] = [finding for finding in [*check.findings.problems, *check.findings.warnings] if "T_indor" in finding]
-    assert finding.startswith(f"{simulation}/modules/house/house.fmc: ")
+    assert finding.startswith(f"{simulation / 'modules' / 'house' / 'house.fmc'}: ")
     assert finding.endswith("Did you mean T_indoor?")
 
 
@@ -91,9 +91,9 @@ def test_every_problem_is_listed_not_only_the_first(simulation: Path) -> None:
     problems = check_of(simulation).findings.problems
 
     assert [problem.split(": ")[0].split(" has ")[0] for problem in problems] == [
-        f"{simulation}/modules/weather/preferences.ini",
-        f"{simulation}/modules/house/house.fmc",
-        f"{simulation}/modules/occupancy/preferences.ini",
+        f"{simulation / 'modules' / 'weather' / 'preferences.ini'}",
+        f"{simulation / 'modules' / 'house' / 'house.fmc'}",
+        f"{simulation / 'modules' / 'occupancy' / 'preferences.ini'}",
     ]
 
 
@@ -103,10 +103,10 @@ def test_a_wrong_setup_value_does_not_hide_the_problems_of_the_simulators(simula
 
     setup_problem, simulator_problem = check_of(simulation).findings.problems
 
-    assert setup_problem.startswith(f"{simulation}/server/simulation.json: setup.steps")
+    assert setup_problem.startswith(f"{simulation / 'server' / 'simulation.json'}: setup.steps")
     assert simulator_problem == (
-        f"{simulation}/modules/weather/preferences.ini: model_name is 'Weather', "
-        + f"but simulator weather in {simulation}/server/simulation.json has the model weather."
+        f"{simulation / 'modules' / 'weather' / 'preferences.ini'}: model_name is 'Weather', "
+        + f"but simulator weather in {simulation / 'server' / 'simulation.json'} has the model weather."
     )
 
 
@@ -115,7 +115,8 @@ def test_invalid_json_is_a_problem_with_the_line_and_the_column(simulation: Path
 
     [problem] = check_of(simulation).findings.problems
 
-    assert re.fullmatch(rf"{simulation}/server/simulation.json .* line \d+,? column \d+.*", problem)
+    simulation_config = re.escape(str(simulation / "server" / "simulation.json"))
+    assert re.fullmatch(rf"{simulation_config} .* line \d+,? column \d+.*", problem)
 
 
 def test_a_missing_logical_delays_key_is_a_problem(simulation: Path) -> None:
@@ -123,7 +124,7 @@ def test_a_missing_logical_delays_key_is_a_problem(simulation: Path) -> None:
 
     [problem] = check_of(simulation).findings.problems
 
-    assert problem.startswith(f'{simulation}/server/simulation.json has no key "logical_delays".')
+    assert problem.startswith(f'{simulation / "server" / "simulation.json"} has no key "logical_delays".')
 
 
 def test_a_misspelled_start_date_is_a_warning_and_not_a_problem(simulation: Path) -> None:
@@ -181,7 +182,7 @@ def test_a_misspelled_key_of_a_client_config_is_suggested(simulation: Path) -> N
 
     [problem] = check_of(simulation).findings.problems
 
-    assert problem.startswith(f"{simulation}/modules/weather/preferences.ini")
+    assert problem.startswith(f"{simulation / 'modules' / 'weather' / 'preferences.ini'}")
     assert problem.endswith("Did you mean fmu_file instead of fmufile?")
 
 
@@ -190,7 +191,7 @@ def test_a_directory_without_its_model_is_a_problem(simulation: Path) -> None:
 
     [problem] = check_of(simulation).findings.problems
 
-    assert problem.startswith(f"{simulation}/modules/weather has no model")
+    assert problem.startswith(f"{simulation / 'modules' / 'weather'} has no model")
 
 
 def test_an_fmu_that_cannot_be_read_is_a_problem_and_the_check_goes_on(simulation: Path) -> None:
@@ -201,14 +202,14 @@ def test_an_fmu_that_cannot_be_read_is_a_problem_and_the_check_goes_on(simulatio
     problem_of_the_fmu, problem_of_the_weather = check_of(simulation).findings.problems
 
     assert problem_of_the_fmu == f"{house_fmu} cannot be read: File is not a zip file"
-    assert problem_of_the_weather.startswith(f"{simulation}/modules/weather/preferences.ini")
+    assert problem_of_the_weather.startswith(f"{simulation / 'modules' / 'weather' / 'preferences.ini'}")
 
 
 def test_a_simulator_directory_without_an_ini_file_is_a_problem(simulation: Path) -> None:
     (simulation / "modules" / "weather" / "preferences.ini").unlink()
 
     assert check_of(simulation).findings.problems == [
-        f"{simulation}/modules/weather has no ini file. Add an ini file whose simulator_name is weather and whose model_name is weather.",
+        f"{simulation / 'modules' / 'weather'} has no ini file. Add an ini file whose simulator_name is weather and whose model_name is weather.",
     ]
 
 
@@ -227,7 +228,7 @@ def test_a_start_value_the_fmu_cannot_take_is_a_problem(simulation: Path) -> Non
 
     [problem] = check_of(simulation).findings.problems
 
-    assert problem.startswith(f"{simulation}/modules/house/preferences.ini: start value U_wal")
+    assert problem.startswith(f"{simulation / 'modules' / 'house' / 'preferences.ini'}: start value U_wal")
 
 
 def test_a_start_values_section_is_a_problem(simulation: Path) -> None:
@@ -236,7 +237,7 @@ def test_a_start_values_section_is_a_problem(simulation: Path) -> None:
 
     [problem] = check_of(simulation).findings.problems
 
-    assert problem.startswith(f"{simulation}/modules/house/preferences.ini has a [start_values] section.")
+    assert problem.startswith(f"{simulation / 'modules' / 'house' / 'preferences.ini'} has a [start_values] section.")
 
 
 def test_a_start_value_of_an_input_connected_by_the_simulation_config_is_a_warning(simulation: Path) -> None:
@@ -251,7 +252,7 @@ def test_a_start_value_of_an_input_connected_by_the_simulation_config_is_a_warni
 
     assert check.findings.problems == []
     assert (
-        f"{simulation}/modules/house/preferences.ini: the start value of weatherBus_TDryBul has no effect. "
+        f"{simulation / 'modules' / 'house' / 'preferences.ini'}: the start value of weatherBus_TDryBul has no effect. "
         + "The simulation config connects this input."
     ) in check.findings.warnings
 
@@ -261,7 +262,7 @@ def test_a_misspelled_database_key_is_suggested_for_postgres_results(simulation:
 
     [problem] = check_of(simulation, "--database-type", "postgres").findings.problems
 
-    assert problem.startswith(f"{simulation}/server/preferences.ini")
+    assert problem.startswith(f"{simulation / 'server' / 'preferences.ini'}")
     assert problem.endswith("Did you mean username instead of usrname?")
 
 
@@ -280,7 +281,7 @@ def test_a_misspelled_class_of_a_python_model_is_a_problem_of_its_ini_file(simul
 
     [problem] = check_of(simulation).findings.problems
 
-    assert problem.startswith(f"{room}/preferences.ini: ")
+    assert problem.startswith(f"{room / 'preferences.ini'}: ")
     assert "Rom" in problem
 
 
@@ -291,7 +292,7 @@ def test_a_python_model_that_imports_a_package_that_is_not_installed_is_a_proble
 
     [problem] = check_of(simulation).findings.problems
 
-    assert problem.startswith(f"{room}/preferences.ini: ")
+    assert problem.startswith(f"{room / 'preferences.ini'}: ")
     assert "gridmodels_not_installed" in problem
 
 
@@ -315,7 +316,7 @@ def test_a_pyro5_object_that_nothing_listens_on_is_a_warning(simulation: Path) -
 
     assert check.findings.problems == []
     assert (
-        f"{room}/preferences.ini: nothing listens on pyro_host localhost and pyro_port {port}. Start the Pyro5 object before the run. "
+        f"{room / 'preferences.ini'}: nothing listens on pyro_host localhost and pyro_port {port}. Start the Pyro5 object before the run. "
         + "If it runs already, set pyro_host and pyro_port to the address it listens on."
     ) in check.findings.warnings
 
@@ -327,8 +328,8 @@ def test_a_client_port_that_differs_from_the_server_port_is_only_a_warning(simul
 
     assert check.findings.problems == []
     assert (
-        f"{simulation}/modules/weather/preferences.ini: port in [server] is 1235, but {simulation}/server/preferences.ini has port 1234. "
-        + "That only matters for a client started manually."
+        f"{simulation / 'modules' / 'weather' / 'preferences.ini'}: port in [server] is 1235, "
+        + f"but {simulation / 'server' / 'preferences.ini'} has port 1234. That only matters for a client started manually."
     ) in check.findings.warnings
 
 
