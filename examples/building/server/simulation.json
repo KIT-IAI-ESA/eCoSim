@@ -8,7 +8,7 @@
           "name": "weatherBus_TDryBul",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "K",
           "description": "",
           "connected_to": [
             {
@@ -21,7 +21,7 @@
           "name": "weatherBus_HDifHor",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "W/m2",
           "description": "",
           "connected_to": [
             {
@@ -34,7 +34,7 @@
           "name": "weatherBus_HDirNor",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "W/m2",
           "description": "",
           "connected_to": [
             {
@@ -47,7 +47,7 @@
           "name": "weatherBus_HGloHor",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "W/m2",
           "description": "",
           "connected_to": [
             {
@@ -60,7 +60,7 @@
           "name": "weatherBus_alt",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "m",
           "description": "",
           "connected_to": [
             {
@@ -73,7 +73,7 @@
           "name": "weatherBus_cloTim",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "s",
           "description": "",
           "connected_to": [
             {
@@ -86,7 +86,7 @@
           "name": "weatherBus_lat",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "rad",
           "description": "",
           "connected_to": [
             {
@@ -99,7 +99,7 @@
           "name": "weatherBus_pAtm",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "Pa",
           "description": "",
           "connected_to": [
             {
@@ -125,7 +125,7 @@
           "name": "weatherBus_solTim",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "s",
           "description": "",
           "connected_to": [
             {
@@ -138,7 +138,7 @@
           "name": "weatherBus_solZen",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "rad",
           "description": "",
           "connected_to": [
             {
@@ -151,7 +151,7 @@
           "name": "occupancyBus_Qdot_sen_human",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "W",
           "description": "",
           "connected_to": [
             {
@@ -164,7 +164,7 @@
           "name": "occupancyBus_Qdot_lat_human",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "W",
           "description": "",
           "connected_to": [
             {
@@ -177,7 +177,7 @@
           "name": "occupancyBus_CO2_flow_human",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "kg/s",
           "description": "",
           "connected_to": [
             {
@@ -190,7 +190,7 @@
           "name": "occupancyBus_Pe_appliances",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "W",
           "description": "",
           "connected_to": [
             {
@@ -203,7 +203,7 @@
           "name": "occupancyBus_Qdot_appliances",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "W",
           "description": "",
           "connected_to": [
             {
@@ -216,7 +216,7 @@
           "name": "occupancyBus_m_airflow_RH",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "kg/s",
           "description": "",
           "connected_to": [
             {
@@ -229,7 +229,7 @@
           "name": "occupancyBus_m_waterflow_DHW",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "kg/s",
           "description": "",
           "connected_to": [
             {
@@ -242,35 +242,35 @@
           "name": "T_indoor",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "K",
           "description": ""
         },
         {
           "name": "Pe_gen",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "W",
           "description": ""
         },
         {
           "name": "Pe_load",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "W",
           "description": ""
         },
         {
           "name": "Pe_feed_to_grid",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "W",
           "description": ""
         },
         {
           "name": "CO2_emi",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "kg/s",
           "description": ""
         },
         {
@@ -290,21 +290,21 @@
           "name": "occupancyBus.Qdot_sen_human",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "W",
           "description": ""
         },
         {
           "name": "occupancyBus.Qdot_lat_human",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "W",
           "description": ""
         },
         {
           "name": "occupancyBus.CO2_flow_human",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "kg/s",
           "description": ""
         },
         {
@@ -345,77 +345,77 @@
           "name": "weatherBus.TDryBul",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "K",
           "description": ""
         },
         {
           "name": "weatherBus.HDifHor",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "W/m2",
           "description": ""
         },
         {
           "name": "weatherBus.HDirNor",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "W/m2",
           "description": ""
         },
         {
           "name": "weatherBus.HGloHor",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "W/m2",
           "description": ""
         },
         {
           "name": "weatherBus.alt",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "m",
           "description": ""
         },
         {
           "name": "weatherBus.cloTim",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "s",
           "description": ""
         },
         {
           "name": "weatherBus.lat",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "rad",
           "description": ""
         },
         {
           "name": "weatherBus.pAtm",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "Pa",
           "description": ""
         },
         {
           "name": "weatherBus.relHum",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "1",
           "description": ""
         },
         {
           "name": "weatherBus.solTim",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "s",
           "description": ""
         },
         {
           "name": "weatherBus.solZen",
           "type": "Output",
           "required": "false",
-          "unit": "",
+          "unit": "rad",
           "description": ""
         }
       ]

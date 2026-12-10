@@ -36,12 +36,12 @@ Simulated:   2023-01-01 00:00 to 2023-01-02 01:00 UTC
 Simulators:  house, occupancy, weather
 Columns:     24 outputs, 18 inputs are left out (add --inputs)
 
-Column                                         Minimum          Mean       Maximum
-house.T_indoor                                  291.14       293.752       295.001
-house.Pe_gen                                         0             0             0
-house.Pe_load                                 -485.435      -426.473      -182.925
+Column                                  Unit         Minimum          Mean       Maximum
+house.T_indoor                          K             291.14       293.752       295.001
+house.Pe_gen                            W                  0             0             0
+house.Pe_load                           W           -485.435      -426.473      -182.925
 ...
-weather.weatherBus.solZen                      1.25799       1.94552       2.68866
+weather.weatherBus.solZen               rad          1.25799       1.94552       2.68866
 
 Add --csv results.csv to write the table to a file.
 ```
