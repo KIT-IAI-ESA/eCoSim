@@ -409,10 +409,10 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cloudpickle", specifier = "==3.1.2" },
-    { name = "dask", extras = ["distributed"], specifier = "==2026.7.0" },
-    { name = "pydantic", specifier = "==2.13.4" },
-    { name = "websockets", specifier = "==16.0" },
+    { name = "cloudpickle", specifier = ">=3.1.2" },
+    { name = "dask", extras = ["distributed"], specifier = ">=2026.7.0" },
+    { name = "pydantic", specifier = ">=2.13.4,<3" },
+    { name = "websockets", specifier = ">=16.0,<17" },
 ]
 
 [package.metadata.requires-dev]

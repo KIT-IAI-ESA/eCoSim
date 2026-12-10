@@ -44,7 +44,7 @@ python-downloads = "automatic"
 ecosim-common = { path = "../ecosim-common", editable = true }
 
 [project.optional-dependencies]
-R2024b = ["matlabengine==24.2.1"]
+R2024b = ["matlabengine==24.2.*"]
 
 [dependency-groups]
 dev = [
