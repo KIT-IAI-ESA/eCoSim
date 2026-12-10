@@ -28,6 +28,7 @@ dependencies = [
     "ecosim-common==0.0.1",
     "sqlalchemy==2.0.51",
     "psycopg[binary]==3.3.4",
+    "websockets==16.0",
 ]
 
 [project.scripts]
