@@ -61,13 +61,15 @@ def main(passed_arguments: Sequence[str]) -> int:
     reason = _reason_not_to_start(options=options, simulation=simulation, run_options=run_options)
     if reason is not None:
         parser.error(reason)
-    run_directory = _run_directory(options=options, simulation=simulation)
-    if options.results is None and run_options.restore and not run_directory.path.exists():
+    given_or_earlier = _given_or_earlier_run_directory(options=options, simulation=simulation)
+    if options.results is None and run_options.restore and given_or_earlier is None:
         print(f"There is no earlier run in {simulation.results}. This is a new run.")
     checked = _check_and_print_findings(simulation=simulation, run_options=run_options, without_check=options.no_check)
     if checked is None:
         return ShutdownManager.FAILED_RUN_EXIT_CODE
     simulators, simulation_config = checked
+    # only a run that starts gets a folder
+    run_directory = given_or_earlier or RunDirectory.create_new_in(results=simulation.results, start=datetime.now())
     simulation_run = SimulationRun(
         simulation=simulation,
         run_options=run_options,
@@ -91,11 +93,10 @@ def _reason_not_to_start(options: argparse.Namespace, simulation: SimulationDire
     return None
 
 
-def _run_directory(options: argparse.Namespace, simulation: SimulationDirectory) -> RunDirectory:
+def _given_or_earlier_run_directory(options: argparse.Namespace, simulation: SimulationDirectory) -> RunDirectory | None:
     if options.results is not None:
         return RunDirectory(path=Path(options.results))
-    newest = RunDirectory.newest(results=simulation.results) if options.restore_simulation_run else None
-    return newest or RunDirectory.new_in(results=simulation.results, start=datetime.now())
+    return RunDirectory.newest(results=simulation.results) if options.restore_simulation_run else None
 
 
 def _check_and_print_findings(
