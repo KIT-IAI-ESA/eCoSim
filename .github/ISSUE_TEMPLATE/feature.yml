@@ -1,0 +1,12 @@
+name: Feature
+description: An idea or a wish
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need?
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What for?
