@@ -22,8 +22,8 @@ Twelve independent uv projects. Each has its own `pyproject.toml`, `uv.lock` and
 
 ## Dependency direction
 
-An arrow points from a subproject to one it depends on. Every subproject also depends on
-`ecosim-common`, which is left out of the diagram.
+An arrow points from a subproject to one it depends on, a dotted arrow to one that is an extra.
+Every subproject also depends on `ecosim-common`, which is left out of the diagram.
 
 ```mermaid
 flowchart TD
@@ -36,11 +36,12 @@ flowchart TD
   ecosim-cli --> fmu3
   ecosim-cli --> python
   ecosim-cli --> fmpy
+  ecosim-cli -.-> pyro
   hpc --> server[ecosim-server]
   hpc --> fmu2[ecosim-client-fmu-v2]
   hpc --> fmu3[ecosim-client-fmu-v3]
-  hpc --> matlab[ecosim-client-matlab]
-  hpc --> pyro[ecosim-client-pyro5]
+  hpc -.-> matlab[ecosim-client-matlab]
+  hpc -.-> pyro[ecosim-client-pyro5]
   hpc --> python
   hpc --> fmpy[ecosim-common-fmpy]
   fmu2 --> fmpy
@@ -49,9 +50,12 @@ flowchart TD
 
 - `ecosim-common` depends on no other subproject; everything else depends on it
 - the two FMU clients use `ecosim-common-fmpy`, and `ecosim-hpc` chooses the client of each simulator with its `client_type_of`
-- `ecosim-hpc` depends on the server *and* on every client package, because it imports their
+- `ecosim-hpc` depends on the server *and* on the client packages, because it imports their
   classes directly: `hpc_main_process` constructs the `Server`, and `ClientManager` starts the
   clients as tasks on the dask cluster
+- the MATLAB and the Pyro5 client are extras of `ecosim-hpc`, `ecosim-hpc[matlab]` and `ecosim-hpc[pyro5]`.
+  `ClientManager` imports them only for a model of that kind, so `ecosim-hpc` installs without MATLAB,
+  also on a Python newer than 3.12
 - `ecosim-cli` depends on the server and on the clients that need no extra setup. One install is enough for a local
   run. Its check reads the config files with the readers of the server and the clients
 - `integration-tests` depends on all of them, which is why it is excluded from `dev/run_unit_tests.py`

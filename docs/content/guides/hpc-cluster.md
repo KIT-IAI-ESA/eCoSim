@@ -38,6 +38,9 @@ A simulator's folder in `modules/` has one model. `ecosim-hpc` chooses the clien
 
 Two FMUs or model files of different kinds in one folder stop the job before any client starts.
 
+The MATLAB and the Pyro5 client are extras of `ecosim-hpc`: `ecosim-hpc[matlab]` and `ecosim-hpc[pyro5]`.
+The `examples` project installs both. Without the extra, the job stops with an error that names it.
+
 ## Try it on your own computer
 
 `local-run-hpc.sh` runs the example with `ecosim-hpc` on one machine. It needs neither SLURM, MPI nor
