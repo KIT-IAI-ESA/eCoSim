@@ -115,8 +115,9 @@ results are. The `--database` options override it, as for `ecosim-server`. Here 
 `ecosim run` needs before them. For a server you started manually, pass its server config and the `--database`
 options of its run. The password comes from the server config, `PGPASSWORD` or a password file.
 
-PostgreSQL stores the names in lower case. Without `--simulation-config` the columns are named like
-`house.t_indoor`. The times are in UTC.
+PostgreSQL stores the names in lower case and the times without a time zone. Without `--simulation-config` the
+columns are named like `house.t_indoor` and the times are in UTC. With it the times have the time zone of its
+`start_date`, like in the result files.
 
 On an HPC cluster, read the results while the PostgreSQL server of the job runs, see
 [HPC cluster](hpc-cluster.md#look-at-the-results).

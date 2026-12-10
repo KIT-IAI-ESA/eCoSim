@@ -20,7 +20,7 @@ class ResultTable:
     """Contains the results of a run, one row per step and one column per interface."""
 
     columns: tuple[ResultColumn, ...]
-    # the end of each step, in UTC from PostgreSQL
+    # the end of each step, in UTC from PostgreSQL without simulation.json
     simulation_times: tuple[datetime, ...]
     rows: tuple[tuple[ColumnValue, ...], ...]
     state: SimulationState | None

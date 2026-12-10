@@ -68,6 +68,18 @@ def test_all_gives_every_measurement_in_utc_for_the_night_the_clocks_go_back(pla
     assert [entry.timestamp.isoformat() for entry in repository.all()] == [time.isoformat() for time in times]
 
 
+def test_all_gives_the_times_in_the_time_zone_of_the_start_date(plain_cluster: PostgresTestCluster) -> None:
+    simulator = generate_client_simulator_config(simulator_name="start_date_time_zone_test", interfaces=[("T_room", InterfaceType.OUTPUT)])
+    start_date = datetime(year=2023, month=1, day=1, tzinfo=timezone(timedelta(hours=5)))
+    config = replace(generate_simulation_config(clients=[simulator], step_size_in_ms=900_000), start_date=start_date)
+    server_config = _server_config_of_a_database_with_berlin_time(cluster=plain_cluster)
+    repository = RepositoriesDB.create(server_config=server_config, simulation_config=config).measurement_repository(client_id=simulator.client_id)
+
+    repository.add(entries=[MeasurementEntry(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=config.date_time_for_step(0))])
+
+    assert [entry.timestamp.isoformat() for entry in repository.all()] == ["2023-01-01T00:15:00+05:00"]
+
+
 def test_a_restore_replays_every_step_of_the_night_the_clocks_go_back(plain_cluster: PostgresTestCluster) -> None:
     simulator = generate_client_simulator_config(simulator_name="clocks_go_back_restore_test", interfaces=[("T_room", InterfaceType.OUTPUT)])
     # the steps 1 and 2 end at 00:00 and 01:00 UTC, in Berlin both at 02:00

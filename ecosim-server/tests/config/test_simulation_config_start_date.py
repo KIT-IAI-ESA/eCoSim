@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from ecosim_server.config.simulation_config import SimulationConfig
+from ecosim_server.config.simulation_config_keys import DEFAULT_START_DATE
 
 
 def _load(tmp_path: Path, start_date: str) -> SimulationConfig:
@@ -30,3 +31,17 @@ def test_a_start_date_with_an_offset_is_accepted(tmp_path: Path) -> None:
     expected = datetime(year=2024, month=3, day=17, hour=13, minute=59, second=7, tzinfo=timezone(timedelta(hours=1)))
 
     assert _load(tmp_path, start_date="2024-03-17T13:59:07+01:00").start_date == expected
+
+
+def test_the_start_date_of_a_file_keeps_its_offset(tmp_path: Path) -> None:
+    file = tmp_path / "simulation.json"
+    file.write_text(json.dumps({"simulators": [], "setup": {"start_date": "2024-03-17T13:59:07+05:00"}}))
+
+    assert SimulationConfig.start_date_of_file(file).isoformat() == "2024-03-17T13:59:07+05:00"
+
+
+def test_the_start_date_of_a_file_without_one_is_the_default(tmp_path: Path) -> None:
+    file = tmp_path / "simulation.json"
+    file.write_text(json.dumps({"simulators": []}))
+
+    assert SimulationConfig.start_date_of_file(file) == datetime.fromisoformat(DEFAULT_START_DATE)

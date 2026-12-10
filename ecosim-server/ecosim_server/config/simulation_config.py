@@ -114,6 +114,11 @@ class SimulationConfig:
         return SimulationConfig._load_all_clients(config)
 
     @staticmethod
+    def start_date_of_file(simulation_config_file: Path) -> datetime:
+        setup = SimulationConfig._load_config(simulation_config_file).get("setup", {})
+        return SimulationConfig._parse_start_date(setup.get("start_date", DEFAULT_START_DATE))
+
+    @staticmethod
     def _load_all_clients(server_config: dict[str, Any]) -> List[ClientSimulatorConfig]:
         clients: List[ClientSimulatorConfig] = []
         for block in server_config["simulators"]:
