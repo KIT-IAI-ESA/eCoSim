@@ -535,8 +535,12 @@ dependencies = [
     { name = "ecosim-common" },
     { name = "ecosim-hpc" },
     { name = "ecosim-server" },
-    { name = "mypy" },
     { name = "websockets" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
 ]
 
 [package.metadata]
@@ -547,9 +551,11 @@ requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "ecosim-hpc", editable = "../ecosim-hpc" },
     { name = "ecosim-server", editable = "../ecosim-server" },
-    { name = "mypy", specifier = "==2.3.0" },
     { name = "websockets", specifier = "==16.0" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "mypy", specifier = "==2.3.0" }]
 
 [[package]]
 name = "fastjsonschema"
