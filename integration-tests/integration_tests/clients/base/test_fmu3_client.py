@@ -1,7 +1,6 @@
 from pathlib import Path
 from typing import override
 
-import pytest
 from ecosim_client_fmu_v3.fmu3_client import FMU3Client
 from ecosim_common.client.config.client_config import ClientConfigOverride
 from ecosim_common.client.simulator_client import SimulatorClient
@@ -29,7 +28,7 @@ class TestFMU3ClientBase(ClientBaseTest):
 
     @override
     def assert_outputs(self, passed_seconds: float, outputs: dict[str, InterfaceValue]) -> None:
-        assert outputs == {"y": pytest.approx(state_space_outputs(int(passed_seconds), _INPUT_FACTORS))}
+        assert outputs == {"y": state_space_outputs(int(passed_seconds), _INPUT_FACTORS)}
 
     @override
     def assert_resources_released(self, client: SimulatorClient) -> None:
