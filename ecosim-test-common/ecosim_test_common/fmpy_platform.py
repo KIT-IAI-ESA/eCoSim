@@ -25,6 +25,9 @@ class FMPyPlatform:
     platform_tuple: str = fmpy.platform_tuple
     shared_library_extension: str = fmpy.sharedLibraryExtension
 
+    def is_apple_processor(self) -> bool:
+        return self.platform_tuple == "aarch64-darwin"
+
     def loads_binary_of(self, fmu_file: Path) -> bool:
         model_description = fmpy.read_model_description(str(fmu_file), validate=False)
         if model_description.fmiVersion.startswith("3."):

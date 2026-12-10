@@ -1,6 +1,5 @@
 from pathlib import Path
 
-import pytest
 from ecosim_client_fmu_v3.fmu3_client import FMU3Client
 from ecosim_common.client.config.client_config import ClientConfigOverride
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
@@ -41,5 +40,4 @@ def test_array_input_of_an_fmu_receives_a_list_start_value_and_delayed_lists(com
     measurement_repository = server.measurement_repository(client_id=fmu3_client.client_id)
     if not isinstance(measurement_repository, MeasurementRepositoryInMemory):
         raise RuntimeError("You can only use in memory DBs")
-    expected_outputs = [pytest.approx(state_space_outputs(second=second, factors=factors)) for second in range(1, 5)]
-    assert measurement_repository.values_by_step(interface="y") == expected_outputs
+    assert measurement_repository.values_by_step(interface="y") == [state_space_outputs(second=second, factors=factors) for second in range(1, 5)]

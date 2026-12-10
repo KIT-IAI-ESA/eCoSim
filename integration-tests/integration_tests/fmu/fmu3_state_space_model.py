@@ -8,10 +8,16 @@ The FMU integrates with forward Euler at a fixed solver step of 1 ms. Its 'doSte
 that would pass the communication point, comparing times with 'isClose' (relative tolerance 1e-5) - from 100 s on that
 tolerance is larger than a solver step, so the FMU does one extra solver step per communication step.
 
+The binary for Apple processors does the multiplication and the addition of a solver step with one rounding (a fused
+multiply-add), so its last digits differ, and the model does the same for it.
+
 The tests feed u = factor * t at every communication point t (whole seconds), held for the step that ends there.
 """
 
+from fractions import Fraction
 from functools import cache
+
+from ecosim_test_common.fmpy_platform import FMPyPlatform
 
 _SOLVER_STEP = 1e-3
 _EPSILON = 1e-5
@@ -25,6 +31,12 @@ def _passes(next_solver_time: float, communication_point: float) -> bool:
     return next_solver_time > communication_point and not _is_close(next_solver_time, communication_point)
 
 
+def _after_solver_step(x: float, u: float) -> float:
+    if FMPyPlatform().is_apple_processor():
+        return float(Fraction(x) + Fraction(_SOLVER_STEP) * Fraction(x + u))
+    return x + _SOLVER_STEP * (x + u)
+
+
 @cache
 def _state_at(second: int, factor: float) -> tuple[float, int]:
     """The state x and the number of solver steps done when the communication point 'second' is reached."""
@@ -32,7 +44,7 @@ def _state_at(second: int, factor: float) -> tuple[float, int]:
         return 0.0, 0
     x, solver_steps = _state_at(second - 1, factor)
     while not _passes(solver_steps * _SOLVER_STEP + _SOLVER_STEP, second):
-        x += _SOLVER_STEP * (x + factor * second)
+        x = _after_solver_step(x=x, u=factor * second)
         solver_steps += 1
     return x, solver_steps
 
