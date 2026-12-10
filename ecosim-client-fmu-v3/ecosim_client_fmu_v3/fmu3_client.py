@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import shutil
 from dataclasses import dataclass
-from typing import List
+from typing import List, override
 
 import fmpy
 from ecosim_common.client.config.client_config import ClientConfigOverride, SimpleClientConfig
@@ -13,7 +13,6 @@ from ecosim_common.communication.data.server_interface_settings import ServerInt
 from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.tech.one_line_errors import one_line_message
 from ecosim_common_fmpy.config.fmu_base_config import FMUBaseConfig
-from typing_extensions import override
 
 from ecosim_client_fmu_v3.fmu3_simulator_config import FMU3SimulatorConfig
 from ecosim_client_fmu_v3.fmu3_variable_type import FMU3VariableType

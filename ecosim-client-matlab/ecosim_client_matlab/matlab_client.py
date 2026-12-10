@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import io
 from dataclasses import dataclass, field
-from typing import Callable
+from typing import Callable, override
 
 from ecosim_common.client.config.client_config import ClientConfigOverride, SimpleClientConfig
 from ecosim_common.client.simulator_client import SimulatorClient
 from ecosim_common.communication.data.protocol_interface_value import FloatMatrix, InterfaceValue
 from ecosim_common.config.config_parser import ConfigParser
-from typing_extensions import override
 
 from ecosim_client_matlab.matlab_config import MatlabConfig
 from ecosim_client_matlab.matlab_engine import MatlabEngine, MatlabScript, start_matlab
