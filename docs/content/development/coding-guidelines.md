@@ -18,6 +18,8 @@ More conventions, with examples from the code: [Development tips](tips.md).
 
 ## Size
 
+As a rule of thumb:
+
 - methods ≤ 10 lines, but don't extract only 2 lines into a new method
 - classes ≤ 150 lines, but don't create a class for ≤ 10 lines
 - files ≤ 150 lines; split large modules into focused ones

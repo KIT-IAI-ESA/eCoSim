@@ -67,6 +67,8 @@ The Python modules are internal and can change: the supported way to use eCoSim 
 The one exception is `ecosim_server.results`. It reads the results of a run as one table. Scripts of users call
 `read_file_results`, `read_database_results`, `ResultTable` and `ResultColumn`. Keep these names.
 
+`ESP` in names such as `ESPChannel`, `ESPLogger` and `ESPQueue` stands for eCoSimPy.
+
 ### `ecosim_common`
 
 | Package | Contains |
