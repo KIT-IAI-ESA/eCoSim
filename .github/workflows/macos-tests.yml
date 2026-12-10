@@ -41,7 +41,7 @@ jobs:
           cache-suffix: ${{ matrix.project }}-py${{ env.UV_PYTHON }}
       - name: Sync
         working-directory: ${{ matrix.project }}
-        run: uv sync --locked --extra dev
+        run: uv sync --locked
       - name: Put PostgreSQL on the path for the database tests
         if: matrix.project == 'ecosim-server'
         run: |
