@@ -205,7 +205,7 @@ ecosim results --server-config building/server/preferences.ini --database-schema
 | Option | Required | Default | Description |
 | --- | --- | --- | --- |
 | `--server-config FILE` |  |  | The server config of the run, instead of FOLDER. Its [database] section says where the results are. |
-| `--database-type {postgres,file}` |  |  | Where the results go. Overrides type in the [database] section of the config file. If neither sets it, postgres. |
+| `--database-type {postgres,file}` |  |  | Where the results are. Overrides type in the [database] section of the config file. If neither sets it, postgres. |
 | `--database-host HOST` |  |  | The host of the PostgreSQL server. Overrides server in the [database] section of the config file. |
 | `--database-port PORT` |  |  | The port of the PostgreSQL server. Overrides port in the [database] section of the config file. |
 | `--database-user USER` |  |  | The PostgreSQL user. Overrides username in the [database] section of the config file. |

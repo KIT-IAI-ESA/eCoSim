@@ -21,18 +21,26 @@ from ecosim.simulation_options import server_parameter
 
 RESULTS_IN_POSTGRES = "results in PostgreSQL"
 
-DATABASE_OVERWRITE_PARAMETERS = tuple(
-    dataclasses.replace(server_parameter(name=name), group=RESULTS_IN_POSTGRES)
-    for name in (
-        "database-type",
-        "database-host",
-        "database-port",
-        "database-user",
-        "database-user-password",
-        "database-name",
-        "database-schema",
-        "database-ssl",
-    )
+DATABASE_OVERWRITE_PARAMETERS = (
+    # the text of ecosim-server says where the results go, this command reads them
+    dataclasses.replace(
+        server_parameter(name="database-type"),
+        group=RESULTS_IN_POSTGRES,
+        help_text="Where the results are. Overrides type in the [database] section of the config file. "
+        + f"If neither sets it, {DatabaseType.POSTGRES.serialized}.",
+    ),
+    *(
+        dataclasses.replace(server_parameter(name=name), group=RESULTS_IN_POSTGRES)
+        for name in (
+            "database-host",
+            "database-port",
+            "database-user",
+            "database-user-password",
+            "database-name",
+            "database-schema",
+            "database-ssl",
+        )
+    ),
 )
 
 
