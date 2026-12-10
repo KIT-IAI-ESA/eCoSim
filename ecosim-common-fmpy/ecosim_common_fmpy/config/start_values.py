@@ -53,6 +53,10 @@ class StartValues:
         results = StartValues._start_values_or_problems(texts=texts, model_description=model_description, input_names=input_names)
         return [f"{name}: {result}" for name, result in results.items() if isinstance(result, str)]
 
+    @staticmethod
+    def settable_variables(model_description: ModelDescription, input_names: list[str]) -> list[ModelVariable]:
+        return [variable for variable in model_description.modelVariables if StartValue.can_be_set(variable=variable, input_names=input_names)]
+
     def set_on(self, fmu_instance: Any) -> None:
         for start_value in self.values:
             start_value.set_on(fmu_instance)
