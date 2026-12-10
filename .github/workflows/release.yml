@@ -115,3 +115,12 @@ jobs:
         run: >-
           gh release create "v$VERSION" dist/* examples/building.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
           --title "eCoSim $VERSION" --generate-notes
+
+  images:
+    needs: publish
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/release-images.yml
+    with:
+      version: ${{ inputs.version }}

@@ -1,0 +1,63 @@
+name: release images
+
+# Builds the container images of dev/docker/compose.yaml from a released tag and pushes them to ghcr.io,
+# with the version and as latest. release.yml starts it after a release, and it can be started by hand
+# with a version. On a pull request that changes the Docker files it only builds them.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The released version, e.g. 1.0.0"
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - dev/docker/**
+      - .github/workflows/release-images.yml
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # without the MATLAB client, its image has no MATLAB inside
+        image:
+          - ecosim-server
+          - ecosim-client-fmu-v2
+          - ecosim-client-fmu-v3
+          - ecosim-client-pyro5
+          - ecosim-client-python
+          - ecosim
+    env:
+      VERSION: ${{ inputs.version }}
+      PUBLISHED_IMAGE: ghcr.io/kit-iai-esa/${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # the released commit, a pull request builds its own commit
+          ref: ${{ inputs.version && format('v{0}', inputs.version) || '' }}
+      - name: Build
+        run: docker compose --file dev/docker/compose.yaml build ${{ matrix.image }}
+      - name: Push the image with the version and as latest
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for tag in "$VERSION" latest; do
+            docker tag "localhost/${{ matrix.image }}:latest" "$PUBLISHED_IMAGE:$tag"
+            docker push "$PUBLISHED_IMAGE:$tag"
+          done
