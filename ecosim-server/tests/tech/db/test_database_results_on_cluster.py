@@ -31,19 +31,6 @@ def write_database(stored_run: StoredRun, server_config: ServerConfig, steps: in
     restored.simulation_state_repository.update(SimulationState.FINISHED)
 
 
-def write_first_step(start_date: str, simulator_name: str, server_config: ServerConfig, directory: Path) -> Path:
-    """Writes the step to the database and to files, returns the simulation config file."""
-    file = directory / "simulation.json"
-    simulator = create_simulator(simulator_name, create_output("T_room"))
-    file.write_text(json.dumps({"simulators": [simulator], "logical_delays": [], "setup": {"delta_t": 900_000, "start_date": start_date}}))
-    simulation_config = SimulationConfig.of_config_file_and_params(simulation_config_file=file, steps=1)
-    entry = MeasurementEntry(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=simulation_config.date_time_for_step(step=0))
-    repositories = RepositoriesDB.create(server_config=server_config, simulation_config=simulation_config)
-    repositories.measurement_repository(client_id=simulation_config.client_ids()[0]).add(entries=[entry])
-    StoredRun.file_repository(directory=directory, simulator_name=simulator_name).add(entries=[entry])
-    return file
-
-
 def test_the_database_gives_the_same_table_as_the_files(plain_cluster: PostgresTestCluster, tmp_path: Path) -> None:
     stored_run = StoredRun.in_directory(directory=tmp_path, weather="weather_same_table", house="house_same_table")
     server_config = plain_cluster.server_config(database_name=f"test_{uuid4().hex}")
@@ -55,45 +42,38 @@ def test_the_database_gives_the_same_table_as_the_files(plain_cluster: PostgresT
     assert from_database == read_file_results(directory=tmp_path, include_inputs=True)
 
 
-def test_the_times_come_in_utc_whatever_time_zone_the_database_has(plain_cluster: PostgresTestCluster, tmp_path: Path) -> None:
+def test_without_simulation_json_the_times_come_in_utc_whatever_time_zone_the_database_has(
+    plain_cluster: PostgresTestCluster,
+    tmp_path: Path,
+) -> None:
     stored_run = StoredRun.in_directory(directory=tmp_path, weather="weather_utc", house="house_utc")
     database_name = f"test_{uuid4().hex}"
     server_config = plain_cluster.server_config(database_name=database_name)
     write_database(stored_run=stored_run, server_config=server_config, steps=1)
     plain_cluster.execute(sql.SQL("ALTER DATABASE {} SET timezone TO 'Europe/Berlin'").format(sql.Identifier(database_name)))
 
-    table = read_database_results(database=server_config.database, simulation_config=stored_run.simulation_config_file)
+    table = read_database_results(database=server_config.database)
 
     assert [time.isoformat() for time in table.simulation_times] == [StoredRun.time_of(step=0).isoformat()]
 
 
 def test_the_times_have_the_time_zone_of_the_start_date_like_in_the_files(plain_cluster: PostgresTestCluster, tmp_path: Path) -> None:
     server_config = plain_cluster.server_config(database_name=f"test_{uuid4().hex}")
-    simulation_config_file = write_first_step(
-        start_date="2023-01-01T00:00:00+05:00",
-        simulator_name="house_ahead_of_utc",
-        server_config=server_config,
-        directory=tmp_path,
-    )
+    simulator_name = "house_ahead_of_utc"
+    simulation_config_file = tmp_path / "simulation.json"
+    setup = {"delta_t": 900_000, "start_date": "2023-01-01T00:00:00+05:00"}
+    simulator = create_simulator(simulator_name, create_output("T_room"))
+    simulation_config_file.write_text(json.dumps({"simulators": [simulator], "logical_delays": [], "setup": setup}))
+    simulation_config = SimulationConfig.of_config_file_and_params(simulation_config_file=simulation_config_file, steps=1)
+    entry = MeasurementEntry(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=simulation_config.date_time_for_step(step=0))
+    repositories = RepositoriesDB.create(server_config=server_config, simulation_config=simulation_config)
+    repositories.measurement_repository(client_id=simulation_config.client_ids()[0]).add(entries=[entry])
+    StoredRun.file_repository(directory=tmp_path, simulator_name=simulator_name).add(entries=[entry])
 
     from_database = read_database_results(database=server_config.database, simulation_config=simulation_config_file)
 
     assert [time.isoformat() for time in from_database.simulation_times] == ["2023-01-01T00:15:00+05:00"]
     assert [time.isoformat() for time in read_file_results(directory=tmp_path).simulation_times] == ["2023-01-01T00:15:00+05:00"]
-
-
-def test_without_simulation_json_the_times_come_in_utc(plain_cluster: PostgresTestCluster, tmp_path: Path) -> None:
-    server_config = plain_cluster.server_config(database_name=f"test_{uuid4().hex}")
-    write_first_step(
-        start_date="2023-01-01T00:00:00+05:00",
-        simulator_name="house_without_simulation_json",
-        server_config=server_config,
-        directory=tmp_path,
-    )
-
-    table = read_database_results(database=server_config.database)
-
-    assert [time.isoformat() for time in table.simulation_times] == ["2022-12-31T19:15:00+00:00"]
 
 
 def test_without_simulation_json_the_names_are_in_lower_case_and_the_inputs_still_known(

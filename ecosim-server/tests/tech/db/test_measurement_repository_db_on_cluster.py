@@ -55,7 +55,7 @@ def test_measurements_added_together_are_stored_in_one_transaction(plain_cluster
     ]
 
 
-def test_all_gives_every_measurement_in_utc_for_the_night_the_clocks_go_back(plain_cluster: PostgresTestCluster) -> None:
+def test_all_gives_every_measurement_of_the_night_the_clocks_go_back(plain_cluster: PostgresTestCluster) -> None:
     simulator = generate_client_simulator_config(simulator_name="clocks_go_back_test", interfaces=[("T_room", InterfaceType.OUTPUT)])
     server_config = _server_config_of_a_database_with_berlin_time(cluster=plain_cluster)
     repositories = RepositoriesDB.create(server_config=server_config, simulation_config=generate_simulation_config(clients=[simulator]))
