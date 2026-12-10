@@ -80,6 +80,13 @@ class SimulationDirectory:
         return f"{self.name} has modules/ and Modules/. Move the folders in Modules/ into modules/."
 
 
+def ensure_the_directory_is_new(simulation: SimulationDirectory) -> None:
+    if simulation.path.is_file():
+        raise ValueError(f"{simulation.path} is a file. Use the name of a new folder for the simulation.")
+    if simulation.path.is_dir() and any(simulation.path.iterdir()):
+        raise ValueError(f"{simulation.path} already exists and is not empty. Choose a new folder, or delete this one first.")
+
+
 def missing_directory_message(directory: Path) -> str:
     return f"the folder {directory} does not exist.{did_you_mean(name=directory.name, known_names=_directories_next_to(path=directory))}"
 
