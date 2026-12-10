@@ -21,8 +21,8 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "dask[distributed]==2026.7.0",
-    "dask-mpi==2026.3.0",
+    "dask[distributed]>=2026.7.0",
+    "dask-mpi>=2026.3.0",
     "ecosim-client-fmu-v2==0.0.1",
     "ecosim-client-fmu-v3==0.0.1",
     "ecosim-client-matlab==0.0.1",

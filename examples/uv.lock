@@ -238,7 +238,7 @@ requires-dist = [
     { name = "ecosim-common-fmpy", editable = "../ecosim-common-fmpy" },
     { name = "ecosim-server", editable = "../ecosim-server" },
     { name = "ecosim-server", extras = ["pandas"], marker = "extra == 'pandas'", editable = "../ecosim-server" },
-    { name = "fmpy", specifier = "==0.3.30" },
+    { name = "fmpy", specifier = ">=0.3.30,<0.4" },
 ]
 provides-extras = ["pyro5", "pandas"]
 
@@ -266,7 +266,7 @@ dependencies = [
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "ecosim-common-fmpy", editable = "../ecosim-common-fmpy" },
-    { name = "fmpy", specifier = "==0.3.30" },
+    { name = "fmpy", specifier = ">=0.3.30,<0.4" },
 ]
 
 [package.metadata.requires-dev]
@@ -294,7 +294,7 @@ dependencies = [
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "ecosim-common-fmpy", editable = "../ecosim-common-fmpy" },
-    { name = "fmpy", specifier = "==0.3.30" },
+    { name = "fmpy", specifier = ">=0.3.30,<0.4" },
 ]
 
 [package.metadata.requires-dev]
@@ -319,7 +319,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
-    { name = "matlabengine", marker = "extra == 'r2024b'", specifier = "==24.2.1" },
+    { name = "matlabengine", marker = "extra == 'r2024b'", specifier = "==24.2.*" },
 ]
 provides-extras = ["r2024b"]
 
@@ -346,7 +346,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
-    { name = "pyro5", specifier = "==5.15" },
+    { name = "pyro5", specifier = ">=5.15" },
 ]
 
 [package.metadata.requires-dev]
@@ -393,10 +393,10 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cloudpickle", specifier = "==3.1.2" },
-    { name = "dask", extras = ["distributed"], specifier = "==2026.7.0" },
-    { name = "pydantic", specifier = "==2.13.4" },
-    { name = "websockets", specifier = "==16.0" },
+    { name = "cloudpickle", specifier = ">=3.1.2" },
+    { name = "dask", extras = ["distributed"], specifier = ">=2026.7.0" },
+    { name = "pydantic", specifier = ">=2.13.4,<3" },
+    { name = "websockets", specifier = ">=16.0,<17" },
 ]
 
 [package.metadata.requires-dev]
@@ -425,7 +425,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
-    { name = "fmpy", specifier = "==0.3.30" },
+    { name = "fmpy", specifier = ">=0.3.30,<0.4" },
     { name = "lxml", specifier = ">=6.1.0" },
 ]
 
@@ -462,8 +462,8 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dask", extras = ["distributed"], specifier = "==2026.7.0" },
-    { name = "dask-mpi", specifier = "==2026.3.0" },
+    { name = "dask", extras = ["distributed"], specifier = ">=2026.7.0" },
+    { name = "dask-mpi", specifier = ">=2026.3.0" },
     { name = "ecosim-client-fmu-v2", editable = "../ecosim-client-fmu-v2" },
     { name = "ecosim-client-fmu-v3", editable = "../ecosim-client-fmu-v3" },
     { name = "ecosim-client-matlab", editable = "../ecosim-client-matlab" },
@@ -504,10 +504,10 @@ pandas = [
 [package.metadata]
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
-    { name = "pandas", marker = "extra == 'pandas'", specifier = "==2.3.3" },
-    { name = "psycopg", extras = ["binary"], specifier = "==3.3.4" },
-    { name = "sqlalchemy", specifier = "==2.0.51" },
-    { name = "websockets", specifier = "==16.0" },
+    { name = "pandas", marker = "extra == 'pandas'", specifier = ">=2.3.3" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.4,<4" },
+    { name = "sqlalchemy", specifier = ">=2.0.51,<3" },
+    { name = "websockets", specifier = ">=16.0,<17" },
 ]
 provides-extras = ["pandas"]
 

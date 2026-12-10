@@ -26,7 +26,7 @@ classifiers = [
 ]
 dependencies = [
     "ecosim-common==0.0.1",
-    "Pyro5==5.15",
+    "Pyro5>=5.15",
 ]
 
 [project.scripts]

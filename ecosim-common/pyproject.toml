@@ -26,10 +26,10 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "pydantic==2.13.4",
-    "websockets==16.0",
-    "dask[distributed]==2026.7.0",
-    "cloudpickle==3.1.2",
+    "pydantic>=2.13.4,<3",
+    "websockets>=16.0,<17",
+    "dask[distributed]>=2026.7.0",
+    "cloudpickle>=3.1.2",
 ]
 
 [tool.setuptools.package-data]

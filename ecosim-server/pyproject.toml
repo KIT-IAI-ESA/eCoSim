@@ -26,9 +26,9 @@ classifiers = [
 ]
 dependencies = [
     "ecosim-common==0.0.1",
-    "sqlalchemy==2.0.51",
-    "psycopg[binary]==3.3.4",
-    "websockets==16.0",
+    "sqlalchemy>=2.0.51,<3",
+    "psycopg[binary]>=3.3.4,<4",
+    "websockets>=16.0,<17",
 ]
 
 [project.scripts]
@@ -46,7 +46,7 @@ ecosim-test-common = { path = "../ecosim-test-common", editable = true }
 
 [project.optional-dependencies]
 pandas = [
-    "pandas==2.3.3",
+    "pandas>=2.3.3",
 ]
 
 [dependency-groups]

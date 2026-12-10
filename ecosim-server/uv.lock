@@ -378,10 +378,10 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cloudpickle", specifier = "==3.1.2" },
-    { name = "dask", extras = ["distributed"], specifier = "==2026.7.0" },
-    { name = "pydantic", specifier = "==2.13.4" },
-    { name = "websockets", specifier = "==16.0" },
+    { name = "cloudpickle", specifier = ">=3.1.2" },
+    { name = "dask", extras = ["distributed"], specifier = ">=2026.7.0" },
+    { name = "pydantic", specifier = ">=2.13.4,<3" },
+    { name = "websockets", specifier = ">=16.0,<17" },
 ]
 
 [package.metadata.requires-dev]
@@ -429,10 +429,10 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
-    { name = "pandas", marker = "extra == 'pandas'", specifier = "==2.3.3" },
-    { name = "psycopg", extras = ["binary"], specifier = "==3.3.4" },
-    { name = "sqlalchemy", specifier = "==2.0.51" },
-    { name = "websockets", specifier = "==16.0" },
+    { name = "pandas", marker = "extra == 'pandas'", specifier = ">=2.3.3" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.4,<4" },
+    { name = "sqlalchemy", specifier = ">=2.0.51,<3" },
+    { name = "websockets", specifier = ">=16.0,<17" },
 ]
 provides-extras = ["pandas"]
 
