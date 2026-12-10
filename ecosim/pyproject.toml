@@ -25,6 +25,11 @@ dependencies = [
     "ecosim-cli==0.0.1",
 ]
 
+# the extras of ecosim-cli under the same names
+[project.optional-dependencies]
+pyro5 = ["ecosim-cli[pyro5]==0.0.1"]
+pandas = ["ecosim-cli[pandas]==0.0.1"]
+
 [project.urls]
 Documentation = "https://ecosim.easimov.com/docs"
 Source = "https://github.com/KIT-IAI-ESA/eCoSim"

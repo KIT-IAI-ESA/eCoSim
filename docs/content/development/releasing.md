@@ -69,7 +69,8 @@ The tag is created last, so until the packages are on PyPI, the version counts a
 `ecosim-common`, `ecosim-common-fmpy`, `ecosim-server`, `ecosim-client-fmu-v2`, `ecosim-client-fmu-v3`,
 `ecosim-client-matlab`, `ecosim-client-pyro5`, `ecosim-client-python`, `ecosim-cli`, `ecosim-hpc` and `ecosim`.
 
-`ecosim` has no code. It only depends on `ecosim-cli` in the same version, so that `pip install ecosim` works.
+`ecosim` has no code. It depends on `ecosim-cli` in the same version and passes on its extras, so that
+`pip install ecosim` works.
 
 `ecosim-test-common`, `integration-tests` and `examples` are not published. A new package is only
 published once it is in `PACKAGES` and has a trusted publisher on PyPI, see
