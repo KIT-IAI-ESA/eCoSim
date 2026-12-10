@@ -71,6 +71,16 @@ class Atomic(Generic[T]):
             self._value = self._value - difference
             return self._value
 
+    def set(self, value: T) -> None:
+        """
+        Sets to the new value.
+
+        Args:
+            value: The new value.
+        """
+        with self._lock:
+            self._value = value
+
     @property
     def value(self) -> T:
         """
