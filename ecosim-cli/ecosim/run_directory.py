@@ -15,12 +15,21 @@ class RunDirectory:
     path: Path
 
     @staticmethod
-    def new_in(results: Path, start: datetime) -> RunDirectory:
+    def create_new_in(results: Path, start: datetime) -> RunDirectory:
         name = f"{start:%Y-%m-%d_%H-%M-%S}"
         path, number = results / name, 2
-        while path.exists():
+        # creating the folder takes the name, so two runs started in the same second get a folder each
+        while not RunDirectory._has_created(path=path):
             path, number = results / f"{name}_{number}", number + 1
         return RunDirectory(path=path)
+
+    @staticmethod
+    def _has_created(path: Path) -> bool:
+        try:
+            path.mkdir(parents=True)
+        except FileExistsError:
+            return False
+        return True
 
     @staticmethod
     def newest(results: Path) -> RunDirectory | None:

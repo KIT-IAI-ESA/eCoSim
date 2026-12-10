@@ -8,14 +8,21 @@ START = datetime(year=2026, month=11, day=16, hour=9, minute=30, second=12)
 
 
 def test_every_run_gets_a_new_directory_named_after_its_start_time(tmp_path: Path) -> None:
-    assert RunDirectory.new_in(results=tmp_path, start=START).path == tmp_path / "2026-11-16_09-30-12"
+    assert RunDirectory.create_new_in(results=tmp_path, start=START).path == tmp_path / "2026-11-16_09-30-12"
 
 
 def test_a_second_run_in_the_same_second_gets_its_own_directory(tmp_path: Path) -> None:
     (tmp_path / "2026-11-16_09-30-12").mkdir()
     (tmp_path / "2026-11-16_09-30-12_2").mkdir()
 
-    assert RunDirectory.new_in(results=tmp_path, start=START).path == tmp_path / "2026-11-16_09-30-12_3"
+    assert RunDirectory.create_new_in(results=tmp_path, start=START).path == tmp_path / "2026-11-16_09-30-12_3"
+
+
+def test_two_runs_that_start_in_the_same_second_do_not_share_a_directory(tmp_path: Path) -> None:
+    first = RunDirectory.create_new_in(results=tmp_path / "results", start=START)
+    second = RunDirectory.create_new_in(results=tmp_path / "results", start=START)
+
+    assert [first.path.name, second.path.name] == ["2026-11-16_09-30-12", "2026-11-16_09-30-12_2"]
 
 
 def test_a_restore_continues_the_newest_directory_with_a_run(tmp_path: Path) -> None:
