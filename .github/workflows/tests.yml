@@ -56,10 +56,8 @@ jobs:
           - ecosim-hpc
         python: [ "3.12", "3.14" ]
         exclude:
-          # the MATLAB engine supports only Python 3.12, and ecosim-hpc depends on the MATLAB client
+          # the MATLAB engine supports only Python 3.12
           - project: ecosim-client-matlab
-            python: "3.14"
-          - project: ecosim-hpc
             python: "3.14"
     env:
       UV_PYTHON: ${{ matrix.python }}
