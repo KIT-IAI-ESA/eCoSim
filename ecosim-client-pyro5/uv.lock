@@ -227,7 +227,6 @@ version = "0.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "ecosim-common" },
-    { name = "pydantic" },
     { name = "pyro5" },
 ]
 
@@ -244,7 +243,6 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
-    { name = "pydantic", specifier = "==2.13.4" },
     { name = "pyro5", specifier = "==5.15" },
 ]
 

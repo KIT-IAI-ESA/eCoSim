@@ -408,7 +408,6 @@ dependencies = [
     { name = "ecosim-common" },
     { name = "ecosim-common-fmpy" },
     { name = "fmpy" },
-    { name = "pydantic" },
 ]
 
 [package.dev-dependencies]
@@ -427,7 +426,6 @@ requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "ecosim-common-fmpy", editable = "../ecosim-common-fmpy" },
     { name = "fmpy", specifier = "==0.3.30" },
-    { name = "pydantic", specifier = "==2.13.4" },
 ]
 
 [package.metadata.requires-dev]

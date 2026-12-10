@@ -145,7 +145,6 @@ version = "0.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "ecosim-common" },
-    { name = "pydantic" },
 ]
 
 [package.optional-dependencies]
@@ -168,7 +167,6 @@ dev = [
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "matlabengine", marker = "extra == 'r2024b'", specifier = "==24.2.1" },
-    { name = "pydantic", specifier = "==2.13.4" },
 ]
 provides-extras = ["r2024b"]
 
