@@ -77,8 +77,10 @@ An FMU argument is an `.fmu` file, a folder with `.fmu` files or `NAME=FILE`. A 
 `NAME=FILE` sets another name, for example `house2=house.fmu` for a second house. The name is also the name of
 the simulator and of its folder in `modules/`.
 
-`ecosim new` takes FMI 2.0 and FMI 3.0 FMUs for co-simulation. Add a Python, MATLAB or Pyro5 model manually, see
-the [Python client](../guides/python-client.md) guide.
+`ecosim new` takes FMI 2.0 and FMI 3.0 FMUs for co-simulation. To add a Python, MATLAB or Pyro5 model, make its
+folder in `modules/` as its guide shows ([Python](../guides/python-client.md),
+[MATLAB](../guides/matlab-client.md), [Pyro5](../guides/pyro5-client.md)) and add the simulator to
+`server/simulation.json`, see [Simulation config](../reference/configuration-files.md#simulation-config).
 
 ## How the inputs get connected
 
@@ -187,7 +189,7 @@ of its own model always needs a logical delay.
 | `modules/<model>/<model>.fmc` | the inputs and outputs of the model. Only Real variables of FMI 2.0 and Float64 variables of FMI 3.0 |
 | `modules/<model>/preferences.ini` | the client config: the server, the simulator and the FMU |
 | `server/simulation.json` | the simulators with all their outputs, the connections and the setup |
-| `server/preferences.ini` | the server config. With `--database-type postgres` fill in the server and the user in `[database]` |
+| `server/preferences.ini` | the server config. With `--database-type postgres` its `[database]` section has `server = localhost` and an empty `username`. Fill in your PostgreSQL user |
 
 `--step-size`, `--duration` or `--steps` and `--start-date` set the time in the setup of `simulation.json`. Without
 them a simulation has steps of 15 minutes for one day from 2024-01-01. The output shows which values are defaults.

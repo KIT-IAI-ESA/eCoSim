@@ -9,12 +9,12 @@ description: What eCoSim is and how a co-simulation runs.
 eCoSim couples independent simulation models into one co-simulation. A **server** owns the clock
 and the data flow. One **client** per model advances it step by step.
 
+The building example of the [quick start](getting-started/quick-start.md) has three models:
+
 ```mermaid
 flowchart LR
-  weather -- "T_out, dir_sol_irradiance" --> house
-  house -- room_temperature --> heating
-  heating -- control signals --> house
-  ventilation -- control signals --> house
+  weather -- "11 interfaces" --> house
+  occupancy -- "7 interfaces" --> house
 ```
 
 Models are plugged in through a client for FMI 2.0, FMI 3.0, MATLAB, Python or Pyro5. The server

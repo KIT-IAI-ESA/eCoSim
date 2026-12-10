@@ -59,6 +59,9 @@ server that you started manually. Without a folder `ecosim results` reads the cu
 uv run ecosim results building --interface house.T_indoor --interface weather.weatherBus.TDryBul --csv temperatures.csv
 ```
 
+The command prints the table with the two columns and `Wrote 100 rows and 2 columns to temperatures.csv.`
+The file starts with:
+
 ```text
 time,house.T_indoor,weather.weatherBus.TDryBul
 2023-01-01T00:15:00+00:00,292.2132952042424,271.1328125

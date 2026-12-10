@@ -71,7 +71,7 @@ how to use your own FMUs.
 
 ## What it looks like
 
-A real run of the three commands, with the waits shortened.
+The three commands, with the waits shortened.
 
 <img alt="The three commands of the quick start in a terminal" src="docs/readme-images/quick-start.svg" width="100%">
 
