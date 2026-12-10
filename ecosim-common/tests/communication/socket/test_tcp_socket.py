@@ -113,6 +113,25 @@ def test_connect_works_after_an_attempt_that_was_refused(address: ConnectionAddr
     tcp_socket.close()
 
 
+def test_send_connects_with_a_new_socket_after_a_failed_send(address: ConnectionAddress) -> None:
+    """A socket that was connected once does not connect a second time."""
+    lost_connection = Mock(spec=socket.socket)
+    lost_connection.sendall.side_effect = BrokenPipeError
+    tcp_socket = TCPSocket(_internal_socket=lost_connection, _connection_address=address)
+    message = ESPChannelMessageJson(_type=MessageType.SIMULATION_STEP, _correlation_id=CORRELATION_ID, _payload="payload")
+
+    with socket.create_server((address.ip, address.port)) as server:
+        server.settimeout(10)
+        tcp_socket.send(message=message)
+        connection, _ = server.accept()
+        with connection:
+            received = TCPSocket(_internal_socket=connection, _connection_address=address).receive()
+    tcp_socket.close()
+
+    assert received is not None
+    assert received.to_esp_channel_message().payload() == message.payload()
+
+
 def test_close_does_not_raise_when_the_internal_socket_is_already_closed() -> None:
     """A failed bind in the accept loop closes the internal socket before anyone calls 'close'."""
     internal_socket = socket.socket()
