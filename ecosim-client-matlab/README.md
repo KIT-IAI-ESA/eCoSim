@@ -1,19 +1,20 @@
-# Usage of the Matlab-Client
+# eCoSim client for MATLAB models
 
-- It is always assumed, that the user provides .m files, that have their functionality divided into three files
-  setup.m, step.m, finishing.m
-- Every additional pre- or postprocessing that is necessary, is assumed to be contained inside the respecting .m file
-- Additional information (like .csv files) are also to be used inside the .m files.
-- When timestamps are needed, the .m file should calculate it by using the given "client_time", which indicates the current simulated time in seconds
-- For the usage of the input and output variables inside the .m files the Python naming convention of snake_case should be used
-- If output values from the matlab client are used, they have to be initialized in the Matlab workspace in the setup.m file
+`ecosim-client-matlab` couples a model written as MATLAB scripts with an eCoSim server. It needs a MATLAB
+installation and Python 3.12.
 
-## Install
+The extra `R2024b` installs the MATLAB engine for MATLAB R2024b. Install the client in a Python 3.12 environment:
 
-- you need to install the version that matches your Matlab version
-  - e.g. `pip install ecosim-client-matlab[R2024b]`
+```shell
+pip install "ecosim-client-matlab[R2024b]"
+```
 
-## Dev
-- you need to install the library for your Matlab version
-  - e.g.: `uv sync --extra R2024b`
-    - in the future, other Matlab version may be supported
+The model is three scripts in one folder:
+
+- `setup.m` runs once before the simulation starts
+- `step.m` runs every step
+- `finishing.m` runs once after the simulation ends
+
+The `[matlab]` section of the client's `preferences.ini` names the folder with `scriptfolder`, relative to the ini file.
+
+See the [MATLAB client guide](https://ecosim.easimov.com/docs/guides/matlab-client) for the details.
