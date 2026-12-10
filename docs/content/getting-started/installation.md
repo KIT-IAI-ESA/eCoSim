@@ -52,7 +52,7 @@ Every command lists its options with `--help` and prints its version with `--ver
 [command-line reference](../reference/command-line.md) has the same lists.
 
 Start with `ecosim-cli`. A local run needs nothing else. Its extras add the Pyro5 client, `ecosim-cli[pyro5]`, and pandas
-for the results, `ecosim-cli[pandas]`. The MATLAB client needs Python 3.12 and its own environment, see the
+for the results, `ecosim-cli[pandas]`. The MATLAB client needs Python 3.12 and the MATLAB engine, see the
 [MATLAB client](../guides/matlab-client.md).
 
 `ecosim-hpc` installs the server, both FMU clients and the Python client. The MATLAB and the Pyro5 client are its
@@ -64,6 +64,8 @@ from the clone as a uv tool:
 
 ```shell
 uv tool install --editable ./ecosim-cli
+# or with both extras
+uv tool install --editable "./ecosim-cli[pyro5,pandas]"
 ```
 
 To work on eCoSim itself, see [Project setup](../development/project-setup.md).

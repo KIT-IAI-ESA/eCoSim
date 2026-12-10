@@ -75,9 +75,10 @@ Start the script before the client. Here `pyro_host` is `localhost`, `pyro_port`
 `pyro_object_name` is `room`. To reach it from another machine, use that machine's host name or IP address
 instead of `localhost`.
 
-The script ends after the client has called `clear()`. `clear()` only sets `running`, because a daemon that
-is shut down inside a call closes the connection before the client gets the answer, and the client then
-fails with `ConnectionClosedError`.
+The script ends after the client has called `clear()`.
+
+`ecosim check`, `ecosim run` and `ecosim-hpc` find a Pyro5 simulator by a `.py` file in its folder. Keep the
+script of the Pyro object there.
 
 ## Reach the Pyro object
 

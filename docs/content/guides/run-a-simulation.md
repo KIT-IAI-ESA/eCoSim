@@ -86,7 +86,7 @@ another folder.
 
 | In the run folder | Content |
 | --- | --- |
-| `module_<simulator>.jsonl` | the outputs of a simulator, one line per step |
+| `module_<simulator>.jsonl` | the outputs of a simulator and the inputs it got, one line per step |
 | `simulation_state.jsonl` | the states of the run, ending with `{"state": "Finished"}` |
 | `server_time_measurement.jsonl` | how long the server took |
 | `simulation.json` | a copy of the simulation config of the run |
@@ -105,6 +105,9 @@ The run folder then has only the logs and the copy of `simulation.json`. Options
 ```shell
 uv run ecosim run building --steps 100 --database-type postgres -- --database-schema run_2
 ```
+
+The `[database]` section of the building example leaves `server` and `username` empty. Fill in your PostgreSQL
+server and user there, or pass them with `--database-host` and `--database-user` after the `--`.
 
 The database does not have to exist before the first run. The server creates it when it is missing, if the
 PostgreSQL user is allowed to create databases. If not, create the database once by hand.
@@ -154,9 +157,10 @@ The check finds this mistake before anything starts. `--no-check` starts the run
 `ecosim run` starts the FMU clients and the Python client with the Python of its environment. A package that a
 Python model imports has to be installed there. For one run, add it with `uv run --with pandapower ecosim run ...`.
 
-The MATLAB client needs Python 3.12 and usually has its own environment. `ecosim run` looks for
-`ecosim-client-matlab` on the PATH, see [MATLAB client](matlab-client.md). The `.m` files have to be in the
-simulator folder.
+The MATLAB client needs Python 3.12 and the MATLAB engine. `ecosim run` starts the MATLAB client of its own
+environment if it is installed there. `examples` installs it without the MATLAB engine. Only when it is not
+installed, `ecosim run` looks for `ecosim-client-matlab` on the PATH, see [MATLAB client](matlab-client.md). The
+`.m` files have to be in the simulator folder.
 
 The Pyro5 client comes with the extra `ecosim-cli[pyro5]`. `ecosim run` does not start the Pyro5 object. Start it
 first, see [Pyro5 client](pyro5-client.md). The check before the run stops if nothing listens on `pyro_host` and
@@ -178,5 +182,6 @@ done
 wait
 ```
 
-Each client config then needs `ip` and `port` of the server in its `[server]` section. The clients try to connect
-for 30 seconds. `run-server.sh` and `run-clients.sh` in the same folder do the same with the results in PostgreSQL.
+`ip` and `port` in the `[server]` section of each client config then have to be the address of the server. The
+clients try to connect for 30 seconds. `run-server.sh` and `run-clients.sh` in the same folder do the same with the
+results in PostgreSQL.

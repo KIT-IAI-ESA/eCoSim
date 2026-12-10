@@ -87,19 +87,22 @@ The other keys are the same as for every client, see the [configuration referenc
 
 ## Run it
 
-In the folder of an example simulation in `examples`:
+Put the folder with `room.py`, `preferences.ini` and `room.fmc` into `modules/` of a simulation and add the
+simulator to `server/simulation.json`, see
+[Simulation config](../reference/configuration-files.md#simulation-config). `uv run ecosim run my_simulation`
+then starts the Python client for it. To start the client yourself, as in
+[Start the server and the clients manually](run-a-simulation.md#start-the-server-and-the-clients-manually), run
+this in a simulation folder in `examples`:
 
 ```shell
 uv run --project .. ecosim-client-python --config-file modules/room/preferences.ini
 ```
 
 The model runs in the Python environment of the client. The packages it imports have to be installed there,
-for example with `uv add --project .. pandapower`. To add a package for one run only, use `uv run --with`
-and start the client with `python -m`. The `ecosim-client-python` command does not see a package that `--with`
-adds:
+for example with `uv add --project .. pandapower`. For one run only, add the package with `--with`:
 
 ```shell
-uv run --project .. --with pandapower python -m ecosim_client_python.main --config-file modules/grid/preferences.ini
+uv run --project .. --with pandapower ecosim-client-python --config-file modules/grid/preferences.ini
 ```
 
 The client loads the model before it connects to the server. A missing module, class, method or package

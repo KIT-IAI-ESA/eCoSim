@@ -11,7 +11,8 @@ This example runs the *house* simulation with one server and four FMI 2.0 client
 flowchart LR
   weather -- "T_out, dir_sol_irradiance" --> house
   house -- room_temperature --> heating
-  heating -- control signals --> house
+  house -- room_temperature --> ventilation
+  heating -- control signal --> house
   ventilation -- control signals --> house
 ```
 
@@ -35,7 +36,7 @@ other one. The steps below do the same by hand.
 Build the images once. They are tagged `localhost/ecosim-*`:
 
 ```shell
-docker compose -f ../../dev/docker/compose.yaml build ecosim-server ecosim-client-fmu-v2
+docker compose --file ../../dev/docker/compose.yaml build ecosim-server ecosim-client-fmu-v2
 ```
 
 Or, in the repository root, `python dev/build_docker_images.py ecosim-server ecosim-client-fmu-v2`. Without names it builds
@@ -52,18 +53,17 @@ all images.
 ## Variant: postgres
 
 ```shell
-cd postgres
-docker compose up --abort-on-container-exit
+docker compose --file postgres/compose.yaml up --abort-on-container-exit
 ```
 
 The database is a plain PostgreSQL, the server needs no extension. `ECOSIM_DB_IMAGE` sets another
 image built on the official `postgres` image, for example TimescaleDB:
 
 ```shell
-ECOSIM_DB_IMAGE=timescale/timescaledb:latest-pg17 docker compose up --abort-on-container-exit
+ECOSIM_DB_IMAGE=timescale/timescaledb:latest-pg17 docker compose --file postgres/compose.yaml up --abort-on-container-exit
 ```
 
-Run `docker compose down` before switching, `up` keeps the existing `db` container.
+Run `docker compose --file postgres/compose.yaml down` before switching, `up` keeps the existing `db` container.
 
 The run takes a few seconds. It is finished when the server prints `SERVER MEASUREMENT` and every
 container has exited with code 0. The last block, `SIMULATION FINISHED`, shows the number of steps and
@@ -85,14 +85,13 @@ Expected: state `finished` and one row per simulation step in each `module_*` ta
 ### Clean up
 
 ```shell
-docker compose down -v
+docker compose --file postgres/compose.yaml down -v
 ```
 
 ## Variant: file
 
 ```shell
-cd file
-docker compose up --abort-on-container-exit
+docker compose --file file/compose.yaml up --abort-on-container-exit
 ```
 
 Same run, but without a database service, so nothing has to be started or waited for besides the
@@ -104,15 +103,15 @@ The server writes into `/results`, which is mounted to `file/results` on the hos
 are plain files that can be read without any client:
 
 ```shell
-ls results
-head -n 1 results/module_house.jsonl
-cat results/simulation_state.jsonl
+ls file/results
+head -n 1 file/results/module_house.jsonl
+cat file/results/simulation_state.jsonl
 ```
 
 Expected: one `module_*.jsonl` per simulator, each with one line per simulation step (60 lines for
 `--steps=60`), a `server_time_measurement.jsonl` with the runtimes the server prints as
 `SERVER MEASUREMENT`, and a `simulation_state.jsonl` that ends with `{"state": "Finished"}`. The folder also
-has a copy of the run's `simulation.json`. With the `ecosim` command on the host, `ecosim results results` shows
+has a copy of the run's `simulation.json`. With the `ecosim` command on the host, `ecosim results file/results` shows
 the results as a table, see [Read the results](results.md).
 
 Every line is one JSON object. A measurement of the `house` simulator, shortened to one interface:
@@ -124,11 +123,11 @@ Every line is one JSON object. A measurement of the `house` simulator, shortened
 ### Clean up
 
 ```shell
-docker compose down
-rm -rf results
+docker compose --file file/compose.yaml down
+rm -rf file/results
 ```
 
-With a rootful Docker daemon the files belong to root, so remove them with `sudo rm -rf results`.
+With a rootful Docker daemon the files belong to root, so remove them with `sudo rm -rf file/results`.
 
 ## Files
 
@@ -174,6 +173,6 @@ results end up.
   `[database]` section needs no other key for that. `--database-type=file` and `--results-directory=...` do
   the same on the command line.
 - The repositories append to their files, so a second run adds its results to the ones that are
-  already there. Delete `results` in between to start clean.
-- The server container runs as root, so with a rootful Docker daemon the files in `results` belong
+  already there. Delete `file/results` in between to start clean.
+- The server container runs as root, so with a rootful Docker daemon the files in `file/results` belong
   to root. Rootless Podman maps them to the calling user.
