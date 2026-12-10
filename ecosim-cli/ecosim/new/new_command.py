@@ -21,11 +21,11 @@ from ecosim.new.input_connections import InputConnections
 from ecosim.new.loops import ensure_no_loop
 from ecosim.new.new_report import NewReport
 from ecosim.new.new_simulation_config import NewSimulationConfig
-from ecosim.new.new_simulation_files import NewSimulationFiles, ensure_the_directory_is_new
+from ecosim.new.new_simulation_files import NewSimulationFiles
 from ecosim.new.simulation_length import DEFAULT_DURATION, DEFAULT_START_DAY, DEFAULT_STEP_SIZE, SimulationLength, start_date
 from ecosim.new.simulation_model import SimulationModel
 from ecosim.run_length import duration, step_size_in_ms
-from ecosim.simulation_directory import SimulationDirectory
+from ecosim.simulation_directory import SimulationDirectory, ensure_the_directory_is_new
 from ecosim.simulation_options import RunOptions, server_parameter
 
 
