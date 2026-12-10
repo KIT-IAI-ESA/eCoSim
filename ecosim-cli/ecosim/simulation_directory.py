@@ -97,13 +97,15 @@ def _hint_to_the_simulation_above(directory: Path, command_name: str, working_di
     parent = directory.resolve().parent
     if not (parent / SIMULATION_CONFIG).is_file():
         return ""
-    simulation = os.path.relpath(parent, start=working_directory)
+    simulation = _path_seen_from(working_directory=working_directory, path=parent)
     return f" The simulation is the folder above it. Run '{_program_text()} {command_name} {simulation}'."
 
 
 def _hint_to_the_simulations_in_it(directory: Path, command_name: str, working_directory: Path) -> str:
     simulations = sorted(
-        os.path.relpath(simulation, start=working_directory) for simulation in directory.iterdir() if (simulation / SIMULATION_CONFIG).is_file()
+        _path_seen_from(working_directory=working_directory, path=simulation)
+        for simulation in directory.iterdir()
+        if (simulation / SIMULATION_CONFIG).is_file()
     )
     if not simulations:
         return ""
@@ -111,6 +113,14 @@ def _hint_to_the_simulations_in_it(directory: Path, command_name: str, working_d
     if len(simulations) == 1:
         return f" It contains the simulation {simulations[0]}. Run {command}."
     return f" It contains the simulations {and_joined(texts=simulations)}. Run for example {command}."
+
+
+def _path_seen_from(working_directory: Path, path: Path) -> str:
+    try:
+        return os.path.relpath(path, start=working_directory)
+    except ValueError:
+        # on Windows a folder on another drive has no relative path
+        return str(path)
 
 
 def _program_text() -> str:

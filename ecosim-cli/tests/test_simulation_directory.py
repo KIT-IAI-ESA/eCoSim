@@ -1,4 +1,5 @@
 import os
+import sys
 from argparse import Namespace
 from pathlib import Path
 
@@ -81,6 +82,19 @@ def test_a_simulation_given_as_the_directory_above_is_named_after_that_directory
     executable.mkdir()
 
     assert simulation_of(simulation=executable / "..").name == "building"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows has drives")
+def test_a_parent_simulation_on_another_drive_is_named_with_its_full_path(tmp_path: Path) -> None:
+    simulation = write_building_simulation(directory=tmp_path / "building")
+    executable = simulation / "Executable"
+    executable.mkdir()
+    other_drive = Path("Y:/") if tmp_path.drive.upper() == "Z:" else Path("Z:/")
+
+    reason = simulation_of(simulation=executable).reason_it_is_not_a_simulation(command_name="run", working_directory=other_drive)
+
+    assert reason is not None
+    assert reason.endswith(f"ecosim run {simulation.resolve()}'.")
 
 
 def test_a_directory_with_simulations_lists_them(tmp_path: Path) -> None:
