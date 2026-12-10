@@ -637,12 +637,18 @@ dependencies = [
     { name = "dask-mpi" },
     { name = "ecosim-client-fmu-v2" },
     { name = "ecosim-client-fmu-v3" },
-    { name = "ecosim-client-matlab" },
-    { name = "ecosim-client-pyro5" },
     { name = "ecosim-client-python" },
     { name = "ecosim-common" },
     { name = "ecosim-common-fmpy" },
     { name = "ecosim-server" },
+]
+
+[package.optional-dependencies]
+matlab = [
+    { name = "ecosim-client-matlab" },
+]
+pyro5 = [
+    { name = "ecosim-client-pyro5" },
 ]
 
 [package.dev-dependencies]
@@ -662,13 +668,14 @@ requires-dist = [
     { name = "dask-mpi", specifier = ">=2026.3.0" },
     { name = "ecosim-client-fmu-v2", editable = "../ecosim-client-fmu-v2" },
     { name = "ecosim-client-fmu-v3", editable = "../ecosim-client-fmu-v3" },
-    { name = "ecosim-client-matlab", editable = "../ecosim-client-matlab" },
-    { name = "ecosim-client-pyro5", editable = "../ecosim-client-pyro5" },
+    { name = "ecosim-client-matlab", marker = "extra == 'matlab'", editable = "../ecosim-client-matlab" },
+    { name = "ecosim-client-pyro5", marker = "extra == 'pyro5'", editable = "../ecosim-client-pyro5" },
     { name = "ecosim-client-python", editable = "../ecosim-client-python" },
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "ecosim-common-fmpy", editable = "../ecosim-common-fmpy" },
     { name = "ecosim-server", editable = "../ecosim-server" },
 ]
+provides-extras = ["matlab", "pyro5"]
 
 [package.metadata.requires-dev]
 dev = [

@@ -25,13 +25,15 @@ dependencies = [
     "dask-mpi>=2026.3.0",
     "ecosim-client-fmu-v2==0.0.1",
     "ecosim-client-fmu-v3==0.0.1",
-    "ecosim-client-matlab==0.0.1",
     "ecosim-common==0.0.1",
     "ecosim-common-fmpy==0.0.1",
     "ecosim-server==0.0.1",
-    "ecosim-client-pyro5==0.0.1",
     "ecosim-client-python==0.0.1",
 ]
+
+[project.optional-dependencies]
+matlab = ["ecosim-client-matlab==0.0.1"]
+pyro5 = ["ecosim-client-pyro5==0.0.1"]
 
 [build-system]
 requires = ["setuptools>=77"]

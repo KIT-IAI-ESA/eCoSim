@@ -1,9 +1,9 @@
+import importlib.util
 from typing import Callable, assert_never
 
 import dask.distributed as dd
 from ecosim_client_fmu_v2.fmu2_client import FMU2Client
 from ecosim_client_fmu_v3.fmu3_client import FMU3Client
-from ecosim_client_pyro5.pyro_client import PyroClient
 from ecosim_client_python.python_client import PythonClient
 from ecosim_common.client.client import Client
 from ecosim_common.client.config.client_config import ClientConfigOverride
@@ -79,14 +79,23 @@ def client_function_of(client_type: ClientType) -> Callable[[ConfigParser, Clien
         case ClientType.FMU_3:
             return FMU3Client.of
         case ClientType.Matlab:
+            _raise_unless_installed(package="ecosim_client_matlab", extra="matlab")
             from ecosim_client_matlab.matlab_client import MatlabClient
 
             return MatlabClient.of
         case ClientType.Pyro5:
+            _raise_unless_installed(package="ecosim_client_pyro5", extra="pyro5")
+            from ecosim_client_pyro5.pyro_client import PyroClient
+
             return PyroClient.of
         case ClientType.Python:
             return PythonClient.of
     assert_never(client_type)
+
+
+def _raise_unless_installed(package: str, extra: str) -> None:
+    if importlib.util.find_spec(package) is None:
+        raise ImportError(f"{package} is not installed. Install ecosim-hpc[{extra}].")
 
 
 async def client_submit(
