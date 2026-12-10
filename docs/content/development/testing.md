@@ -19,7 +19,7 @@
 | --- | --- |
 | `ecosim-cli`, `ecosim-common`, `ecosim-common-fmpy`, `ecosim-server`, `ecosim-client-fmu-v2`, `ecosim-client-fmu-v3`, `ecosim-client-matlab`, `ecosim-client-python`, `ecosim-hpc` | `tests/` |
 | `integration-tests` | `integration_tests/` |
-| `ecosim-client-pyro5`, `ecosim-test-common` | none |
+| `ecosim`, `ecosim-client-pyro5`, `ecosim-test-common` | none |
 
 `ecosim-server/tests/tech/db/` starts its own throwaway PostgreSQL clusters on a free port if `initdb`
 is installed, as it is on the Ubuntu runners of GitHub. Without `initdb`, those tests are skipped.
