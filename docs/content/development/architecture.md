@@ -96,6 +96,7 @@ The one exception is `ecosim_server.results`. It reads the results of a run as o
 | `run_length.py` | `--step-size` and `--duration` with a unit, like `15min` |
 | `server_arguments.py` | The arguments a command passes to `ecosim-server`, with the options after `--` |
 | `report_lines.py` | The lines that several commands print: the table of the simulators and the length of a run |
+| `example/` | `ecosim example`. `ExampleZip` downloads the zip of an example from the GitHub release of the installed version and unpacks it into a new folder |
 | `new/` | `ecosim new`. `SimulationModel` reads an FMU. `InputConnections` connects the inputs to the outputs by name or by `--connect`. `loops.py` finds models that form a loop without a logical delay. `NewSimulationFiles` writes the files |
 | `check/` | `ecosim check`. `SimulationCheck` loads a simulation with the readers of the server and the clients and collects every problem |
 | `run_directory.py` | `RunDirectory`: the folder of one run, `SIMULATION/results/<start time>/` with the results, a copy of `simulation.json` and `logs/` |
