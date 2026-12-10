@@ -47,3 +47,22 @@ services:
       args:
         SOURCE_DIR: ecosim-client-pyro5
         COMMAND_NAME: ecosim-client-pyro5
+  ecosim-client-python:
+    image: localhost/ecosim-client-python:latest
+    platform: linux/amd64
+    build:
+      context: ../..
+      dockerfile: dev/docker/Dockerfile
+      args:
+        SOURCE_DIR: ecosim-client-python
+        COMMAND_NAME: ecosim-client-python
+  # the ecosim command with the server and the clients inside, to run a whole simulation in one container
+  ecosim:
+    image: localhost/ecosim:latest
+    platform: linux/amd64
+    build:
+      context: ../..
+      dockerfile: dev/docker/Dockerfile
+      args:
+        SOURCE_DIR: ecosim-cli
+        COMMAND_NAME: ecosim
