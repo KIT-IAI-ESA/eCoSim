@@ -7,7 +7,7 @@
       `[dependency-groups]`; a group is not part of the published package
     - a runtime dependency of a published package gets a range, see [Version ranges](#version-ranges)
     - in `ecosim-test-common`, fmpy is an extra, so the subprojects without FMUs don't install it; the ones with FMUs
-      already depend on fmpy and keep the plain pin `ecosim-test-common==0.14.0`
+      already depend on fmpy and keep the plain pin `ecosim-test-common==0.0.1`
     - the root `pyproject.toml` only holds the development tooling (`pre-commit`, `mypy`, `pytest`, `ruff`)
 - **either** sync that subproject: `cd ecosim-server && uv sync`, which installs the `dev` group as well
 - **or** sync all of them from the root: `python dev/sync_projects.py`
@@ -31,7 +31,7 @@ combination that is tested. eCoSim's own packages pin each other exactly, see
 ## The build tool
 
 The packages are built with setuptools. `[build-system]` accepts every version from 77 on, so a user can
-build with a newer one. Our own builds always take the same version, which every `pyproject.toml` pins:
+build with a newer one. Our own builds always take the same version, which the `pyproject.toml` of every subproject pins:
 
 ```toml
 [tool.uv]
@@ -46,14 +46,14 @@ The subprojects use each other from the working tree:
 
 ```toml
 [project]
-dependencies = ["ecosim-common==0.14.0"]
+dependencies = ["ecosim-common==0.0.1"]
 
 [tool.uv.sources]
 ecosim-common = { path = "../ecosim-common", editable = true }
 ```
 
 - the version is pinned exactly, so a version bump changes every `pyproject.toml` at once
-    - `cd dev && python -m release.bump_version 0.15.0` sets the version and every pin, then refreshes each `uv.lock`;
+    - `cd dev && python -m release.bump_version 0.1.0` sets the version and every pin, then refreshes each `uv.lock`;
       the pull request of a [release](releasing.md) runs it, so it is not meant to be run by hand
 - for mypy, add the package to `mypy_path` in `[tool.mypy]`: `mypy_path = ["../ecosim-common"]`
 

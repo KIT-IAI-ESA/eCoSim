@@ -1,6 +1,6 @@
 # Adding a subproject
 
-A new subproject is not picked up automatically. Four places change together; if one is missing,
+A new subproject is not picked up automatically. These places change together; if one is missing,
 the package is never synced, tested or type checked. `uv run pytest dev/tests` reports a subproject
 that is in `dev/config.py` but missing from the mypy hooks or the test matrix.
 
@@ -59,6 +59,9 @@ unless it is one of the `EXCLUDED_PROJECTS` in `dev/run_unit_tests.py`:
         project:
           - ecosim-<name>
 ```
+
+The `macos-unit-tests` job in `.github/workflows/macos-tests.yml` has its own list of subprojects. Add the new one
+there too, if it has tests.
 
 ## 5. `.github/workflows/release.yml`, if it is published
 

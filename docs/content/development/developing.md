@@ -20,7 +20,7 @@
 
 The documentation is a [Docusaurus](https://docusaurus.io/) site in `docs/`. The pages are
 Markdown files in `docs/content/`, the sidebar is defined in `docs/sidebars.ts`. It needs
-Node.js 24 or newer, or Docker with the script below.
+Node.js 20 or newer (CI builds with 24), or Docker with the script below.
 
 - install the dependencies once: `cd docs && npm ci`
 - serve it locally with live reload: `npm start`
@@ -50,8 +50,8 @@ The workflow `.github/workflows/docs.yml` builds the site for every pull request
 
 ## Container images
 
-`dev/docker/compose.yaml` builds one image per command from `dev/docker/Dockerfile`, tagged
-`localhost/ecosim-*`. Build them in the repository root:
+`dev/docker/compose.yaml` builds one image each for the server and the FMU, MATLAB and Pyro5 clients from
+`dev/docker/Dockerfile`, tagged `localhost/ecosim-*`. Build them in the repository root:
 
 - all images: `python dev/build_docker_images.py`
 - only some: `python dev/build_docker_images.py ecosim-server ecosim-client-fmu-v2`

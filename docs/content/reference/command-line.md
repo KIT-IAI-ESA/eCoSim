@@ -426,7 +426,7 @@ With `--debug` the command shows the full traceback.
 
 | Code | When |
 | --- | --- |
-| 0 | the run finished, or `--validate-fmu-file-only` found no problem |
+| 0 | the command finished without a problem |
 | 1 | the run failed, the command stopped on an error, or `ecosim check` found a problem |
 | 2 | an option is missing or has a wrong value |
 | 33 | Ctrl-C (SIGINT) during a run |

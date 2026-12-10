@@ -5,7 +5,8 @@ Questions, bug reports and pull requests are welcome. Everyone taking part follo
 
 ## Questions and bugs
 
-Open an issue. For a bug, say what you ran (the command and the config files, or a small example),
+Open an issue, there are forms for a bug, a feature and a task.
+For a bug, say what you ran (the command and the config files, or a small example),
 what you expected and what happened, and add the log of the run with `--debug`. The
 [documentation](https://ecosim.easimov.com/docs) covers many setup problems, so a quick look
 there first often helps.
@@ -33,5 +34,6 @@ The development pages are in `docs/content/development/` and on the
 - [Development tips](docs/content/development/tips.md): what reviews look for
 - [Testing](docs/content/development/testing.md): run the tests and the checks before a commit
 - [Developing](docs/content/development/developing.md): commit messages and the documentation
-- [Dependencies](docs/content/development/dependencies.md): add a dependency or bump the version
+- [Dependencies](docs/content/development/dependencies.md): add a dependency, version ranges
 - [Adding a subproject](docs/content/development/adding-a-subproject.md)
+- [Releasing](docs/content/development/releasing.md)
