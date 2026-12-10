@@ -12,7 +12,8 @@ from config import SUBPROJECTS, error_print, get_uv_path
 
 # 'integration-tests' starts real servers on real ports and needs the other packages
 # installed, so it is not part of this quick feedback run
-EXCLUDED_PROJECTS = frozenset({"integration-tests", "ecosim-test-common"})
+# 'ecosim' only installs ecosim-cli and has no code
+EXCLUDED_PROJECTS = frozenset({"integration-tests", "ecosim-test-common", "ecosim"})
 
 # pytest exits with 5 when it did not collect a single test. Some subprojects have no
 # tests (yet), which must not fail the whole run
