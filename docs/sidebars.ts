@@ -9,7 +9,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Getting started',
       collapsed: false,
-      items: ['getting-started/installation', 'getting-started/quick-start', 'getting-started/your-own-models'],
+      items: ['getting-started/quick-start', 'getting-started/installation', 'getting-started/your-own-models'],
     },
     {
       type: 'category',

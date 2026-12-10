@@ -15,8 +15,9 @@ flowchart LR
   occupancy -- "7 interfaces" --> house
 ```
 
-You need [uv](https://docs.astral.sh/uv/). It also downloads Python if Python 3.12 or newer is missing.
-Everything runs in one terminal.
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you have no Python 3.12 to
+3.14, write `--python 3.14` after the first `uv run`. uv then downloads it. The example runs on Linux and Windows.
+Its FMUs have no binary for macOS yet. Everything runs in one terminal.
 
 ## 1. Get the source
 
@@ -201,6 +202,9 @@ Fix it and run the check again: uv run ecosim check building
 ```
 
 `ecosim run` runs the same check first and starts nothing if it finds a problem.
+
+If you are stuck, open an [issue on GitHub](https://github.com/KIT-IAI-ESA/eCoSim/issues) and attach the `logs`
+folder of the run.
 
 ## What the example consists of
 
