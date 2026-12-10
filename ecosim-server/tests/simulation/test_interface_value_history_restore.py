@@ -6,6 +6,7 @@ from ecosim_common.communication.data.protocol_interface_value import ProtocolIn
 from ecosim_common.communication.data.simulation_step_batch_request import SimulationStepBatchRequestInputs
 from ecosim_common.config.client_id import ClientID
 from ecosim_server.config.simulation_config import ClientSimulatorConfig
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.simulation.restore_data import RestoreData
 from tests.simulation.history_test_setup import RecordingRepositories, TransactionCountingEntries, history, simulation_config
 
@@ -91,7 +92,7 @@ def _store_step(
     repository = repositories.measurement_repository(client_id=client_id)
     # stored by the aborted run, so nothing holds the write back
     repository.blocker.set()
-    repository.add(values=interface_values, timestamp=simulation_config().date_time_for_step(step))
+    repository.add(entries=[MeasurementEntry(values=interface_values, timestamp=simulation_config().date_time_for_step(step))])
 
 
 def _every_interface_value(client: ClientSimulatorConfig) -> Tuple[ProtocolInterfaceValue, ...]:

@@ -77,7 +77,7 @@ def test_an_added_measurement_is_returned_by_all(
         communication_protocol,
     )
 
-    repository.add(values=create_values(), timestamp=TIMESTAMP)
+    repository.add(entries=[MeasurementEntry(values=create_values(), timestamp=TIMESTAMP)])
 
     assert repository.all() == [MeasurementEntry(values=create_values(), timestamp=TIMESTAMP)]
 
@@ -93,7 +93,7 @@ def test_the_measurements_are_returned_in_the_order_they_were_added(
     timestamps: List[datetime.datetime] = [TIMESTAMP + datetime.timedelta(minutes=minute) for minute in range(3)]
 
     for minute, timestamp in enumerate(timestamps):
-        repository.add(values=create_values(293.15 + minute), timestamp=timestamp)
+        repository.add(entries=[MeasurementEntry(values=create_values(293.15 + minute), timestamp=timestamp)])
 
     assert [entry.timestamp for entry in repository.all()] == timestamps
 
@@ -118,7 +118,7 @@ def test_the_measurements_are_persisted_for_a_new_repository_instance(
     create_repository(
         tmp_path,
         communication_protocol=communication_protocol,
-    ).add(values=create_values(), timestamp=TIMESTAMP)
+    ).add(entries=[MeasurementEntry(values=create_values(), timestamp=TIMESTAMP)])
 
     assert create_repository(
         tmp_path,
@@ -136,7 +136,7 @@ def test_the_repository_survives_a_pickle_round_trip(
         communication_protocol=CommunicationProtocol.DASK,
     )
 
-    repository.add(values=create_values(), timestamp=TIMESTAMP)
+    repository.add(entries=[MeasurementEntry(values=create_values(), timestamp=TIMESTAMP)])
 
     restored = pickle.loads(pickle.dumps(repository))
 

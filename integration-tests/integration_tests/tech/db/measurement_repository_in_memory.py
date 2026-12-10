@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Callable, List, Tuple, override
+from typing import Callable, List, Sequence, Tuple, override
 
 from ecosim_common.communication.data.protocol_interface_value import InterfaceValue, ProtocolInterfaceValue
 from ecosim_common.simulation.interface_id import InterfaceId
@@ -16,12 +16,9 @@ class MeasurementRepositoryInMemory(MeasurementRepository):
     _records: ESPMap[datetime, Tuple[ProtocolInterfaceValue, ...]] = field(default_factory=lambda: ThreadESPMap())
 
     @override
-    def add(
-        self,
-        values: Tuple[ProtocolInterfaceValue, ...],
-        timestamp: datetime,
-    ) -> None:
-        self._records[timestamp] = values
+    def add(self, entries: Sequence[MeasurementEntry]) -> None:
+        for entry in entries:
+            self._records[entry.timestamp] = entry.values
 
     @override
     def all(self) -> List[MeasurementEntry]:

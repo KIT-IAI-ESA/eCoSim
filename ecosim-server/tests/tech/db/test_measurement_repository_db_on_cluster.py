@@ -27,7 +27,8 @@ def test_remove_starting_at_keeps_only_the_earlier_measurements(plain_cluster: P
     repositories = RepositoriesDB.create(server_config=server_config, simulation_config=config)
     repository = repositories.measurement_repository(client_id=simulator.client_id)
     for step in range(4):
-        repository.add(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=config.date_time_for_step(step))
+        entry = MeasurementEntry(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=config.date_time_for_step(step))
+        repository.add(entries=[entry])
 
     repository.remove_starting_at(timestamp=config.date_time_for_step(2))
 
@@ -43,11 +44,11 @@ def test_measurements_added_together_are_stored_in_one_transaction(plain_cluster
         MeasurementEntry(values=(ProtocolInterfaceValue(name="T_room", value=293.15 + step),), timestamp=config.date_time_for_step(step))
         for step in range(4)
     ]
-    repository.add_all(entries=entries[:3])
+    repository.add(entries=entries[:3])
 
     # step 2 is stored already, so the transaction with the new step 3 fails
     with pytest.raises(IntegrityError):
-        repository.add_all(entries=[entries[3], entries[2]])
+        repository.add(entries=[entries[3], entries[2]])
 
     assert [(config.date_time_to_step(entry.timestamp), entry.values) for entry in repository.all()] == [
         (step, entry.values) for step, entry in enumerate(entries[:3])
@@ -62,7 +63,7 @@ def test_all_gives_every_measurement_in_utc_for_the_night_the_clocks_go_back(pla
     # in Berlin 00:00 and 01:00 UTC of this night are both 02:00
     times = [datetime(year=2025, month=10, day=25, hour=23, tzinfo=timezone.utc) + timedelta(hours=hours) for hours in range(3)]
     for time in times:
-        repository.add(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=time)
+        repository.add(entries=[MeasurementEntry(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=time)])
 
     assert [entry.timestamp.isoformat() for entry in repository.all()] == [time.isoformat() for time in times]
 
@@ -76,7 +77,8 @@ def test_a_restore_replays_every_step_of_the_night_the_clocks_go_back(plain_clus
     repositories = RepositoriesDB.create(server_config=server_config, simulation_config=config)
     repository = repositories.measurement_repository(client_id=simulator.client_id)
     for step in range(4):
-        repository.add(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=config.date_time_for_step(step))
+        entry = MeasurementEntry(values=(ProtocolInterfaceValue(name="T_room", value=293.15),), timestamp=config.date_time_for_step(step))
+        repository.add(entries=[entry])
     value_history = InterfaceValueHistory.for_config(repositories=repositories, server_config=server_config, simulation_config=config)
     value_history.init_from_repositories()
 

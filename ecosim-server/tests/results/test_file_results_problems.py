@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from ecosim_common.tech.one_line_errors import one_line_message
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.results import read_file_results
 from tests.results.stored_run import StoredRun
 
@@ -35,7 +36,8 @@ def test_a_listed_simulator_without_results_gives_a_warning(tmp_path: Path, stor
 def test_an_unlisted_simulator_is_left_out_with_a_warning(tmp_path: Path, stored_run: StoredRun) -> None:
     stored_run.write_files(directory=tmp_path, steps=1)
     old_values = stored_run.values_of(simulator_name=stored_run.weather, step=0)
-    StoredRun.file_repository(directory=tmp_path, simulator_name="old").add(values=old_values, timestamp=StoredRun.time_of(step=0))
+    old_entry = MeasurementEntry(values=old_values, timestamp=StoredRun.time_of(step=0))
+    StoredRun.file_repository(directory=tmp_path, simulator_name="old").add(entries=[old_entry])
 
     table = read_file_results(tmp_path)
 

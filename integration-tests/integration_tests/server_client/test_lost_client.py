@@ -6,6 +6,7 @@ from ecosim_common.communication.communication_protocol import CommunicationProt
 from ecosim_common.communication.data.protocol_interface_value import ProtocolInterfaceValue
 from ecosim_common.config.client_id import ClientID
 from ecosim_common.tech.port_utils import get_free_port
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from integration_tests.test_data.server_client.lost_client_setup import (
     HEALTHY,
     HOST,
@@ -112,10 +113,11 @@ def test_client_lost_during_restore_fails_the_run(communication_protocol: Commun
         response_timeouts=SHORT_RESPONSE_TIMEOUTS,
     )
     for client_id in (HEALTHY, LOST):
-        server.measurement_repository(client_id=client_id).add(
+        entry = MeasurementEntry(
             values=(ProtocolInterfaceValue(name="value", value=1.0),),
             timestamp=datetime(year=2025, month=1, day=1),
         )
+        server.measurement_repository(client_id=client_id).add(entries=[entry])
     server_run = server.start_in_thread()
     server.wait_until_listening()
     SimpleTestClient.of_client_id(communication_protocol=communication_protocol, server_host=HOST, server_port=port, client_id=HEALTHY).start()

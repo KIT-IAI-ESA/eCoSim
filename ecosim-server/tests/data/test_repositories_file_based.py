@@ -90,7 +90,7 @@ def test_the_repositories_survive_a_pickle_round_trip(
     dask_client: distributed.Client,
 ) -> None:
     repositories = generate_file_based_repositories(tmp_path, communication_protocol=CommunicationProtocol.DASK)
-    repositories.measurement_repository(HOUSE).add(values=create_values(), timestamp=TIMESTAMP)
+    repositories.measurement_repository(HOUSE).add(entries=[MeasurementEntry(values=create_values(), timestamp=TIMESTAMP)])
 
     restored = pickle.loads(pickle.dumps(repositories))
 

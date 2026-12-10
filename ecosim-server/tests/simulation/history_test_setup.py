@@ -41,23 +41,16 @@ class RecordingMeasurementRepository(MeasurementRepository):
         self._lock = threading.Lock()
 
     @override
-    def add(
-        self,
-        values: Tuple[ProtocolInterfaceValue, ...],
-        timestamp: datetime.datetime,
-    ) -> None:
-        self.add_started.set()
-        self.blocker.wait(timeout=TIMEOUT_IN_SECONDS)
-        if self.failure is not None:
-            raise self.failure
-        with self._lock:
-            self.adding_thread_ids.append(threading.get_ident())
-            self.entries.append(MeasurementEntry(values=values, timestamp=timestamp))
-
-    @override
-    def add_all(self, entries: Sequence[MeasurementEntry]) -> None:
+    def add(self, entries: Sequence[MeasurementEntry]) -> None:
         self.entries_added_together.append(len(entries))
-        super().add_all(entries=entries)
+        for entry in entries:
+            self.add_started.set()
+            self.blocker.wait(timeout=TIMEOUT_IN_SECONDS)
+            if self.failure is not None:
+                raise self.failure
+            with self._lock:
+                self.adding_thread_ids.append(threading.get_ident())
+                self.entries.append(entry)
 
     @override
     def all(self) -> List[MeasurementEntry]:

@@ -9,6 +9,7 @@ from ecosim_common.config.database_type import DatabaseType
 from ecosim_common.config.interface_type import InterfaceType
 from ecosim_server.config.simulation_config import SimulationConfig
 from ecosim_server.data.repositories import create_repositories
+from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.measurement.postgres_name_check import check_names_fit_postgres_storage, postgres_name_problems
 from ecosim_server.tech.db.postgres_tech import PostgresTech
 from ecosim_test_common.resources.config_files import config_file_path
@@ -95,6 +96,6 @@ def test_the_file_repositories_keep_such_names(tmp_path: Path) -> None:
     repository = repositories.measurement_repository(client.client_id)
     values = tuple(ProtocolInterfaceValue(name=name, value=float(index)) for index, name in enumerate(names))
 
-    repository.add(values=values, timestamp=START_DATE)
+    repository.add(entries=[MeasurementEntry(values=values, timestamp=START_DATE)])
 
     assert repository.all()[0].values == values

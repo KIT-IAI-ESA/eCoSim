@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, ClassVar, List, Tuple, override
+from typing import Any, ClassVar, List, override
 
 from ecosim_common.communication.data.protocol_interface_value import ProtocolInterfaceValue
 from ecosim_common.config.client_id import ClientID
@@ -122,15 +122,7 @@ class MeasurementRepositoryDB(MeasurementRepository):
         return self._interface_name_to_json_column_name[value.name]
 
     @override
-    def add(
-        self,
-        values: Tuple[ProtocolInterfaceValue, ...],
-        timestamp: datetime.datetime,
-    ) -> None:
-        self.add_all(entries=[MeasurementEntry(values=values, timestamp=timestamp)])
-
-    @override
-    def add_all(self, entries: Sequence[MeasurementEntry]) -> None:
+    def add(self, entries: Sequence[MeasurementEntry]) -> None:
         """Stores the entries in one transaction."""
         with self._db_connection.session() as session:
             session.add_all(

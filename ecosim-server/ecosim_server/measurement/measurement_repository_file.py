@@ -3,10 +3,9 @@ from __future__ import annotations
 import datetime
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Tuple, override
+from typing import List, Sequence, override
 
 from ecosim_common.communication.communication_protocol import CommunicationProtocol
-from ecosim_common.communication.data.protocol_interface_value import ProtocolInterfaceValue
 from ecosim_common.tech.parallel.parallel_lock import ParallelLock
 from ecosim_server.measurement.measurement_entry import MeasurementEntry
 from ecosim_server.measurement.measurement_repository import MeasurementRepository
@@ -40,17 +39,9 @@ class MeasurementRepositoryFile(MeasurementRepository):
         )
 
     @override
-    def add(
-        self,
-        values: Tuple[ProtocolInterfaceValue, ...],
-        timestamp: datetime.datetime,
-    ) -> None:
-        self._entries.add(
-            MeasurementEntry(
-                values=values,
-                timestamp=timestamp,
-            ),
-        )
+    def add(self, entries: Sequence[MeasurementEntry]) -> None:
+        for entry in entries:
+            self._entries.add(entry)
 
     @override
     def all(self) -> List[MeasurementEntry]:
