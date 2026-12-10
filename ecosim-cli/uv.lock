@@ -519,7 +519,6 @@ dependencies = [
     { name = "ecosim-common" },
     { name = "ecosim-common-fmpy" },
     { name = "fmpy" },
-    { name = "pydantic" },
 ]
 
 [package.metadata]
@@ -527,7 +526,6 @@ requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "ecosim-common-fmpy", editable = "../ecosim-common-fmpy" },
     { name = "fmpy", specifier = "==0.3.30" },
-    { name = "pydantic", specifier = "==2.13.4" },
 ]
 
 [package.metadata.requires-dev]
@@ -549,7 +547,6 @@ dependencies = [
     { name = "ecosim-common" },
     { name = "ecosim-common-fmpy" },
     { name = "fmpy" },
-    { name = "pydantic" },
 ]
 
 [package.metadata]
@@ -557,7 +554,6 @@ requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "ecosim-common-fmpy", editable = "../ecosim-common-fmpy" },
     { name = "fmpy", specifier = "==0.3.30" },
-    { name = "pydantic", specifier = "==2.13.4" },
 ]
 
 [package.metadata.requires-dev]
@@ -577,14 +573,12 @@ version = "0.0.1"
 source = { editable = "../ecosim-client-pyro5" }
 dependencies = [
     { name = "ecosim-common" },
-    { name = "pydantic" },
     { name = "pyro5" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
-    { name = "pydantic", specifier = "==2.13.4" },
     { name = "pyro5", specifier = "==5.15" },
 ]
 
@@ -685,7 +679,6 @@ source = { editable = "../ecosim-server" }
 dependencies = [
     { name = "ecosim-common" },
     { name = "psycopg", extra = ["binary"] },
-    { name = "pydantic" },
     { name = "sqlalchemy" },
 ]
 
@@ -699,7 +692,6 @@ requires-dist = [
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "pandas", marker = "extra == 'pandas'", specifier = "==2.3.3" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.4" },
-    { name = "pydantic", specifier = "==2.13.4" },
     { name = "sqlalchemy", specifier = "==2.0.51" },
 ]
 provides-extras = ["pandas"]

@@ -25,7 +25,6 @@ classifiers = [
 ]
 dependencies = [
     "ecosim-common==0.0.1",
-    "pydantic==2.13.4",
 ]
 
 [project.scripts]
