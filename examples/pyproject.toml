@@ -10,7 +10,8 @@ authors = [
     { name = "Alexander Kocher", email = "alexander.kocher@kit.edu"},
     { name = "Glen Hunter", email = "glen.hunter@kit.edu"}
 ]
-requires-python = ">=3.12"
+# up to the newest Python the locked packages have files for, so uv does not pick a newer one
+requires-python = ">=3.12,<3.15"
 classifiers = ["Private :: Do Not Upload"]
 
 dependencies = [

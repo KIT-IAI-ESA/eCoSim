@@ -15,9 +15,9 @@ flowchart LR
   occupancy -- "7 interfaces" --> house
 ```
 
-You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you have no Python 3.12 to
-3.14, write `--python 3.14` after the first `uv run`. uv then downloads it. The example runs on Linux and Windows.
-Its FMUs have no binary for macOS yet. Everything runs in one terminal.
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv downloads Python if you have none
+from 3.12 to 3.14. The example runs on Linux and Windows. Its FMUs have no binary for macOS yet. Everything runs in
+one terminal.
 
 ## 1. Get the source
 
