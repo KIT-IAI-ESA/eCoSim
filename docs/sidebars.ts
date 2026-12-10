@@ -1,7 +1,5 @@
 import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 
-const performance = 'development/performance/2026-07-28/2026-07-28_original_hpc_vs_common_abstraction';
-
 const sidebars: SidebarsConfig = {
   docs: [
     'intro',
@@ -42,12 +40,6 @@ const sidebars: SidebarsConfig = {
             'development/tech/hpc-cheat-sheet',
             'development/tech/multi-threading-fmpy',
             'development/performance/performance-machines',
-            {
-              type: 'category',
-              label: 'Performance 2026-07-28',
-              link: {type: 'doc', id: performance},
-              items: [`${performance}_tcp`, `${performance}_dask`],
-            },
           ],
         },
       ],
