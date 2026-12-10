@@ -1,0 +1,12 @@
+name: Bug
+description: Something does not work
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+  - type: textarea
+    id: how-to-repeat
+    attributes:
+      label: How can it be repeated?
