@@ -5,6 +5,7 @@
 - add it to the `pyproject.toml` of the subproject that imports it, not to the root
     - runtime dependencies go into `[project] dependencies`, test-only ones into the `dev` group under
       `[dependency-groups]`; a group is not part of the published package
+    - a runtime dependency of a published package gets a range, see [Version ranges](#version-ranges)
     - in `ecosim-test-common`, fmpy is an extra, so the subprojects without FMUs don't install it; the ones with FMUs
       already depend on fmpy and keep the plain pin `ecosim-test-common==0.14.0`
     - the root `pyproject.toml` only holds the development tooling (`pre-commit`, `mypy`, `pytest`, `ruff`)
@@ -12,6 +13,20 @@
 - **or** sync all of them from the root: `python dev/sync_projects.py`
     - it recreates every `.venv` (`uv venv --clear`) first, so prefer the single sync while you work
 - commit the subproject's `uv.lock` together with its `pyproject.toml`
+
+## Version ranges
+
+The published packages give every third-party package a range, for example `pydantic>=2.13.4,<3`.
+A range says which versions are expected to work. The `uv.lock` files and the Docker images are the
+combination that is tested. eCoSim's own packages pin each other exactly, see
+[Another eCoSim package](#another-ecosim-package), and the tools in the `dev` groups keep their exact versions.
+
+- start a range at the version you tested: `>=` the version in `uv.lock`
+- a package with semantic versioning stops before its next major version; fmpy is still 0.x and stops before `0.4`
+- dask and dask-mpi have no upper end, because an existing cluster decides which version runs
+- `matlabengine` has no range: every version belongs to one MATLAB release, so the extra `R2024b` is `matlabengine==24.2.*`
+- `uv lock` keeps the locked versions, so the tests keep running at the lower end of the ranges;
+  `uv lock --upgrade` would move them to the newest versions
 
 ## The build tool
 
