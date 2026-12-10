@@ -111,7 +111,7 @@ A complete `simulation.json` for the two models above. Unlike the shortened exam
     }
   ],
   "logical_delays": [],
-  "setup": {"delta_t": "900000"}
+  "setup": {"delta_t": "900000", "steps": "96"}
 }
 ```
 

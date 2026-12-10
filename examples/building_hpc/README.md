@@ -1,4 +1,4 @@
-# Running this example on bwUniCluster
+# Building example for an HPC cluster
 
 The guide for this example is part of the documentation:
 [HPC cluster](../../docs/content/guides/hpc-cluster.md).

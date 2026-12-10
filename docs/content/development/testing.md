@@ -8,7 +8,7 @@
       subproject's `.venv`; unset it for runs by hand: `env -u UV_PROJECT_ENVIRONMENT uv run pytest`
 - a single test, without the coverage report the `addopts` add:
     - `cd ecosim-server && uv run pytest tests/simulation/test_interface_value_history_thread.py -k history --no-cov`
-- all subprojects except the integration tests: `python dev/run_unit_tests.py`
+- all subprojects except the integration tests and `ecosim-test-common`: `python dev/run_unit_tests.py`
     - it keeps going after a failure, prints a summary and exits non-zero if anything failed
     - subprojects without tests are reported as `no tests`, not as failures
     - limit the run: `python dev/run_unit_tests.py ecosim-server ecosim-common`
@@ -150,6 +150,7 @@ Environment variables:
     - the hook `mypy (dev)` checks the scripts in `dev/` with `--strict`; to check one by hand:
       `MYPYPATH=dev uv run mypy --strict --ignore-missing-imports dev/<script>.py`
 3. the tests of each changed subproject; after a change to `ecosim-common`, all of them
+    - after a change in `dev/`: `uv run pytest dev/tests` in the repository root
 4. a quick end-to-end run: `cd integration-tests && uv run pytest integration_tests/server_client/test_three_client_server.py`
 
 The workflow `.github/workflows/tests.yml` runs these checks on GitHub for every pull request and every push to `main`.

@@ -82,7 +82,7 @@ def render_exit_codes(shutdown_manager: Any, usage_error_exit_code: int) -> list
         "",
         "| Code | When |",
         "| --- | --- |",
-        f"| {shutdown_manager.SUCCESS_EXIT_CODE} | the run finished, or `--validate-fmu-file-only` found no problem |",
+        f"| {shutdown_manager.SUCCESS_EXIT_CODE} | the command finished without a problem |",
         f"| {shutdown_manager.FAILED_RUN_EXIT_CODE} | the run failed, the command stopped on an error, or `ecosim check` found a problem |",
         f"| {usage_error_exit_code} | an option is missing or has a wrong value |",
         f"| {shutdown_manager.INTERRUPT_EXIT_CODE} | Ctrl-C (SIGINT) during a run |",

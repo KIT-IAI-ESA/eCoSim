@@ -1,7 +1,7 @@
 # Releasing
 
 All eCoSim packages are released together, with one version, from `main`. A pull request sets the
-new version, a manual start of a workflow releases it; nothing is bumped or uploaded by hand. Only the
+new version, a manual start of a workflow releases it. Nothing is bumped by hand, and only the
 very first release is uploaded by hand, see [First release](#first-release).
 
 ## Development happens in the monorepo
@@ -25,15 +25,14 @@ repository only, see [Project setup](project-setup.md):
 
 1. on GitHub, open Actions → `prepare release` → Run workflow, keep the branch `main` and enter the
    version without the `v`, e.g. `1.0.0`
-2. it pushes the branch `release/v1.0.0` and prints an URL to open the pull request
-3. open the pull request with the link in the summary of the
+2. once it has pushed the branch `release/v1.0.0`, open the pull request with the link in the summary of the
    run, which fills in the title `chore(release): 1.0.0` and the description
 3. add the notes of the version to the [release history](release-history.md) on that branch
 4. once the checks pass, someone (other than you) needs to approve the pull request
 5. merge it
-5. open Actions → `release` → Run workflow, keep the branch `main` and enter the version again;
+6. open Actions → `release` → Run workflow, keep the branch `main` and enter the version again;
    the run stops if `main` does not have it, e.g. because the pull request is not merged yet
-6. if the `pypi` environment asks for a review, approve the deployment
+7. if the `pypi` environment asks for a review, approve the deployment
 
 The scripts of a release are in `dev/release/`. They import `dev/config.py`, so they run as modules
 from `dev/`: `cd dev && python -m release.bump_version 1.0.0`.
