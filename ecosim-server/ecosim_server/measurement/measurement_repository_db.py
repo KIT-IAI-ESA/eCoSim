@@ -28,6 +28,7 @@ class MeasurementRepositoryDB(MeasurementRepository):
     _dynamic_table: type = field()
     _interface_name_to_column_name: dict[str, str] = field()
     _interface_name_to_json_column_name: dict[str, str] = field()
+    _start_date: datetime.datetime = field()
 
     @staticmethod
     def create(
@@ -55,6 +56,7 @@ class MeasurementRepositoryDB(MeasurementRepository):
             _dynamic_table=dynamic_table,
             _interface_name_to_column_name=interface_name_to_column_name,
             _interface_name_to_json_column_name=interface_name_to_json_column_name,
+            _start_date=simulation_config.start_date,
         )
 
     @staticmethod
@@ -155,8 +157,8 @@ class MeasurementRepositoryDB(MeasurementRepository):
                         values_list.append(ProtocolInterfaceValue(name=interface_name, value=val))
                 # Deterministic order by interface name
                 values_list.sort(key=lambda v: str(v.name))
-                # psycopg gives the times in the time zone of the database session
-                result.append(MeasurementEntry(values=tuple(values_list), timestamp=row.timestamp.astimezone(datetime.timezone.utc)))
+                # PostgreSQL stores no time zone, the files have the one of the start date
+                result.append(MeasurementEntry(values=tuple(values_list), timestamp=row.timestamp.astimezone(self._start_date.tzinfo)))
         return result
 
     @override

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from ecosim_common.tech.logger.logger import ESPLogger
@@ -26,7 +26,8 @@ def read_database_results(database: DatabaseConfig, simulation_config: str | Pat
     """Reads the PostgreSQL results of a run as one table, without the inputs by default."""
     config_file = None if simulation_config is None else Path(simulation_config)
     clients = None if config_file is None else SimulationConfig.clients_of_file(config_file)
-    table = DatabaseResults.read(database=database, simulation_config_file=config_file, clients=clients)
+    start_date = None if config_file is None else SimulationConfig.start_date_of_file(config_file)
+    table = DatabaseResults.read(database=database, simulation_config_file=config_file, clients=clients, start_date=start_date)
     return table if include_inputs else table.without_inputs()
 
 
@@ -36,13 +37,25 @@ class DatabaseResults:
     database: DatabaseConfig
     simulation_config_file: Path | None
     clients: list[ClientSimulatorConfig] | None
+    start_date: datetime | None
 
     @staticmethod
-    def read(database: DatabaseConfig, simulation_config_file: Path | None, clients: list[ClientSimulatorConfig] | None) -> ResultTable:
+    def read(
+        database: DatabaseConfig,
+        simulation_config_file: Path | None,
+        clients: list[ClientSimulatorConfig] | None,
+        start_date: datetime | None,
+    ) -> ResultTable:
         engine = DBConnection.engine_of(database)
         try:
             with engine.connect() as connection:
-                results = DatabaseResults(connection=connection, database=database, simulation_config_file=simulation_config_file, clients=clients)
+                results = DatabaseResults(
+                    connection=connection,
+                    database=database,
+                    simulation_config_file=simulation_config_file,
+                    clients=clients,
+                    start_date=start_date,
+                )
                 return results.table()
         except OperationalError as error:
             # psycopg's first line says what went wrong
@@ -98,11 +111,12 @@ class DatabaseResults:
 
     def _entries_of(self, table: Table, interfaces: list[StoredInterface]) -> list[MeasurementEntry]:
         rows = self.connection.execute(select(table).order_by(table.c.timestamp)).mappings()
+        # PostgreSQL stores no time zone, the files have the one of the start date
+        time_zone = timezone.utc if self.start_date is None else self.start_date.tzinfo
         return [
             MeasurementEntry(
                 values=tuple(interface.interface_value_of(row=row) for interface in interfaces),
-                # psycopg gives the times in the time zone of the database session
-                timestamp=row["timestamp"].astimezone(timezone.utc),
+                timestamp=row["timestamp"].astimezone(time_zone),
             )
             for row in rows
         ]
