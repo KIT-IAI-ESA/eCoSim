@@ -1,6 +1,9 @@
 # the run folders of ecosim run
 **/results/
 
+# made by dev/release/build_example_zip.py
+/building.zip
+
 # made by the steps of the quick start and the guides
 /my_building/
 /house_simulation/
