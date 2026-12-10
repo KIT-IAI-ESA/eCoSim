@@ -14,6 +14,7 @@ class Command:
 
 
 COMMANDS = (
+    Command(name="example", summary="Download an example simulation into a new folder", module="ecosim.example.example_command"),
     Command(name="new", summary="Write a simulation folder from FMUs", module="ecosim.new.new_command"),
     Command(name="check", summary="Check a simulation folder before a run", module="ecosim.check.check_command"),
     Command(name="run", summary="Run a simulation locally", module="ecosim.run.run_command"),
