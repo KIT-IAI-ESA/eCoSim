@@ -10,7 +10,6 @@ from abc import ABC, abstractmethod
 from types import FrameType
 from typing import Any, Dict, Sequence, Type
 
-import dask.distributed as dd
 from ecosim_common.tech.logger.logger import ESPLogger
 
 # signals this soon after a shutdown started or another signal are ignored: 'uv run' delivers one kill of the process group twice
@@ -40,8 +39,7 @@ class ShutdownManager:
     _signal_handlers_installed: bool = False
     _handled_terminate_signals: Sequence[signal.Signals] = TERMINATE_SIGNALS
     _ignore_signals_until: float = 0.0
-    _is_shutdown_in_this_process: bool = False
-    shutdown_event: threading.Event | dd.Event
+    shutdown_event: threading.Event
 
     def __new__(
         cls: Type[ShutdownManager],
@@ -52,11 +50,7 @@ class ShutdownManager:
             with cls._lock:
                 if not cls._instance:
                     instance = super(ShutdownManager, cls).__new__(cls, *args, **kwargs)
-                    try:  # If dask client present, use dask.distributed.Event
-                        dd.get_client()
-                        instance.shutdown_event = dd.Event()
-                    except ValueError:  # otherwise normal threading.Event
-                        instance.shutdown_event = threading.Event()
+                    instance.shutdown_event = threading.Event()
                     cls._instance = instance
         return cls._instance
 
@@ -114,7 +108,6 @@ class ShutdownManager:
 
     def __trigger_shutdown(self) -> None:
         ShutdownManager._ignore_signals_until = time.monotonic() + SIGNAL_GRACE_IN_SECONDS
-        ShutdownManager._is_shutdown_in_this_process = True
         if self.shutdown_event.is_set():
             self._logger.debug("Shutdown was already triggered - listeners stay untouched.")
             return
@@ -148,10 +141,6 @@ class ShutdownManager:
     def is_shutdown(self) -> bool:
         return self.shutdown_event.is_set()
 
-    def is_shutdown_in_this_process(self) -> bool:
-        # unlike a Dask event it never asks the scheduler, so it also works while Dask shuts down
-        return ShutdownManager._is_shutdown_in_this_process
-
     def set_shutdown_at_application_end(self) -> None:
         self._logger.debug("Shutdown was triggered at the end of the application.")
         self.__trigger_shutdown()
@@ -162,7 +151,6 @@ class ShutdownManager:
         ShutdownManager._signal_handlers_installed = False
         ShutdownManager._instance = None
         ShutdownManager._ignore_signals_until = 0.0
-        ShutdownManager._is_shutdown_in_this_process = False
         signal.signal(signal.SIGINT, signal.default_int_handler)
         for terminate_signal in ShutdownManager._handled_terminate_signals:
             signal.signal(terminate_signal, signal.SIG_DFL)

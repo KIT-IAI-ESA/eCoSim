@@ -29,7 +29,6 @@ def remove_pytest_live_logger() -> None:
 
 @pytest.fixture(scope="function", autouse=True)
 def setup_shutdown_manager() -> Generator[None, Any, None]:
-    # created before the dask client, so its event still works after a test closes that client
     ShutdownManager().init(install_signal_handlers=False)
     yield None
     try:
@@ -104,7 +103,5 @@ def pytest_runtest_teardown(item: Item, nextitem: Item | None) -> None:
     except Exception as e:
         pytest_fixture_logger.error("Closing dask client failed: %s", e)
     finally:
-        # 'shutdown_dask_workers' asks this process for its ShutdownManager, and this hook runs after the
-        # fixture that resets it. The manager created here still holds a dask event, so leaving it in place
-        # would hand the next test an event whose client is already gone.
+        # this hook runs after the fixture that resets the manager, and 'shutdown_dask_workers' creates it again
         ShutdownManager.reset_instance()

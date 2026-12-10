@@ -1,4 +1,5 @@
 import pickle
+import threading
 
 import pytest
 
@@ -14,22 +15,6 @@ def test_listener_is_notified_on_shutdown() -> None:
 
     assert listener.notification_count == 1
     assert ShutdownManager().is_shutdown()
-
-
-def test_a_shutdown_in_this_process_is_known_without_asking_the_event(monkeypatch: pytest.MonkeyPatch) -> None:
-    manager = ShutdownManager()
-    assert not manager.is_shutdown_in_this_process()
-
-    manager.set_shutdown_at_application_end()
-    # like a Dask event whose scheduler is gone
-    monkeypatch.setattr(manager, "shutdown_event", _UnreachableEvent())
-
-    assert manager.is_shutdown_in_this_process()
-
-
-class _UnreachableEvent:
-    def is_set(self) -> bool:
-        raise OSError("the scheduler is gone")
 
 
 def test_listener_is_notified_only_once_on_repeated_shutdown() -> None:
@@ -109,12 +94,13 @@ def test_manager_is_shared_only_when_it_is_complete(monkeypatch: pytest.MonkeyPa
     """Another thread getting a half-built instance would find no 'shutdown_event'."""
     ShutdownManager.reset_instance()
     instances_during_creation: list[ShutdownManager | None] = []
+    create_event = threading.Event
 
-    def record_the_instance_and_find_no_client() -> None:
+    def record_the_instance_and_create_the_event() -> threading.Event:
         instances_during_creation.append(ShutdownManager._instance)  # noqa: SLF001
-        raise ValueError("no dask client")
+        return create_event()
 
-    monkeypatch.setattr("dask.distributed.get_client", record_the_instance_and_find_no_client)
+    monkeypatch.setattr("threading.Event", record_the_instance_and_create_the_event)
 
     ShutdownManager()
 

@@ -85,7 +85,7 @@ class Server(ShutdownListener):
         except Exception as error:
             self._logger.error("%s%s -> closing the client connections and the server", RUN_FAILED_PREFIX, one_line_message(error=error))
             # after a signal the server thread of ecosim-hpc fails on the closed channel
-            if not ShutdownManager().is_shutdown_in_this_process():
+            if not ShutdownManager().is_shutdown():
                 self._failure_reason = one_line_message(error=error)
             # a connection that ends before SIMULATION_STOP makes the client exit as failed
             for client_id in self._client_communication.all_client_ids():
