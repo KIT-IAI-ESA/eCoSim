@@ -21,7 +21,7 @@ class StartValues:
     def ensure_not_written_as_a_section(config_parser: ConfigParser) -> None:
         if "start_values" in config_parser.sections():
             raise ValueError(
-                f"{config_parser.config_file} has a [start_values] section. Start values now go into [fmu]: "
+                f"{config_parser.config_file} has a [start_values] section. Start values go into [fmu]: "
                 + 'write "start_values =" there and put each name = value on an indented line below it.',
             )
 
