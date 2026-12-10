@@ -6,7 +6,8 @@ description: Couple a Python model that runs in the process of the client.
 # Python client
 
 `ecosim-client-python` couples a Python model, for example a pandapower grid or a controller. The model
-runs in the process of the client. No Pyro5 daemon is needed.
+runs in the process of the client. No Pyro5 daemon is needed. To move a model from the Pyro5 client, see
+[Pyro5 client](pyro5-client.md#move-a-model-to-the-python-client).
 
 ## The model
 
@@ -99,9 +100,11 @@ uv run --project .. ecosim-client-python --config-file modules/room/preferences.
 ```
 
 The model runs in the Python environment of the client. The packages it imports have to be installed there,
-for example with `uv add --project .. pandapower`. For one run only, add the package with `--with`:
+for example with `uv add --project .. pandapower`. For one run only, add the package with `--with`, for
+`ecosim run` or for the client:
 
 ```shell
+uv run --with pandapower ecosim run my_simulation
 uv run --project .. --with pandapower ecosim-client-python --config-file modules/grid/preferences.ini
 ```
 
@@ -119,38 +122,6 @@ room#room: the model failed in step 2: ZeroDivisionError: float division by zero
 ```
 
 With `--debug`, the log also shows the line of the model code that failed.
-
-## Move a model from the Pyro5 client
-
-The `do_step(value_dict)` of a Pyro5 object gets no time and no step size. A small class in its own module
-wraps the object, here the `Room` of the [Pyro5 client](pyro5-client.md#the-pyro-object) in `room.py`:
-
-```python
-from room import Room
-
-
-class RoomModel:
-    def __init__(self) -> None:
-        self.room = Room()
-
-    def initialize(self) -> dict[str, float]:
-        return self.room.initialize()
-
-    def do_step(self, inputs: dict[str, float], current_simulation_time: float, step_size_in_seconds: float) -> dict[str, float]:
-        return self.room.do_step(inputs)
-
-    def clear(self) -> None:
-        self.room.clear()
-```
-
-`import Pyro5.api` and `@Pyro5.api.expose` in `room.py` can stay if Pyro5 is installed in the environment
-of the client. Otherwise delete both. Move the lines that start the daemon under `if __name__ == "__main__":`
-or delete them. The client would wait in `requestLoop()` when it imports the module. Save the wrapper as
-`room_model.py` next to `room.py`. In `preferences.ini`, replace the `[pyro]` section with a `[python]`
-section with `model = room_model:RoomModel` and set `type = python`. Then start `ecosim-client-python` in
-place of the daemon and `ecosim-client-pyro5`.
-
-Keep the Pyro5 client for a model that needs another Python environment or another machine.
 
 ## On an HPC cluster
 

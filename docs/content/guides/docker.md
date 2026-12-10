@@ -26,6 +26,9 @@ results:
 | `postgres` | a PostgreSQL container | `postgres/` |
 | `file` | JSON lines on the host, no database needed | `file/` |
 
+Each directory has a `compose.yaml` with the server and the four clients, and the config files of the server in
+`config/`. `simulation.json` is the same in both.
+
 All commands below run in `examples/docker/`.
 
 For a quick run, `./build-and-run.sh` builds the images and runs the `file` variant, `./build-and-run.sh postgres` the
@@ -39,16 +42,9 @@ Build the images once. They are tagged `localhost/ecosim-*`:
 docker compose --file ../../dev/docker/compose.yaml build ecosim-server ecosim-client-fmu-v2
 ```
 
-Or, in the repository root, `python dev/build_docker_images.py ecosim-server ecosim-client-fmu-v2`. Without names it builds
-all images.
-
-### How the images are built
-
-- every image comes from `dev/docker/Dockerfile`, with `SOURCE_DIR` and `COMMAND_NAME` as build arguments
-- each service in `dev/docker/compose.yaml` sets `image: localhost/<service>:latest`; without it,
-  compose puts the folder name in front, like `localhost/docker_<service>`, and the examples keep using an older image
-- the build installs the package with its dependencies into the venv `/opt/venv` and links its command
-  to `/opt/ecosim`, the `ENTRYPOINT`. The exec form of `ENTRYPOINT` does not expand build arguments, hence the fixed path
+Or, in the repository root, `python dev/build_docker_images.py ecosim-server ecosim-client-fmu-v2`. Without names
+it builds all images. [Developing](../development/developing.md#container-images) says where the images come
+from.
 
 ## Variant: postgres
 
@@ -110,13 +106,7 @@ Each simulator has a `module_*.jsonl` file with one line per step, 60 lines for 
 `server_time_measurement.jsonl` has the times that the server prints as `SERVER MEASUREMENT`.
 `simulation_state.jsonl` ends with `{"state": "Finished"}`. The folder also has a copy of the run's
 `simulation.json`. With the `ecosim` command on the host, `ecosim results file/results` shows the results as a
-table, see [Read the results](results.md).
-
-Every line is one JSON object. A measurement of the `house` simulator, shortened to one interface:
-
-```json
-{"values": [{"name": "room_temperature", "value": 293.1350272259126}], "timestamp": "2024-01-01T00:01:00+00:00"}
-```
+table. [Read the results](results.md#what-a-run-stores) shows what is in a line.
 
 ### Clean up
 
@@ -127,17 +117,6 @@ rm -rf file/results
 
 The server container runs as root. With a rootful Docker daemon the files belong to root, so remove them with
 `sudo rm -rf file/results`. Rootless Podman gives them to your user.
-
-## Files
-
-| File | Purpose |
-| --- | --- |
-| `<variant>/compose.yaml` | the server and the four clients (plus the database in `postgres`) |
-| `<variant>/config/server_config.ini` | server port and where the results are stored |
-| `<variant>/config/simulation.json` | the simulators and how their interfaces are connected |
-
-`simulation.json` is identical in both variants: what is simulated does not depend on where the
-results end up.
 
 ## Details of the example
 
@@ -155,10 +134,13 @@ something fails.
 
 The client configs next to the models point at `localhost:1234`. The compose files give the clients
 `--server-host=server` on the command line, and the configs stay as they are. The clients start together with the
-server and try to connect for 30 seconds. The command of an image is its `ENTRYPOINT`. `command:` in a compose
-file only lists the arguments, and `docker run localhost/ecosim-server:latest --help` works the same way. The
-models are mounted from `../../../ecosim-test-common/`. With a wrong path a client fails on a missing model, not
-on the mount.
+server and try to connect for 30 seconds. The models are mounted from `../../../ecosim-test-common/`. With a wrong
+path a client fails on a missing model, not on the mount.
+
+The command of an image is its `ENTRYPOINT`. `command:` in a compose file only lists the arguments, and
+`docker run localhost/ecosim-server:latest --help` works the same way. Each service in `dev/docker/compose.yaml`
+sets `image: localhost/<service>:latest`. Without it compose puts the folder name in front, like
+`localhost/docker_<service>`, and the examples keep using an older image.
 
 In the `postgres` variant the server writes into the database `sim_control` and the schema `ecosim_example`.
 `--database-drop-existing-schema` in the compose file lets the example run again. Without it the server stops

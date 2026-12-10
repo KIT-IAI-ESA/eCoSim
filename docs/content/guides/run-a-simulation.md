@@ -66,9 +66,15 @@ Finished after 2.5 s. Results: files in building/results/2026-11-14_12-59-25
 Read them with: uv run ecosim results building
 ```
 
-`ecosim run` checks the simulation, picks a free port and starts the server and one client per simulator. A longer
-run shows a progress line from time to time. The length of the run comes from `--steps`, from `--duration`, like
-`--duration 365d`, or from `steps` in the setup of `simulation.json`. `--step-size 15min` overrides `setup.delta_t`.
+`ecosim run` checks the simulation, picks a free port and starts the server and one client per simulator. The
+length of the run comes from `--steps`, from `--duration`, like `--duration 365d`, or from `steps` in the setup of
+`simulation.json`. `--step-size 15min` overrides `setup.delta_t`.
+
+A longer run shows a progress line from time to time. This one is from a run with `--duration 30d`:
+
+```text
+Step 1,574 of 2,880 (54 %), simulated 2023-01-17 09:30, 157 steps/s, about 8.3 s left
+```
 
 The files in a simulator folder decide which client runs it:
 
@@ -154,17 +160,10 @@ The check finds this mistake before anything starts. `--no-check` starts the run
 
 ## MATLAB, Pyro5 and Python models
 
-`ecosim run` starts the FMU clients and the Python client with the Python of its environment. A package that a
-Python model imports has to be installed there. For one run, add it with `uv run --with pandapower ecosim run ...`.
-
-The MATLAB client needs Python 3.12 and the MATLAB engine. `ecosim run` starts the MATLAB client of its own
-environment if it is installed there. `examples` installs it without the MATLAB engine. Only when it is not
-installed, `ecosim run` looks for `ecosim-client-matlab` on the PATH, see [MATLAB client](matlab-client.md). The
-`.m` files have to be in the simulator folder.
-
-The Pyro5 client comes with the extra `ecosim-cli[pyro5]`. `ecosim run` does not start the Pyro5 object. Start it
-first, see [Pyro5 client](pyro5-client.md). The check before the run stops if nothing listens on `pyro_host` and
-`pyro_port` of the client config.
+`ecosim run` starts the clients of these models too. A Python model needs its packages in the environment of
+`ecosim run`, see [Python client](python-client.md#run-it). A MATLAB model needs the MATLAB client with the
+MATLAB engine, see [MATLAB client](matlab-client.md#install). A Pyro5 model needs the extra `ecosim-cli[pyro5]`
+and its Pyro object running before the run, see [Pyro5 client](pyro5-client.md#reach-the-pyro-object).
 
 ## Start the server and the clients manually
 
