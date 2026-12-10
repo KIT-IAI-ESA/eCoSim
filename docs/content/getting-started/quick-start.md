@@ -108,7 +108,7 @@ The run folder contains:
 | `simulation.json` | A copy of the simulation config of the run |
 | `logs/` | `server.log` and one log per client |
 
-## 5. Change a parameter of the house
+## Change a parameter of the house
 
 The client config of the house, `building/modules/house/preferences.ini`, ends with the key `start_values`:
 
@@ -143,7 +143,7 @@ With the better walls the room stays a little warmer. `logs/house#house.log` of 
 `Start values`. The key takes any parameter of the FMU, one per indented line, see
 [Start values](../reference/configuration-files.md#start-values). Put the `#` back to use the value of the FMU again.
 
-## 6. Make a simulation from FMUs
+## Make a simulation from FMUs
 
 `ecosim new` writes a simulation folder from FMU files. Here it gets the three FMUs of the example:
 
@@ -177,11 +177,11 @@ uv run ecosim run my_building
 uv run ecosim results my_building --interface house.T_indoor
 ```
 
-The room temperature is the same as in the first run of part 3. The weather model stores 24 outputs instead of 11.
+The room temperature is the same as in the first run. The weather model stores 24 outputs instead of 11.
 `ecosim new` keeps every output. [Your own models](your-own-models.md) explains the options, like `--connect` for
 an input and an output with different names.
 
-## 7. When something goes wrong
+## When something goes wrong
 
 An error is one line, often with the closest name:
 
@@ -223,11 +223,5 @@ The [configuration reference](../reference/configuration-files.md) lists every k
 
 ## Next steps
 
-- Start the server and the clients manually, for example on several machines, see
-  [Run a simulation](../guides/run-a-simulation.md#start-the-server-and-the-clients-manually).
-- Store the results in PostgreSQL with `--database-type postgres` and the `[database]` section of
-  `server/preferences.ini`, see [Run a simulation](../guides/run-a-simulation.md#the-run-folder).
-- Run a simulation in containers with the [Docker guide](../guides/docker.md).
-- Spread the clients of a simulation over the nodes of a cluster with the [HPC guide](../guides/hpc-cluster.md).
-- Couple a Python model, like a controller or a pandapower grid, with the [Python client](../guides/python-client.md).
-- See every option of `ecosim`, the server and the clients in the [command-line reference](../reference/command-line.md).
+[Your own models](your-own-models.md) is for your own FMUs and [Run a simulation](../guides/run-a-simulation.md)
+for the options of a run. The other guides are in the sidebar.

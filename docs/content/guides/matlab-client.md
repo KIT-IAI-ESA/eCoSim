@@ -18,8 +18,7 @@ The model is split into three scripts in one folder:
 | `step.m` | every step |
 | `finishing.m` | once, after the simulation ends |
 
-- Pre- and postprocessing belong into the script where they are needed. Additional data, such as CSV
-  files, is read inside the scripts as well.
+- The client runs no other scripts. Read extra data, such as CSV files, in these three.
 - The current simulated time is available as `client_time`, in seconds. Calculate timestamps from it.
 - Inputs and outputs are variables in the MATLAB workspace with the names from the `.fmc` file. An input cannot
   be an array.

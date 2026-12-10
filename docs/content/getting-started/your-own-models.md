@@ -35,7 +35,7 @@ This writes the folder `my_simulation`. The other commands work the same way wit
 ## With the FMUs of the building example
 
 The commands below run in `examples`. The three FMUs of the building example give the same simulation
-as the files of the example. Part 6 of the quick start ran the same command. If its `my_building` folder is still
+as the files of the example. The quick start ran the same command. If its `my_building` folder is still
 there, delete it first:
 
 ```shell
