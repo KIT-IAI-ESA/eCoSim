@@ -5,8 +5,31 @@ description: Run a simulation with the server and the clients in containers.
 
 # Docker
 
-Use the Docker example to run a simulation without Python and uv on your machine, or to try PostgreSQL without
-installing it. You need Docker or Podman. The eCoSim images are built on your machine, not downloaded.
+Use Docker to run a simulation without Python and uv on your machine, or to try PostgreSQL without installing it.
+You need Docker or Podman. The eCoSim images are built on your machine, not downloaded. You can run the whole
+simulation in one container, or the server and every client in a container of its own.
+
+## One container
+
+The `ecosim` image holds the `ecosim` command with the server, both FMU clients and the Python client. It runs a
+simulation folder like `ecosim run` does on your machine. Build it once in the repository root:
+
+```shell
+docker compose -f dev/docker/compose.yaml build ecosim
+```
+
+Then run the building example from the `examples` folder and look at its results:
+
+```shell
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" localhost/ecosim run /simulation --steps 100
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" localhost/ecosim results /simulation
+```
+
+`-v` puts the simulation folder into the container, and the results are written into it. With `--user` the result
+files belong to you and not to root. The FMUs need a Linux binary. A MATLAB model cannot run this way, because MATLAB
+needs its licence and no image has it inside.
+
+## One container per program
 
 The example runs the *house* simulation with one server and four FMI 2.0 clients in containers:
 
