@@ -43,6 +43,7 @@ Checked building: 3 simulators, no problems.
 ```
 
 `ecosim check` reads the config files and the FMUs of the simulation. It starts nothing.
+[Run a simulation](../guides/run-a-simulation.md) shows the files of the simulation folder `building`.
 
 ## 3. Run it
 
@@ -63,12 +64,6 @@ folder in `building/results`, named after its start time.
 
 The server and the clients write their output to the `logs` folder of the run. `logs/house#house.log` has some warnings
 of the house model at time 0. They are expected. `logs/server.log` ends with a summary of the run.
-
-A longer run also shows a progress line from time to time. This one is from a run with `--duration 30d`:
-
-```text
-Step 1,574 of 2,880 (54 %), simulated 2023-01-17 09:30, 157 steps/s, about 8.3 s left
-```
 
 `--debug` adds the debug messages to the logs. Ctrl-C stops the run. To continue it later, see
 [Run a simulation](../guides/run-a-simulation.md#stop-and-continue-a-run).
@@ -98,15 +93,8 @@ It shows the newest run of the simulation with the minimum, mean and maximum of 
 column per output. [Read the results](../guides/results.md) shows how to open the file in Excel, MATLAB or pandas
 and how to read the results in Python.
 
-The run folder contains:
-
-| File | Content |
-| --- | --- |
-| `module_house.jsonl`, `module_occupancy.jsonl`, `module_weather.jsonl` | One line per step with the outputs of that model and the inputs it got |
-| `simulation_state.jsonl` | The states of the run, ending with `{"state": "Finished"}` |
-| `server_time_measurement.jsonl` | How long the server took |
-| `simulation.json` | A copy of the simulation config of the run |
-| `logs/` | `server.log` and one log per client |
+The run folder has the result files of the three models and the logs, see
+[The run folder](../guides/run-a-simulation.md#the-run-folder).
 
 ## Change a parameter of the house
 
@@ -151,26 +139,8 @@ With the better walls the room stays a little warmer. `logs/house#house.log` of 
 uv run ecosim new my_building building/modules/house/house.fmu building/modules/occupancy/occupancy.fmu building/modules/weather/weather.fmu --steps 100 --start-date 2023-01-01
 ```
 
-```text
-Wrote my_building: 3 simulators, 18 connections, no problems.
-100 steps of 15 min, from 2023-01-01 00:00 to 2023-01-02 01:00 UTC.
-The step size 15min is the default. Choose another with --step-size.
-  house      FMI 2.0  my_building/modules/house      18 inputs   6 outputs
-  occupancy  FMI 2.0  my_building/modules/occupancy   0 inputs   7 outputs
-  weather    FMI 2.0  my_building/modules/weather     0 inputs  24 outputs
-Connections:
-  house <- weather, 11 connections
-    weatherBus_TDryBul  <-  weatherBus.TDryBul
-    ...
-  house <- occupancy, 7 connections
-    occupancyBus_Qdot_sen_human   <-  occupancyBus.Qdot_sen_human
-    ...
-After a change, check it with: uv run ecosim check my_building
-Run it with: uv run ecosim run my_building
-```
-
-It connects each input to the output with the same name. A dot and an underscore count as the same. The 100 steps
-are stored in the new simulation. The run needs no `--steps`:
+It connects each input to the output with the same name and lists the 18 connections. A dot and an underscore
+count as the same. The 100 steps are stored in the new simulation. The run needs no `--steps`:
 
 ```shell
 uv run ecosim run my_building
@@ -178,8 +148,8 @@ uv run ecosim results my_building --interface house.T_indoor
 ```
 
 The room temperature is the same as in the first run. The weather model stores 24 outputs instead of 11.
-`ecosim new` keeps every output. [Your own models](your-own-models.md) explains the options, like `--connect` for
-an input and an output with different names.
+`ecosim new` keeps every output. [Your own models](your-own-models.md) shows the output of the command and
+explains the options, like `--connect` for an input and an output with different names.
 
 ## When something goes wrong
 
@@ -190,36 +160,12 @@ ecosim results: error: The results have no column house.T_indor. Did you mean ho
 ```
 
 Run the same command with `--debug` to see the full traceback. `ecosim check` lists every problem of a simulation
-with its file. Here the client config of the house has `simulator_name=hous`:
-
-```text
-Checked building: 2 simulators, 1 problem.
-  occupancy  FMI 2.0  building/modules/occupancy  0 inputs   7 outputs
-  weather    FMI 2.0  building/modules/weather    0 inputs  11 outputs
-Problems:
-  building/modules/house/preferences.ini: simulator_name is 'hous', but building/server/simulation.json has no simulator 'hous'. Did you mean house?
-Fix it and run the check again: uv run ecosim check building
-```
-
-`ecosim run` runs the same check first and starts nothing if it finds a problem.
+with its file, see [Check the simulation](../guides/run-a-simulation.md#check-the-simulation). `ecosim run` runs
+the same check first and starts nothing if it finds a problem. [Troubleshooting](../guides/troubleshooting.md)
+explains more messages.
 
 If you are stuck, open an [issue on GitHub](https://github.com/KIT-IAI-ESA/eCoSim/issues) and attach the `logs`
 folder of the run.
-
-## What the example consists of
-
-The simulation folder `building` contains:
-
-| File | Purpose |
-| --- | --- |
-| `server/preferences.ini` | The server's port and its database settings |
-| `server/simulation.json` | The simulators, how their interfaces are connected, the step size and the start date |
-| `modules/<model>/preferences.ini` | Where the client finds the server, and which model it runs |
-| `modules/<model>/*.fmu`, `*.fmc` | The model and its interface description |
-| `results/` | One folder per run of `ecosim run` |
-| `run-server.sh`, `run-clients.sh` | Scripts that start the server and the clients manually, with the results in PostgreSQL |
-
-The [configuration reference](../reference/configuration-files.md) lists every key of these files.
 
 ## Next steps
 

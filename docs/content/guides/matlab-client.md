@@ -53,7 +53,7 @@ Without it, the simulation start fails with an `ImportError` that names the extr
 without the MATLAB engine. A run there fails with the same `ImportError`. An `ecosim` command installed with
 `uv tool install` has no MATLAB client and looks for `ecosim-client-matlab` on the PATH. Put the environment
 with the MATLAB engine on the PATH before the run, on Linux with `export PATH="$PWD/.venv/bin:$PATH"` in
-`ecosim-client-matlab`, see [Run a simulation](run-a-simulation.md).
+`ecosim-client-matlab`.
 
 `ecosim check` and `ecosim run` find a MATLAB model by the `.m` files in the simulator folder, like
 `ecosim-hpc`. Keep the scripts there and set `scriptfolder = .`.

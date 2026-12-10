@@ -183,28 +183,26 @@ of its own model always needs a logical delay.
 
 ## What goes into the files
 
-| In the simulation folder | Content |
-| --- | --- |
-| `modules/<model>/<model>.fmu` | a copy of the FMU |
-| `modules/<model>/<model>.fmc` | the inputs and outputs of the model. Only Real variables of FMI 2.0 and Float64 variables of FMI 3.0 |
-| `modules/<model>/preferences.ini` | the client config: the server, the simulator and the FMU |
-| `server/simulation.json` | the simulators with all their outputs, the connections and the setup |
-| `server/preferences.ini` | the server config. With `--database-type postgres` its `[database]` section has `server = localhost` and an empty `username`. Fill in your PostgreSQL user |
+The new folder has the layout that [Run a simulation](../guides/run-a-simulation.md) shows. Each FMU is copied
+into its folder in `modules/`.
 
 `--step-size`, `--duration` or `--steps` and `--start-date` set the time in the setup of `simulation.json`. Without
 them a simulation has steps of 15 minutes for one day from 2024-01-01. The output shows which values are defaults.
 
 `simulation.json` has every output of every model. Remove the outputs you do not need to get smaller result files.
 
+With `--database-type postgres` the `[database]` section of `server/preferences.ini` has `server = localhost` and
+an empty `username`. Fill in your PostgreSQL user.
+
 The target folder must be empty or not exist yet.
 
 ## Change and run it
 
 The result is a normal simulation folder. After a change, check it again with `ecosim check my_building`.
-`ecosim run my_building` runs it with the length of its setup. `--steps` or `--duration` of `ecosim run` override
-it. A parameter of an FMU goes into `start_values` of its client config, see
+[Run a simulation](../guides/run-a-simulation.md) has the options of `ecosim run my_building`. A parameter of an
+FMU goes into `start_values` of its client config, see
 [Configuration files](../reference/configuration-files.md#start-values).
 
-To start the server and the clients manually, for example on several machines, see
-[Run a simulation](../guides/run-a-simulation.md#start-the-server-and-the-clients-manually). Start them in the
-simulation folder. The server then writes the results to `results/manual`.
+A server that you
+[start manually](../guides/run-a-simulation.md#start-the-server-and-the-clients-manually) in the new folder
+writes the results to `results/manual`.

@@ -8,21 +8,6 @@ description: Look at the results of a run, write them to a CSV file, or read the
 `ecosim results` shows the results of a run and writes them as one table to a CSV file. The commands below run in
 `examples`, after a run of [Run a simulation](run-a-simulation.md).
 
-## What a run stores
-
-`ecosim run` writes the results to the run folder, like `building/results/2026-11-14_15-13-51`. A server that you
-start manually writes the same files to its `--results-directory`.
-
-| File | Content |
-| --- | --- |
-| `module_<simulator>.jsonl` | one line per step with the outputs of the simulator and the inputs it got |
-| `simulation_state.jsonl` | the states of the run, ending with `{"state": "Finished"}` |
-| `server_time_measurement.jsonl` | how long the server took |
-| `simulation.json` | a copy of the simulation config of the run |
-
-In PostgreSQL a run writes one table `module_<simulator>` per simulator into its schema, and the tables
-`simulation_state` and `server_time_measurement`.
-
 ## Look at a run
 
 ```shell
@@ -135,14 +120,26 @@ a warning:
 results contains 2 runs. The table shows the last run. Delete the folder before a run or use a separate --results-directory per run.
 ```
 
-## The stored format
+## What a run stores
+
+`ecosim run` writes the results to the run folder, like `building/results/2026-11-14_15-13-51`. A server that you
+start manually writes the same files to its `--results-directory`.
+
+| File | Content |
+| --- | --- |
+| `module_<simulator>.jsonl` | one line per step with the outputs of the simulator and the inputs it got |
+| `simulation_state.jsonl` | the states of the run, ending with `{"state": "Finished"}` |
+| `server_time_measurement.jsonl` | how long the server took |
+| `simulation.json` | a copy of the simulation config of the run |
 
 For your own tools, each line of `module_<simulator>.jsonl` is one JSON object for one step. It has the values of
-the outputs, then the values of the inputs and the time at the end of the step:
+the outputs, then the values of the inputs and the time at the end of the step. An array is a JSON list:
 
 ```json
 {"values": [{"name": "T_indoor", "value": 292.2132952042424}], "timestamp": "2023-01-01T00:15:00+00:00"}
 ```
 
-An array is a JSON list. In PostgreSQL the table of a simulator has the column `timestamp`, a column `o_<name>`
-per output and `i_<name>` per input, all in lower case. An array value is in a second column ending in `_json`.
+In PostgreSQL a run writes one table `module_<simulator>` per simulator into its schema, and the tables
+`simulation_state` and `server_time_measurement`. The table of a simulator has the column `timestamp`, a column
+`o_<name>` per output and `i_<name>` per input, all in lower case. An array value is in a second column ending in
+`_json`.
