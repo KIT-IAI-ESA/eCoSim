@@ -2,6 +2,7 @@ import signal
 import threading
 from typing import override
 
+import dask.distributed as dd
 import pytest
 
 from ecosim_common.tech import shutdown_manager
@@ -132,6 +133,18 @@ def test_signal_exits_after_the_grace(signal_number: signal.Signals, exit_code: 
         signal.raise_signal(signal_number)
 
     assert exit_info.value.code == exit_code
+
+
+def test_signal_exits_after_the_dask_client_is_closed(dask_client: dd.Client) -> None:
+    # ecosim-hpc creates the manager while its Dask client is open
+    ShutdownManager.reset_instance()
+    ShutdownManager().init()
+    dask_client.close()
+
+    with pytest.raises(SystemExit) as exit_info:
+        signal.raise_signal(signal.SIGINT)
+
+    assert exit_info.value.code == ShutdownManager.INTERRUPT_EXIT_CODE
 
 
 @pytest.mark.usefixtures("no_signal_grace")
