@@ -13,11 +13,8 @@ ENV UV_COMPILE_BYTECODE=1
 # prevent `uv` from downloading a different python interpreter -> this would later break the link in the copied `/opt/venv`
 ENV UV_PYTHON_DOWNLOADS=never
 
-COPY ecosim-common /src/ecosim-common
-COPY ecosim-test-common /src/ecosim-test-common
-COPY ecosim-common-fmpy /src/ecosim-common-fmpy
-
-COPY ${SOURCE_DIR} /src/${SOURCE_DIR}
+# every subproject, because uv checks the lock against all sources a project names; .dockerignore keeps the rest out
+COPY . /src
 
 WORKDIR /src/${SOURCE_DIR}
 # non-editable: the project and its editable sources (see [tool.uv.sources]) would otherwise only be linked to /src,
@@ -29,6 +26,9 @@ RUN uv sync --locked --no-editable --no-dev
 FROM python:${PYTHON_VERSION}-slim-${DEBIAN_RELEASE}
 
 ARG COMMAND_NAME
+
+# links a published image to the repository on GitHub
+LABEL org.opencontainers.image.source="https://github.com/KIT-IAI-ESA/eCoSim"
 
 COPY --from=build /opt/venv /opt/venv
 # '/opt/ecosim' is a fixed name, because the exec form of ENTRYPOINT below does not expand variables
