@@ -15,6 +15,28 @@ option the message suggests the closest one. The [exit codes](#exit-codes) are a
 After changing an option, run `uv run --project examples python dev/generate_cli_reference.py` in the
 repository root.
 
+## ecosim example
+
+`ecosim example`: Downloads an example simulation from the GitHub release of the installed version and unpacks it into a new folder.
+
+```shell
+ecosim example building
+ecosim example building my_building
+```
+
+**Positional arguments**
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
+| `NAME` |  |  | The example: building. |
+| `FOLDER` |  |  | The new folder for the example. Must be empty or not exist yet. Default: a folder named like the example. |
+
+**Options**
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
+| `--debug` |  | flag | Show debug messages and the full traceback of an error. |
+
 ## ecosim new
 
 `ecosim new`: Writes a simulation folder from FMUs. Connects each input to the output of another model with the same name. Checks the result like ecosim check.
