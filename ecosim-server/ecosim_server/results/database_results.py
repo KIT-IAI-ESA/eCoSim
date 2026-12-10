@@ -123,7 +123,10 @@ class DatabaseResults:
 
     def _config_warnings(self, module_tables_with_rows: list[str]) -> list[str]:
         if self.clients is None:
-            return ["PostgreSQL stores the names in lower case. Pass the run's simulation.json to get them as written there."]
+            return [
+                "PostgreSQL stores the names in lower case and the times without a time zone. "
+                + "Pass the run's simulation.json to get both as in the result files.",
+            ]
         listed = {MeasurementRepositoryDB.table_name_of(simulator_name=client.simulator_name): client.simulator_name for client in self.clients}
         schema, config_file = self.database.schema, self.simulation_config_file
         missing = [name for table, name in listed.items() if table not in module_tables_with_rows]

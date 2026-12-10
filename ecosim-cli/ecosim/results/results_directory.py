@@ -24,7 +24,7 @@ def is_a_simulation(directory: Path) -> bool:
 
 
 def postgres_read_command(server_config: str, run_directory: RunDirectory, database_options: Sequence[str] = ()) -> list[str]:
-    # PostgreSQL stores the names in lower case, simulation.json has them as written
+    # PostgreSQL stores lower case names and no time zone, simulation.json has both as written
     simulation_config = shown_path(path=run_directory.simulation_config_copy)
     # the --database-type of the run can differ from the type in the server config
     database_type = ["--database-type", DatabaseType.POSTGRES.serialized]
