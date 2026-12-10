@@ -19,7 +19,7 @@ dependencies = [
     "ecosim-client-python==0.0.1",
     "ecosim-common==0.0.1",
     "ecosim-server==0.0.1",
-    "ecosim-hpc==0.0.1",
+    "ecosim-hpc[matlab,pyro5]==0.0.1",
     "websockets==16.0",
 ]
 
