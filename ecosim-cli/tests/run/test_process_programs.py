@@ -15,8 +15,10 @@ def test_a_client_of_this_environment_starts_with_its_python(client_type: Client
 
 
 def test_a_client_that_is_not_installed_says_how_to_install_it(tmp_path: Path) -> None:
+    controller = Path("modules") / "controller"
+
     with pytest.raises(FileNotFoundError) as error:
         # neither this environment nor the empty search path has the MATLAB client
-        client_program(client_type=ClientType.Matlab, simulator_directory_path=Path("modules/controller"), search_path=str(tmp_path))
+        client_program(client_type=ClientType.Matlab, simulator_directory_path=controller, search_path=str(tmp_path))
 
-    assert str(error.value).startswith("modules/controller is a MATLAB model, but ecosim-client-matlab is not installed. Install the MATLAB client")
+    assert str(error.value).startswith(f"{controller} is a MATLAB model, but ecosim-client-matlab is not installed. Install the MATLAB client")
