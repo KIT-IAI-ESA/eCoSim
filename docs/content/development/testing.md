@@ -155,8 +155,8 @@ Environment variables:
 The workflow `.github/workflows/tests.yml` runs these checks on GitHub for every pull request and every push to `main`.
 A pull request can only be merged when `tests-passed`, `docs-reference`, `docs-build` and `commit-messages` pass.
 
-`.github/workflows/windows-tests.yml` runs the tests of `ecosim-common`, `ecosim-server` and both FMU clients, plus the
-end-to-end run, on Windows. It is not required: a failed test turns the run red, but does not block a merge.
+`.github/workflows/windows-tests.yml` runs the tests of `ecosim-common`, `ecosim-server`, both FMU clients, the Python
+client and `ecosim-cli`, plus the end-to-end run and the building example of the quick start, on Windows. It is not required: a failed test turns the run red, but does not block a merge.
 
 `.github/workflows/macos-tests.yml` runs the unit tests of all subprojects that have some and the integration tests
 that need no Docker on macOS. It is not required either.

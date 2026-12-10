@@ -27,6 +27,8 @@ jobs:
           - ecosim-server
           - ecosim-client-fmu-v2
           - ecosim-client-fmu-v3
+          - ecosim-client-python
+          - ecosim-cli
     env:
       UV_PYTHON: "3.12"
     steps:
@@ -62,6 +64,16 @@ jobs:
         timeout-minutes: 10
         working-directory: integration-tests
         run: uv run --locked pytest integration_tests/server_client/test_three_client_server.py
+      # the commands of the quick start in the README
+      - name: Run the building example
+        timeout-minutes: 10
+        working-directory: examples
+        # bash stops at the first command that fails, the default PowerShell would go on
+        shell: bash
+        run: |
+          uv run --locked ecosim check building
+          uv run --locked ecosim run building --steps 100
+          uv run --locked ecosim results building
       - uses: actions/upload-artifact@v7
         if: always()
         with:
