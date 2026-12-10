@@ -214,6 +214,29 @@ ecosim results --server-config building/server/preferences.ini --database-schema
 | `--database-schema NAME` |  |  | The PostgreSQL schema of the result tables. Default: sim_control. |
 | `--database-ssl {true,false}` |  |  | true connects to PostgreSQL with sslmode=require, false with sslmode=disable. Overrides ssl in the [database] section of the config file. |
 
+## ecosim parameters
+
+`ecosim parameters`: Lists the variables of an FMU that can get a start value, with their type, their unit and the start value of the FMU. With words it lists only the variables that have every word in their name or description.
+
+```shell
+ecosim parameters house.fmu
+ecosim parameters house.fmu wall
+ecosim parameters building/modules/house heat capacity
+```
+
+**Positional arguments**
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
+| `FMU` | yes |  | An .fmu file, or a simulator folder whose preferences.ini names the FMU. |
+| `WORD` |  |  | Show only the variables with this word in their name or description. Upper and lower case do not matter. |
+
+**Options**
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
+| `--debug` |  | flag | Show debug messages and the full traceback of an error. |
+
 ## Server
 
 `ecosim-server`: Runs a simulation. Waits until one client per simulator is connected. Stores the results in files or in PostgreSQL.

@@ -26,7 +26,7 @@ class SimulationModel:
         for name, fmu_file in named_files:
             _ensure_it_can_be_a_model_name(name=name, fmu_file=fmu_file)
         _ensure_unique_names(named_files=named_files)
-        return [SimulationModel(name=name, interfaces=_interfaces_of(fmu_file=fmu_file)) for name, fmu_file in named_files]
+        return [SimulationModel(name=name, interfaces=interfaces_of(fmu_file=fmu_file)) for name, fmu_file in named_files]
 
     def input_ids(self) -> list[SimulationModelInterfaceId]:
         return [SimulationModelInterfaceId(model=self.name, name=interface.name) for interface in self.interfaces.inputs]
@@ -57,15 +57,15 @@ def _named_fmu_files(argument: str) -> list[tuple[str, Path]]:
     name, separator, file = argument.partition("=")
     # a file name can have an equals sign too
     if separator and not Path(argument).exists():
-        return [(name, _fmu_file(path=Path(file)))]
+        return [(name, existing_fmu_file(path=Path(file)))]
     path = Path(argument)
     if path.is_dir():
         return [(_name_of(fmu_file=fmu_file), fmu_file) for fmu_file in _fmu_files_in(directory=path)]
-    fmu_file = _fmu_file(path=path)
+    fmu_file = existing_fmu_file(path=path)
     return [(_name_of(fmu_file=fmu_file), fmu_file)]
 
 
-def _fmu_file(path: Path) -> Path:
+def existing_fmu_file(path: Path) -> Path:
     if path.is_dir():
         raise ValueError(f"{path} is a folder, but NAME=FILE takes one .fmu file.")
     if not path.is_file():
@@ -113,7 +113,7 @@ def _ensure_unique_names(named_files: list[tuple[str, Path]]) -> None:
             raise ValueError(f"{len(same_named)} models get the name {name}: {files}. Rename one of them, like {name}_2={second_file}")
 
 
-def _interfaces_of(fmu_file: Path) -> FMUInterfaces:
+def interfaces_of(fmu_file: Path) -> FMUInterfaces:
     try:
         return FMUInterfaces.of_fmu_file(fmu_file=fmu_file)
     except Exception as error:
