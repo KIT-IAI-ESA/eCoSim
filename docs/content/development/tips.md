@@ -22,6 +22,10 @@ These points also serve as instructions for coding assistants, so they go into m
 - Update comments and log messages along with the code, or they'll mislead the next person who debugs with them.
 - Give a class whose purpose isn't clear from its name a one-line docstring.
 - Log a warning when two options contradict each other and one of them gets ignored.
+- Put a comment where the logic is, not at the call. A reader of the caller trusts the method it calls.
+- An error names every problem it found, like all unknown keys of a section and not only the first. Then the user
+  can fix them in one go.
+- Word a message for a reader who doesn't know how the code looked before.
 
 ## Classes and functions
 
@@ -34,6 +38,13 @@ These points also serve as instructions for coding assistants, so they go into m
 - Give every wait on a lock or an event a timeout, even a generous one, so a hanging step can't block forever.
 - Prefer a small fixed interface, like a `Protocol` that a model implements, over code that accepts any object and
   inspects it.
+- Change an old method instead of adding a second one next to it: one `add` that takes a list, not `add` and
+  `add_all`.
+- Give lines that do one thing a private method with a name, like `_reconnect`, and use it at every place that
+  needs it.
+- `ClientID` identifies a client. The simulator name alone does not.
+- Keep what only one kind of client knows out of `ecosim-common`.
+- Look for existing code before you write new, also in the test helpers.
 - A dev tool made of several files gets its own folder in `dev/`.
 
 ## Tests
@@ -56,6 +67,10 @@ assert exit_codes == []
   themselves. Lots of small tests like these make refactoring harder and add maintenance and review time.
 - Keep what a test depends on visible: pass a timeout to a helper as an argument, so the call shows it.
 - Add a type annotation where it lets mypy catch a regression, such as a value that must not become `None` again.
+- Compare numbers exactly. A tolerance like `pytest.approx` can hide a real bug. If one platform needs a tolerance,
+  keep it as small as possible and compare exactly on the others.
+- Give a complex test a short description.
+- A helper that only one test calls goes into that test.
 
 ## Test doubles and helpers
 
@@ -93,6 +108,9 @@ class RaisingShutdownListener(ShutdownListener):
 
 - If you find a bug in code you're refactoring, fix it in the same change, while the code is open and under test.
 - Fix structural problems in the production code. A workaround in a test leaves production with the problem.
+- Fix a problem in the project that has it, not with a workaround in another one.
+- Don't rely on how a library behaves in a special case, it can change with an update. In a clean-up, run every
+  step and guard each one.
 - Wait for a completion signal where there is one; a sleep only guesses how long the work takes.
 
 ## Changes
@@ -100,13 +118,17 @@ class RaisingShutdownListener(ShutdownListener):
 - When you can't tell what an approach might break, go with the less invasive one.
 - Open an issue to discuss the design before you build a new big feature, and when a fix turns into a bigger behaviour
   change.
+- Build what someone asked for. A small extra is still code to maintain, and so is a solution for a problem that
+  barely exists.
+- A problem that passes, like a database that is down for a moment, should not stop a simulation that runs for
+  days. Losing a few results is better than running it again.
 - Before you add another part to a big class like `Client`, check whether it can be a class of its own. Keep the
   state small: one field that says something failed is enough when the log already has the details.
 - Most command line options should also be settable in the config files.
 - Run the [performance tests](testing.md#performance-tests) before merging a change that may cost performance,
   such as one in the main loop, so we can measure instead of guessing.
 - Remove code that looks unused in a pull request, so the review can spot an unfinished concept. If something
-  still needs it, a test should break.
+  still needs it, a test should break. A small general method of a general class can stay, removing it is work too.
 - Legacy code that's too costly to refactor can go once its hard-to-produce expected data is kept in
   `ecosim_test_common/resources/` and a test with a real model uses it (see [Simulations](testing.md#simulations)).
 - Update the docs in the same pull request as the behaviour they describe.
