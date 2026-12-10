@@ -16,7 +16,9 @@ from ecosim_test_common.timeouts import WAIT_TIMEOUT_IN_SECONDS
 from tests.run.fake_run_process import FakeRunProcess, local_run_in_a_subprocess
 from tests.run.log_lines import log_line
 
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="the fake processes handle POSIX signals")
+if sys.platform == "win32":
+    # skips before the module is read on, Windows has no signal.SIGHUP for the test parameters below
+    pytest.skip(reason="the fake processes handle POSIX signals", allow_module_level=True)
 
 
 def executed(local_run: LocalRun, directory: Path) -> RunOutcome:
