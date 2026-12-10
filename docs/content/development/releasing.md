@@ -51,7 +51,7 @@ pushes the release branch and shows the link that opens its pull request.
 | `publish` | uploads the packages to PyPI with trusted publishing (no token), then creates the tag `v1.0.0` on the released commit and the GitHub release with the packages and generated notes |
 | `images` | starts `release-images.yml`, which builds the container images of `dev/docker/compose.yaml` from the tag and pushes them to `ghcr.io/kit-iai-esa/<image>` with the version and as `latest`; the MATLAB client has no image, because it would have no MATLAB inside |
 
-The tag is created last, so until the packages are on PyPI, the version counts as not released.
+The tag is created after the upload, so until the packages are on PyPI, the version counts as not released.
 
 ## When a run fails
 
@@ -62,6 +62,8 @@ The tag is created last, so until the packages are on PyPI, the version counts a
   of the same commit; the upload skips the files that are on PyPI already
 - a new start of `release` refuses a version that is partly on PyPI already; otherwise, after `main` moved on, it
   would mix the files of two commits under one version
+- a failed `images` job leaves the packages and the tag as they are. Start `release images` by hand with the
+  version
 
 ## Published packages
 

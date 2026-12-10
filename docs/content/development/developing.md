@@ -57,4 +57,4 @@ The workflow `.github/workflows/docs.yml` builds the site for every pull request
 - only some: `python dev/build_docker_images.py ecosim-server ecosim-client-fmu-v2`
 
 It uses docker, or podman if docker is not installed. The [Docker guide](../guides/docker.md) runs
-an example with the images.
+an example with the images. A release pushes them to `ghcr.io/kit-iai-esa/`, see [Releasing](releasing.md).
