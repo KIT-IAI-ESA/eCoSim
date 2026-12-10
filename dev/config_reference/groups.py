@@ -5,7 +5,7 @@ SERVER_INTRO = r"""The ini file passed to `ecosim-server` with `--server-config`
 
 The `[database]` keys `server`, `port`, `ssl`, `username` and `password` are only read for results in PostgreSQL, the
 default. For results as files (`type=file` or `--database-type file`) the section can be left out or have only `type`
-and `directory`.
+and `directory`. `directory` is the folder for the result files, the same as `--results-directory` on the command line.
 
 The database password comes from the first of these that has one:
 
