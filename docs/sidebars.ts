@@ -19,7 +19,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Reference',
-      items: ['reference/command-line', 'reference/configuration-files'],
+      items: ['reference/command-line', 'reference/configuration-files', 'reference/glossary'],
     },
     {
       type: 'category',
