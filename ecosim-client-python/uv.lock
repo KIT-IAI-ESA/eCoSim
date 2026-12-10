@@ -436,7 +436,6 @@ dependencies = [
     { name = "dask", extra = ["distributed"] },
     { name = "docker" },
     { name = "ecosim-common" },
-    { name = "mypy" },
     { name = "pytest" },
     { name = "pytest-mock" },
     { name = "pytest-timeout" },
@@ -448,12 +447,14 @@ requires-dist = [
     { name = "docker", specifier = "==7.1.0" },
     { name = "ecosim-common", editable = "../ecosim-common" },
     { name = "fmpy", marker = "extra == 'fmpy'", specifier = "==0.3.30" },
-    { name = "mypy", specifier = "==2.3.0" },
     { name = "pytest", specifier = "==9.1.1" },
     { name = "pytest-mock", specifier = "==3.15.1" },
     { name = "pytest-timeout", specifier = "==2.4.0" },
 ]
 provides-extras = ["fmpy"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "mypy", specifier = "==2.3.0" }]
 
 [[package]]
 name = "fsspec"

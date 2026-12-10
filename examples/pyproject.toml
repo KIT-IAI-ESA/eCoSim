@@ -20,8 +20,12 @@ dependencies = [
     "ecosim-common==0.0.1",
     "ecosim-server==0.0.1",
     "ecosim-hpc==0.0.1",
-    "mypy==2.3.0",
     "websockets==16.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.3.0",
 ]
 
 [tool.setuptools]
