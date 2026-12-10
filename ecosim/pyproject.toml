@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecosim"
+version = "0.0.1"
+description = "Installs ecosim-cli, the ecosim command to write, check and run a simulation locally"
+maintainers = [
+    { name = "eASiMOV", email = "easimov@iai.kit.edu" }
+]
+dynamic = ["readme"]
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "ecosim-cli==0.0.1",
+]
+
+[project.urls]
+Documentation = "https://ecosim.easimov.com/docs"
+Source = "https://github.com/KIT-IAI-ESA/eCoSim"
+Issues = "https://github.com/KIT-IAI-ESA/eCoSim/issues"
+Changelog = "https://ecosim.easimov.com/docs/development/release-history"
+
+# the package has no code, the ecosim import package comes with ecosim-cli
+[tool.setuptools]
+py-modules = []
+
+[tool.uv]
+build-constraint-dependencies = ["setuptools==84.2.1"]
+
+[tool.uv.sources]
+ecosim-cli = { path = "../ecosim-cli", editable = true }
+
+# on PyPI the note is shown above the actual README.md
+[tool.setuptools.dynamic]
+readme = { file = ["PYPI_NOTE.md", "README.md"], content-type = "text/markdown" }
