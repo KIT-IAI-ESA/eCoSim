@@ -20,8 +20,15 @@ class StartValue:
         if variable is None:
             raise ValueError(f"not a variable of the FMU.{did_you_mean(name=name, known_names=variables)}")
         _ensure_settable(variable=variable, input_names=input_names)
-        _ensure_supported_type(variable)
         return StartValue(variable=variable, value=_parsed_value(variable=variable, text=text.strip()))
+
+    @staticmethod
+    def can_be_set(variable: ModelVariable, input_names: list[str]) -> bool:
+        try:
+            _ensure_settable(variable=variable, input_names=input_names)
+        except ValueError:
+            return False
+        return True
 
     def set_on(self, fmu_instance: Any) -> None:
         # fmpy has a setter per FMI type, with the parameters (vr, value) in FMI 2 and (vr, values) in FMI 3
@@ -63,6 +70,7 @@ def _ensure_settable(variable: ModelVariable, input_names: list[str]) -> None:
         raise ValueError("a value calculated by the FMU cannot be set")
     if variable.name in input_names:
         raise ValueError("an input in the .fmc file gets a new value every step")
+    _ensure_supported_type(variable)
 
 
 def _ensure_supported_type(variable: ModelVariable) -> None:

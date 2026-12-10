@@ -134,6 +134,36 @@ def test_a_check_gets_the_same_problems_as_a_list() -> None:
     assert problems == ["Float64_tunable_parameter: 'abc' is not a number"]
 
 
+def test_the_settable_variables_are_the_parameters_and_the_inputs_that_are_not_in_the_fmc_file() -> None:
+    feedthrough = read_model_description(file=fmu2_model_path())
+
+    settable = StartValues.settable_variables(model_description=feedthrough, input_names=["Float64_continuous_input"])
+
+    assert [variable.name for variable in settable] == [
+        "Float64_fixed_parameter",
+        "Float64_tunable_parameter",
+        "Float64_discrete_input",
+        "Int32_input",
+        "Boolean_input",
+    ]
+
+
+@pytest.mark.parametrize(
+    "fmu_file",
+    [resource_path_file("hpc/modules/house/house.fmu"), _SUB1, fmu3_model_path()],
+    ids=lambda fmu_file: fmu_file.name,
+)
+def test_exactly_the_settable_variables_are_taken_as_start_values(fmu_file: Path) -> None:
+    model_description = read_model_description(file=fmu_file)
+
+    settable = StartValues.settable_variables(model_description=model_description, input_names=[])
+
+    start_texts = {variable.name: variable.start for variable in settable}
+    texts_of_all = {variable.name: variable.start or "1" for variable in model_description.modelVariables}
+    assert StartValues.problems_of(texts=start_texts, model_description=model_description, input_names=[]) == []
+    assert len(StartValues.problems_of(texts=texts_of_all, model_description=model_description, input_names=[])) == len(texts_of_all) - len(settable)
+
+
 def test_each_line_gives_a_name_and_the_text_after_the_first_equals_sign() -> None:
     lines = ["U_wall = 0.3", "", "  zon5R1C.capMas.T=291.15  ", "Boolean_input = yes = no"]
 
