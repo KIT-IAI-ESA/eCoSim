@@ -42,7 +42,7 @@ flowchart TB
 ```
 
 Your models can be FMUs (FMI 2.0 or 3.0), MATLAB scripts or Python code. The results go into files or
-into PostgreSQL. To run many simulations on a cluster, see the
+into PostgreSQL. To spread the clients of a simulation over the nodes of a cluster, see the
 [HPC guide](https://ecosim.easimov.com/docs/guides/hpc-cluster).
 
 ## Quick start

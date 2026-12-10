@@ -224,6 +224,6 @@ The [configuration reference](../reference/configuration-files.md) lists every k
 - Store the results in PostgreSQL with `--database-type postgres` and the `[database]` section of
   `server/preferences.ini`, see [Run a simulation](../guides/run-a-simulation.md#the-run-folder).
 - Run a simulation in containers with the [Docker guide](../guides/docker.md).
-- Run many simulations at once on a cluster with the [HPC guide](../guides/hpc-cluster.md).
+- Spread the clients of a simulation over the nodes of a cluster with the [HPC guide](../guides/hpc-cluster.md).
 - Couple a Python model, like a controller or a pandapower grid, with the [Python client](../guides/python-client.md).
 - See every option of `ecosim`, the server and the clients in the [command-line reference](../reference/command-line.md).
