@@ -79,6 +79,8 @@ To read the file:
 
 ## In Python
 
+Start Python in `examples` with `uv run python`, because a plain `python` does not find the eCoSim packages.
+
 ```python
 from ecosim_server.results import read_file_results
 

@@ -39,8 +39,8 @@ The other keys are the same as for every client, see the [configuration referenc
 
 ## Install
 
-The client needs the MATLAB engine for your MATLAB version, which is chosen with an extra, for
-example `R2024b`:
+The client needs Python 3.12 and an installed MATLAB R2024b. The extra `R2024b` installs the MATLAB engine
+for this MATLAB version:
 
 ```shell
 cd ecosim-client-matlab
