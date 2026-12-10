@@ -77,6 +77,13 @@ def test_a_directory_without_a_simulation_config_points_to_its_parent_simulation
     assert reason.endswith("ecosim run ..'.")
 
 
+def test_a_directory_without_a_simulation_near_it_says_that_ecosim_new_writes_one(tmp_path: Path) -> None:
+    reason = simulation_of(simulation=tmp_path).reason_it_is_not_a_simulation(command_name="run")
+
+    not_a_simulation = f"{tmp_path.name} is not a simulation folder. It has no server{os.sep}simulation.json."
+    assert reason == f"{not_a_simulation} ecosim new writes a simulation folder from FMU files."
+
+
 def test_a_simulation_given_as_the_directory_above_is_named_after_that_directory(tmp_path: Path) -> None:
     executable = write_building_simulation(directory=tmp_path / "building") / "Executable"
     executable.mkdir()

@@ -67,10 +67,9 @@ class SimulationDirectory:
             return self._reason_of_both_simulator_dirs()
         if self.simulation_config != self.path / SIMULATION_CONFIG:
             return f"the simulation config {self.simulation_config} does not exist"
-        return f"{self.name} is not a simulation folder. It has no {SIMULATION_CONFIG}." + hint_to_a_simulation(
-            directory=self.path,
-            command_name=command_name,
-            working_directory=working_directory,
+        hint = hint_to_a_simulation(directory=self.path, command_name=command_name, working_directory=working_directory)
+        return f"{self.name} is not a simulation folder. It has no {SIMULATION_CONFIG}." + (
+            hint or " ecosim new writes a simulation folder from FMU files."
         )
 
     def _reason_of_both_simulator_dirs(self) -> str | None:
