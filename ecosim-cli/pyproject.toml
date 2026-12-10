@@ -29,6 +29,7 @@ dependencies = [
     "ecosim-common==0.0.1",
     "ecosim-common-fmpy==0.0.1",
     "ecosim-server==0.0.1",
+    "fmpy==0.3.30",
 ]
 
 [project.optional-dependencies]

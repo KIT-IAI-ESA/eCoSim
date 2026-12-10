@@ -28,6 +28,7 @@ classifiers = [
 dependencies = [
     "fmpy==0.3.30",
     "ecosim-common==0.0.1",
+    "lxml>=6.1.0",
 ]
 
 [tool.uv]
