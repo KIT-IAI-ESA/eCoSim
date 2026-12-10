@@ -146,6 +146,13 @@ class ShutdownManager:
         self.__trigger_shutdown()
 
     @staticmethod
+    def ignore_signals_while_exiting() -> None:
+        # Python puts the default handlers back before the process has ended
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        for terminate_signal in ShutdownManager._handled_terminate_signals:
+            signal.signal(terminate_signal, signal.SIG_IGN)
+
+    @staticmethod
     def reset_instance() -> None:
         ShutdownManager._listener.clear()
         ShutdownManager._signal_handlers_installed = False
