@@ -312,7 +312,7 @@ class TCPSocket(ESPChannel, ShutdownListener):
             if not connection_address:
                 raise e
             TCPSocket._logger.debug("Sending message to server failed - recreating the socket and try again. Error: %s", e)
-            self._internal_socket.connect((connection_address.ip, connection_address.port))
+            self._reconnect()
             self._internal_socket.sendall(raw_message)
 
     @override
@@ -326,10 +326,18 @@ class TCPSocket(ESPChannel, ShutdownListener):
             )
         except OSError:
             # macOS refuses every later connect() on a socket whose connect() failed
-            self._internal_socket.close()
-            self._internal_socket = TCPSocket._create_internal_socket()
+            self._reset_internal_socket()
             raise
         self._connected.set()
+
+    def _reconnect(self) -> None:
+        self._reset_internal_socket()
+        self.connect()
+
+    def _reset_internal_socket(self) -> None:
+        self._internal_socket.close()
+        self._internal_socket = TCPSocket._create_internal_socket()
+        self._connected.clear()
 
     @override
     def wait_for_finish(self) -> None:
