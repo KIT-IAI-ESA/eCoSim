@@ -31,8 +31,8 @@ def test_starting_a_running_registry_is_not_possible(dask_client: dd.Client) -> 
 
 def test_stopping_ten_times_queues_only_one_sentinel(dask_client: dd.Client) -> None:
     registry = ChannelConnectionRegistry.of(dask_client)
-    registry.start_listening(MagicMock())
-    registry.is_listening_event().wait(2)
+    # no loop runs, so nothing takes the sentinel out of the queue before the check
+    registry.is_listening_event().set()
 
     for _ in range(10):
         registry.stop_listening()
