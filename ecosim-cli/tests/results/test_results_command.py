@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import pytest
@@ -163,19 +162,24 @@ def test_a_directory_with_results_in_its_results_folder_says_how_to_read_them(tm
     assert error_line.endswith(f"ecosim results {executable / 'results'} {DEBUG_HINT}")
 
 
-def test_a_directory_inside_a_simulation_points_to_the_simulation_above_it(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_directory_inside_a_simulation_points_to_the_simulation_above_it(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     simulation = create_simulation(directory=tmp_path / "building")
     executable = simulation / "Executable"
     executable.mkdir()
+    monkeypatch.chdir(tmp_path)
 
     exit_code, error_line = error_of(arguments=["results", str(executable)], capsys=capsys)
 
     assert exit_code == ShutdownManager.FAILED_RUN_EXIT_CODE
     assert error_line.startswith(
-        f"ecosim results: error: There are no result files in {executable}. "
+        f"ecosim results: error: There are no result files in {Path('building') / 'Executable'}. "
         + "Pass a simulation folder, a run folder or a folder with result files. The simulation is the folder above it. Run '",
     )
-    assert error_line.endswith(f"ecosim results {os.path.relpath(simulation)}'. {DEBUG_HINT}")
+    assert error_line.endswith(f"ecosim results building'. {DEBUG_HINT}")
 
 
 def test_a_file_instead_of_a_directory_is_a_usage_error_with_its_folder(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
