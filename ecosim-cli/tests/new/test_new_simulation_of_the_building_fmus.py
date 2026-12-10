@@ -34,11 +34,22 @@ def _names_in_fmc_file(fmc_file: Path, key: str) -> set[str]:
     return {interface["name"] for interface in json.loads(fmc_file.read_text(encoding="utf-8")).get(key, [])}
 
 
+def _units_of(simulation_config_file: Path) -> dict[tuple[str, str], str]:
+    simulators: list[dict[str, Any]] = json.loads(simulation_config_file.read_text(encoding="utf-8"))["simulators"]
+    return {(simulator["name"], interface["name"]): interface["unit"] for simulator in simulators for interface in simulator["interfaces"]}
+
+
 def test_the_building_simulation_connects_the_inputs_like_the_hand_written_one(building_simulation: WrittenSimulation) -> None:
     connections = _connections_of(simulation_config_file=building_simulation.directory / "server" / "simulation.json")
 
     assert len(connections) == 18
     assert connections == _connections_of(simulation_config_file=BUILDING_MODULES / "simulation.json")
+
+
+def test_the_hand_written_building_simulation_has_the_units_of_the_fmus(building_simulation: WrittenSimulation) -> None:
+    units = _units_of(simulation_config_file=BUILDING_MODULES / "simulation.json")
+
+    assert units.items() <= _units_of(simulation_config_file=building_simulation.directory / "server" / "simulation.json").items()
 
 
 @pytest.mark.parametrize("simulator", BUILDING_SIMULATORS)

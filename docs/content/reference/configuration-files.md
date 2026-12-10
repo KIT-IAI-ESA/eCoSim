@@ -227,7 +227,7 @@ The building example, shortened to its first simulator and two of its interfaces
           "name": "weatherBus_TDryBul",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "K",
           "description": "",
           "connected_to": [
             {
@@ -240,7 +240,7 @@ The building example, shortened to its first simulator and two of its interfaces
           "name": "weatherBus_HDifHor",
           "type": "Input",
           "required": "false",
-          "unit": "",
+          "unit": "W/m2",
           "description": "",
           "connected_to": [
             {
