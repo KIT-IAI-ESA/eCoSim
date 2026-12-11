@@ -11,6 +11,7 @@ from ecosim_server.failure_texts import LOST_CLIENTS_PREFIX, LOST_CLIENTS_SUFFIX
 
 from ecosim.report_lines import shown_path, with_shown_paths
 from ecosim.run.log_line import LogLine
+from ecosim.run.progress_line import ProgressLine
 from ecosim.run.reason_lines import reason_lines
 from ecosim.run.run_process import RunProcess
 from ecosim.run.server_log_follower import ServerLogFollower, line_to_show
@@ -34,6 +35,7 @@ class RunWatch:
     client_end_timeout_in_seconds: float
     lost_client_wait_in_seconds: float
     started_at: float
+    progress_line: ProgressLine
     end: RunEnd | None = None
     _failed_process: RunProcess | None = None
     _first_signal_at: float | None = None
@@ -54,7 +56,7 @@ class RunWatch:
         if self._first_signal_at is None:
             self._first_signal_at = received_at
             self.end = self.end or (RunEnd.INTERRUPTED if interrupted else RunEnd.TERMINATED)
-            print("Stopping the run. Press Ctrl-C again to kill it." if interrupted else "Stopping the run.", flush=True)
+            self.progress_line.print_below(line="Stopping the run. Press Ctrl-C again to kill it." if interrupted else "Stopping the run.")
             self._stop(processes=self.processes(), interrupted=interrupted)
         elif received_at - self._first_signal_at > SIGNAL_GRACE_IN_SECONDS:
             # 'uv run' sends one Ctrl-C twice
@@ -99,8 +101,10 @@ class RunWatch:
             self._lost_client_ids += lost_clients["client_ids"].split(", ")
             self._lost_clients_named_at = self._lost_clients_named_at or time.monotonic()
         line = line_to_show(log_line=log_line, shows_warnings=self.end is None and not self._server_stops_the_run)
-        if line is not None:
-            print(line, flush=True)
+        if log_line.is_a_progress_line():
+            self.progress_line.show(message=log_line.message)
+        elif line is not None:
+            self.progress_line.print_below(line=line)
         self._server_stops_the_run = self._server_stops_the_run or log_line.message.startswith(RUN_FAILED_PREFIX)
 
     def _waits_for_the_lost_clients(self, process: RunProcess, ended: list[RunProcess]) -> bool:
@@ -127,14 +131,14 @@ class RunWatch:
         if self.end is None:
             self._fail(process=process)
         elif self.end is RunEnd.FINISHED and process.stop_requested_at is None:
-            print(f"{process.end_text()} after the run had finished. See {shown_path(path=process.log_file)}.", flush=True)
+            self.progress_line.print_below(line=f"{process.end_text()} after the run had finished. See {shown_path(path=process.log_file)}.")
 
     def _fail(self, process: RunProcess) -> None:
         self.end, self._failed_process = RunEnd.FAILED, process
-        print(f"{process.end_text()}. The end of {shown_path(path=process.log_file)}:", flush=True)
+        self.progress_line.print_below(line=f"{process.end_text()}. The end of {shown_path(path=process.log_file)}:")
         for line in reason_lines(log_file=process.log_file, start=process.log_start):
-            print(f"    {with_shown_paths(text=line)}", flush=True)
-        print("Stopping the clients." if process is self.server else "Stopping the server and the other clients.", flush=True)
+            self.progress_line.print_below(line=f"    {with_shown_paths(text=line)}")
+        self.progress_line.print_below(line="Stopping the clients." if process is self.server else "Stopping the server and the other clients.")
         self._stop(processes=self.processes(), interrupted=False)
 
     def _kill_the_overdue(self) -> None:
@@ -142,7 +146,9 @@ class RunWatch:
             if process.is_overdue(stop_timeout_in_seconds=self.stop_timeout_in_seconds) and process not in self._killed:
                 process.kill()
                 self._killed.append(process)
-                print(f"{process.name} did not stop within {readable_duration(seconds=self.stop_timeout_in_seconds)}. It was killed.", flush=True)
+                self.progress_line.print_below(
+                    line=f"{process.name} did not stop within {readable_duration(seconds=self.stop_timeout_in_seconds)}. It was killed.",
+                )
 
     @staticmethod
     def _stop(processes: list[RunProcess], interrupted: bool) -> None:

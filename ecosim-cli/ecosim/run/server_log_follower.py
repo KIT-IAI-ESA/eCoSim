@@ -1,8 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from ecosim_server.progress_logger import progress_logger
-
 from ecosim.run.log_line import LogLine
 
 
@@ -28,6 +26,6 @@ class ServerLogFollower:
 
 
 def line_to_show(log_line: LogLine, shows_warnings: bool) -> str | None:
-    if log_line.logger == progress_logger.name:
+    if log_line.is_a_progress_line():
         return log_line.message
     return f"server: {log_line.message}" if shows_warnings and log_line.is_a_warning_or_worse() else None

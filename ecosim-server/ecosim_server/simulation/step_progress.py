@@ -1,11 +1,22 @@
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Callable
 
 from ecosim_common.tech.datetime.readable_duration import readable_duration
 from ecosim_server.config.simulation_config import SimulationConfig
+
+
+@dataclass(frozen=True)
+class ProgressLineParts:
+    """What ecosim run shows of a progress line."""
+
+    completed_steps: int
+    steps: int
+    # like 'about 30 s left'
+    time_left_text: str
 
 
 @dataclass
@@ -47,6 +58,15 @@ class StepProgress:
             f"Step {completed_steps:,} of {steps:,} ({completed_steps * 100 // steps} %), simulated {self._simulated_time(completed_steps)}, "
             f"{speed_text(steps_per_second)}, about {readable_duration((steps - completed_steps) / steps_per_second)} left"
         )
+
+    @staticmethod
+    def parts_of_line(line: str) -> ProgressLineParts | None:
+        """Reads back a line of _line, ecosim run draws its progress bar from it."""
+        match = re.fullmatch(pattern=r"Step (?P<completed_steps>[\d,]+) of (?P<steps>[\d,]+) \(.+, (?P<time_left_text>about .+ left)", string=line)
+        if match is None:
+            return None
+        completed_steps, steps = (int(match[name].replace(",", "")) for name in ("completed_steps", "steps"))
+        return ProgressLineParts(completed_steps=completed_steps, steps=steps, time_left_text=match["time_left_text"])
 
     def _simulated_time(self, completed_steps: int) -> str:
         time_format = "%Y-%m-%d %H:%M" if self._simulation_config.step_size_in_ms % 60_000 == 0 else "%Y-%m-%d %H:%M:%S"
