@@ -41,22 +41,23 @@ flowchart TB
     linkStyle 0,1,2,4,5 stroke-width:2px
 ```
 
-Your models can be FMUs (FMI 2.0 or 3.0), MATLAB scripts or Python code. The results go into files or
-into PostgreSQL. To spread the clients of a simulation over the nodes of a cluster, see the
-[HPC guide](https://ecosim.easimov.com/docs/guides/hpc-cluster).
+Your models can be FMUs (FMI 2.0 or 3.0), MATLAB scripts or
+[Python code](https://ecosim.easimov.com/docs/guides/python-client). The results go into files or into
+PostgreSQL. The [HPC guide](https://ecosim.easimov.com/docs/guides/hpc-cluster) shows how to run a simulation on a
+cluster.
 
 ## Quick start
 
-You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv downloads Python if you have none
-from 3.12 to 3.14. The building example runs on Linux and Windows. Its FMUs have no binary for macOS yet. eCoSim is
-installed from source:
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you have no Python from 3.12 to
+3.14, uv downloads one for you. The building example runs on Linux and Windows. Its FMUs have no binary for macOS
+yet. eCoSim is not on PyPI yet, so you run it from a clone:
 
 ```shell
 git clone https://github.com/KIT-IAI-ESA/ecosim.git
 cd ecosim
 ```
 
-The building example runs three models for 100 steps. No database is needed:
+Then run the building example. It has three models, runs 100 steps and needs no database:
 
 ```shell
 cd examples
@@ -66,22 +67,19 @@ uv run ecosim results building
 ```
 
 The first run takes a moment to set up. The results and the logs end up in `building/results`. The
-[quick start](https://ecosim.easimov.com/docs/getting-started/quick-start) explains each step and shows
-how to use your own FMUs.
+[documentation](https://ecosim.easimov.com/docs) starts with a
+[quick start](https://ecosim.easimov.com/docs/getting-started/quick-start) that explains each step and shows how
+to use your own FMUs.
 
 ## What it looks like
 
-The three commands, with the waits shortened and the results cut to the house.
+The three commands in a terminal. The waits are cut short, and the table shows only the house.
 
 <img alt="The three commands of the quick start in a terminal" src="docs/readme-images/quick-start.svg" width="100%">
 
-## Documentation
-
-The documentation is at [ecosim.easimov.com/docs](https://ecosim.easimov.com/docs).
-
 ## Contributing
 
-Questions, bug reports and pull requests are welcome, see [Contributing](CONTRIBUTING.md).
+Questions, bug reports and pull requests are welcome. [Contributing](CONTRIBUTING.md) says how.
 
 ## Citing eCoSim
 
