@@ -22,6 +22,9 @@ ecosim results my_simulation
 `ecosim new` writes a simulation folder from FMU files. The folder has `server/simulation.json`,
 `server/preferences.ini` and one folder per simulator in `modules/`, like `examples/building` in the repository.
 
+To try it without FMUs of your own, `ecosim example building` downloads the building example of the installed
+version into a new folder `building`.
+
 `ecosim check` reads the config files and the models of a simulation and lists every problem with its file.
 
 `ecosim run` checks the simulation, then starts the server and one client per simulator. Each run gets its own

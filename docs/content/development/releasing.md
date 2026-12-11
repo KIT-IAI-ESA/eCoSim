@@ -47,10 +47,13 @@ pushes the release branch and shows the link that opens its pull request.
 
 | Job | What it does |
 | --- | --- |
-| `build` | `python -m release.check_release` stops the release unless every package on `main` has the entered version, it is newer than the latest release tag, its tag does not exist yet and no package has it on PyPI yet; `python -m release.build_release_packages` builds the sdist of each package in `PACKAGES` and the wheel from it, without `[tool.uv.sources]` (`--no-sources`); the wheels are installed into a new environment outside the repository, every package is imported and every command runs with `--help` |
-| `publish` | uploads the packages to PyPI with trusted publishing (no token), then creates the tag `v1.0.0` on the released commit and the GitHub release with the packages and generated notes |
+| `build` | `python -m release.check_release` stops the release unless every package on `main` has the entered version, it is newer than the latest release tag, its tag does not exist yet and no package has it on PyPI yet; `python -m release.build_release_packages` builds the sdist of each package in `PACKAGES` and the wheel from it, without `[tool.uv.sources]` (`--no-sources`); the wheels are installed into a new environment outside the repository, every package is imported and every command runs with `--help`; `python -m release.build_example_zip` builds `examples/building.zip` from the tracked files of `examples/building` and `THIRD_PARTY_NOTICES.md` |
+| `publish` | uploads the packages to PyPI with trusted publishing (no token), then creates the tag `v1.0.0` on the released commit and the GitHub release with the packages, `building.zip` and generated notes |
 
 The tag is created last, so until the packages are on PyPI, the version counts as not released.
+
+`ecosim example building` downloads `building.zip` from the release of the installed version, so
+every release needs it. It is not built into `dist`, because everything in `dist` is uploaded to PyPI.
 
 ## When a run fails
 
@@ -98,9 +101,10 @@ projects of the first release; they are uploaded once by hand:
    project) and upload: `UV_PUBLISH_TOKEN=<token> uv publish --check-url https://pypi.org/simple/ dist/*`
 4. add the trusted publisher of the [one-time setup](#one-time-setup) to every new project, then delete
    the token
-5. create the tag and the GitHub release that `release` would create:
-   `gh release create v<version> dist/* --target "$(git rev-parse HEAD)" --generate-notes`
-6. check that the packages install from PyPI:
+5. build the zip of the building example: `cd dev && python -m release.build_example_zip && cd ..`
+6. create the tag and the GitHub release that `release` would create:
+   `gh release create v<version> dist/* examples/building.zip --target "$(git rev-parse HEAD)" --generate-notes`
+7. check that the packages install from PyPI:
    `uv run --no-project --python 3.12 --with ecosim-cli==<version> -- ecosim --help`
 
 From the next version on, `release` does all of this. An API token in the workflow instead would be

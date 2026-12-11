@@ -75,13 +75,6 @@ class NewSimulationFiles:
         return "\n".join([*lines, "server = localhost", "port = 5432", "username =", "ssl = false", ""])
 
 
-def ensure_the_directory_is_new(simulation: SimulationDirectory) -> None:
-    if simulation.path.is_file():
-        raise ValueError(f"{simulation.path} is a file. Use the name of a new folder for the simulation.")
-    if simulation.path.is_dir() and any(simulation.path.iterdir()):
-        raise ValueError(f"{simulation.path} already exists and is not empty. Choose a new folder, or delete this one first.")
-
-
 def _fmc_entries(interfaces: tuple[FMUInterface, ...]) -> list[dict[str, str]]:
     return [{"name": interface.name, "unit": interface.unit, "description": interface.description} for interface in interfaces]
 
