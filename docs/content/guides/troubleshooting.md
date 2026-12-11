@@ -86,11 +86,13 @@ in the `.fmc` file as it is in the FMU. `ecosim new` writes a `.fmc` file from t
 
 ## A client does not connect or the run stops
 
-When the server or a client fails, `ecosim run` names it, shows the end of its log and stops the others:
+When the server or a client fails, `ecosim run` names it, shows the errors in its log and stops the others:
 
 ```text
 server: Client house#house closed the connection
-house#house stopped with exit code 1. The end of building/results/2026-12-10_23-09-58/logs/house#house.log:
+house#house stopped with exit code 1. From building/results/2026-12-10_23-09-58/logs/house#house.log:
+    [ERROR] Error: The following error was detected at time: 3643.575341108364
+    [ERROR]   In B_1.vol.dynBal.medium: Temperature T exceeded its maximum allowed value of 150 degC (423.15 Kelvin)
     house#house: the model failed in step 4: FMICallException: fmi2DoStep failed with status 3 (error).
     Receive loop on localhost:57637 failed, closing the channel: fmi2DoStep failed with status 3 (error).
     house#house failed in step 4. The error above says why.
@@ -99,17 +101,13 @@ Failed after 3.5 s. The results so far: files in building/results/2026-12-10_23-
 ```
 
 - The line with `stopped with exit code` names what failed: `server` or a client like `house#house`.
-- The indented lines are the errors in its log. If the log has no error, they are its last lines.
+- The indented lines are the first and the last errors in its log. If the log has no error, they are its last lines.
+- A line that starts with `[ERROR]` or `[FATAL]` comes from the FMU itself.
 - A line that starts with `server:` is a warning or an error of the server.
 
 Here the house had the start value `U_wall = 1e30` and its FMU failed in step 4. The check found no problem,
-because it does not run the models. Open the log that the message names. The model writes its own messages above
-the error:
-
-```text
-[ERROR] Error: The following error was detected at time: 3643.575341108364
-[ERROR]   In B_1.vol.dynBal.medium: Temperature T exceeded its maximum allowed value of 150 degC (423.15 Kelvin)
-```
+because it does not run the models. The lines of the FMU name the cause: a temperature in the model went above
+150 degC. The file `house#house.log` has every message of the model.
 
 If the line that names the client says `was killed by signal 9 (SIGKILL)` instead of `stopped with exit code 1`,
 the client did not fail by itself. Something outside eCoSim ended it, for example `kill -9`.

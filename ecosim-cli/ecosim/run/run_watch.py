@@ -135,7 +135,7 @@ class RunWatch:
 
     def _fail(self, process: RunProcess) -> None:
         self.end, self._failed_process = RunEnd.FAILED, process
-        self.progress_line.print_below(line=f"{process.end_text()}. The end of {shown_path(path=process.log_file)}:")
+        self.progress_line.print_below(line=f"{process.end_text()}. From {shown_path(path=process.log_file)}:")
         for line in reason_lines(log_file=process.log_file, start=process.log_start):
             self.progress_line.print_below(line=f"    {with_shown_paths(text=line)}")
         self.progress_line.print_below(line="Stopping the clients." if process is self.server else "Stopping the server and the other clients.")
