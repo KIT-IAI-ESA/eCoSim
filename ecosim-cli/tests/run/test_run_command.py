@@ -14,6 +14,7 @@ from ecosim.run.run_command import main
 from ecosim_common.tech.banner import WORDMARK
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_common.tech.shutdown_manager import ShutdownManager
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_test_common.test_data.building_simulation import BUILDING_SIMULATORS, skip_unless_fmpy_loads_the_building_fmus, write_building_simulation
 from ecosim_test_common.test_data.fake_stream import FakeStream
 
@@ -57,6 +58,17 @@ def test_a_run_in_a_terminal_starts_with_the_wordmark(simulation: Path) -> None:
     lines = terminal.getvalue().splitlines()
     assert lines[len(WORDMARK) - 1].endswith(WORDMARK[-1][1])
     assert lines[len(WORDMARK) : len(WORDMARK) + 2] == ["", "Checked building: 3 simulators, no problems."]
+
+
+def test_a_run_in_a_terminal_ends_with_finished_in_green(simulation: Path) -> None:
+    terminal = FakeStream(is_a_terminal=True)
+
+    with redirect_stdout(terminal):
+        main(passed_arguments=[str(simulation), "--steps", "2"])
+
+    # the rule of the command, a terminal without colours gets none here either
+    style = TerminalStyle.of_stream(stream=terminal)
+    assert terminal.getvalue().splitlines()[-2].startswith(f"{style.green('Finished')} after ")
 
 
 def test_a_run_whose_output_is_no_terminal_prints_no_wordmark(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:

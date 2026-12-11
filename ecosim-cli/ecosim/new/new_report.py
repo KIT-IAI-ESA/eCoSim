@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from ecosim_common.tech.close_name import closest_name
 from ecosim_common.tech.readable_count import readable_count
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_common_fmpy.config.fmu_base_config import FMUBaseConfig
 
 from ecosim.check.check_report import findings_lines, fix_line
@@ -26,7 +27,7 @@ class NewReport:
     length: SimulationLength
     check: SimulationCheck
 
-    def lines(self) -> list[str]:
+    def lines(self, style: TerminalStyle = TerminalStyle()) -> list[str]:
         lines = [self._summary_line()]
         if self.check.simulation_config is not None:
             lines.append(length_line(simulation_config=self.check.simulation_config))
@@ -35,7 +36,7 @@ class NewReport:
         lines += self._connection_lines()
         lines += self._unconnected_input_lines()
         lines += self._left_out_lines()
-        lines += findings_lines(findings=self.check.findings)
+        lines += findings_lines(findings=self.check.findings, style=style)
         lines += self._next_command_lines()
         return [with_shown_paths(text=line) for line in lines]
 

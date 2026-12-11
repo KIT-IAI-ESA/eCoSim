@@ -1,6 +1,7 @@
 import argparse
 import dataclasses
 import os
+import sys
 from pathlib import Path
 from typing import Sequence
 
@@ -10,6 +11,7 @@ from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.config.database_type import DatabaseType
 from ecosim_common.config.shared_parameters import DEBUG_PARAMETER
 from ecosim_common.tech.shutdown_manager import ShutdownManager
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_server.config.cli_parameters import RUN
 
 from ecosim.check.simulation_check import SimulationCheck
@@ -132,11 +134,8 @@ def main(passed_arguments: Sequence[str]) -> int:
     )
     run_options = RunOptions(steps=None, step_size_in_ms=None, pace=1.0, database_type=None, restore=False, debug=options.debug, server_options=[])
     check = SimulationCheck.of_simulation(simulation=simulation, run_options=run_options)
-    print(
-        "\n".join(
-            NewReport(simulation=simulation, models=models, input_connections=input_connections, delayed=delayed, length=length, check=check).lines(),
-        ),
-    )
+    report = NewReport(simulation=simulation, models=models, input_connections=input_connections, delayed=delayed, length=length, check=check)
+    print("\n".join(report.lines(style=TerminalStyle.of_stream(stream=sys.stdout))))
     return ShutdownManager.FAILED_RUN_EXIT_CODE if check.findings.problems else ShutdownManager.SUCCESS_EXIT_CODE
 
 

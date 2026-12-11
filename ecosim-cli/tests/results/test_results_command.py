@@ -1,3 +1,4 @@
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import pytest
@@ -7,7 +8,9 @@ from ecosim.run.run_command import main as run_main
 from ecosim_common.tech.one_line_errors import DEBUG_HINT
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_common.tech.shutdown_manager import ShutdownManager
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_test_common.test_data.building_simulation import skip_unless_fmpy_loads_the_building_fmus, write_building_simulation
+from ecosim_test_common.test_data.fake_stream import FakeStream
 from ecosim_test_common.test_data.generate_simulation_file import config_file, create_output, create_simulator
 
 from tests.command_errors import error_of
@@ -54,6 +57,18 @@ def test_a_server_config_for_result_files_shows_the_files_in_its_directory(tmp_p
     lines = shown_lines(passed_arguments=["--server-config", str(server_config)], capsys=capsys)
 
     assert lines[0] == f"Results:     {results}"
+
+
+def test_in_a_terminal_the_state_of_a_finished_run_is_green(tmp_path: Path) -> None:
+    results = write_results(directory=tmp_path / "results", steps=2)
+    terminal = FakeStream(is_a_terminal=True)
+
+    with redirect_stdout(terminal):
+        main(passed_arguments=[str(results)])
+
+    # the rule of the command, a terminal without colours gets none here either
+    style = TerminalStyle.of_stream(stream=terminal)
+    assert terminal.getvalue().splitlines()[1] == f"Run:         {style.green('finished')}, 2 steps of 15 min"
 
 
 def test_the_overview_leaves_out_the_inputs_unless_they_are_asked_for(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

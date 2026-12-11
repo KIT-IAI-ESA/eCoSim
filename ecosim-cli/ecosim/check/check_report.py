@@ -1,4 +1,5 @@
 from ecosim_common.tech.readable_count import readable_count
+from ecosim_common.tech.terminal_style import TerminalStyle
 
 from ecosim.check.findings import Findings
 from ecosim.check.simulation_check import SimulationCheck
@@ -6,13 +7,13 @@ from ecosim.report_lines import it_or_them, length_line, simulator_lines, with_s
 from ecosim.simulation_directory import SimulationDirectory
 
 
-def report_lines(check: SimulationCheck, simulation: SimulationDirectory, check_command: str) -> list[str]:
+def report_lines(check: SimulationCheck, simulation: SimulationDirectory, check_command: str, style: TerminalStyle = TerminalStyle()) -> list[str]:
     problems = check.findings.problems
     lines = [summary_line(check=check, simulation=simulation)]
     if check.length_is_known and check.simulation_config is not None:
         lines.append(length_line(simulation_config=check.simulation_config))
     lines += simulator_lines(simulators=check.simulators)
-    lines += findings_lines(findings=check.findings)
+    lines += findings_lines(findings=check.findings, style=style)
     if problems:
         lines.append(fix_line(problems=problems, check_command=check_command))
     return [with_shown_paths(text=line) for line in lines]
@@ -30,8 +31,11 @@ def summary_line(check: SimulationCheck, simulation: SimulationDirectory) -> str
     return f"Checked {simulation.name}: {', '.join(counts)}."
 
 
-def findings_lines(findings: Findings) -> list[str]:
-    return [*_section(title="Problems:", findings=findings.problems), *_section(title="Warnings:", findings=findings.warnings)]
+def findings_lines(findings: Findings, style: TerminalStyle = TerminalStyle()) -> list[str]:
+    return [
+        *_section(title=style.red("Problems:"), findings=findings.problems),
+        *_section(title=style.yellow("Warnings:"), findings=findings.warnings),
+    ]
 
 
 def _section(title: str, findings: list[str]) -> list[str]:

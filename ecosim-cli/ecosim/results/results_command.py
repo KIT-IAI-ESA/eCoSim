@@ -1,5 +1,6 @@
 import argparse
 import os
+import sys
 from pathlib import Path
 from typing import Sequence
 
@@ -7,6 +8,7 @@ from ecosim_common.config.app_config import AppConfigParameter
 from ecosim_common.config.argument_parser import EcosimArgumentParser
 from ecosim_common.config.shared_parameters import DEBUG_PARAMETER
 from ecosim_common.tech.readable_count import readable_count
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_server.results import ResultTable
 
 from ecosim.command import command_parser
@@ -76,7 +78,8 @@ def _show(table: ResultTable, source: ResultsSource, options: argparse.Namespace
     interface_names = options.interface or []
     shown = _shown_columns(table=table, interface_names=interface_names, include_inputs=options.inputs)
     left_out_inputs = 0 if options.inputs or interface_names else sum(column.is_input for column in table.columns)
-    print("\n".join([*overview_lines(table=shown, source=source.description(), left_out_inputs=left_out_inputs), ""]))
+    style = TerminalStyle.of_stream(stream=sys.stdout)
+    print("\n".join([*overview_lines(table=shown, source=source.description(), left_out_inputs=left_out_inputs, style=style), ""]))
     if options.csv is None:
         print("Add --csv results.csv to write the table to a file.")
         return
