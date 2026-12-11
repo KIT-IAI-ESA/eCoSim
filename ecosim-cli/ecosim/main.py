@@ -5,8 +5,9 @@ from typing import Sequence
 from ecosim_common.config.argument_parser import USAGE_ERROR_EXIT_CODE
 from ecosim_common.tech.close_name import did_you_mean
 from ecosim_common.tech.deployment.module_version import get_module_version
+from ecosim_common.tech.terminal_style import TerminalStyle
 
-from ecosim.command import COMMANDS, Command
+from ecosim.command import COMMANDS, Command, wordmark
 
 USAGE = "usage: ecosim [--version] [--help] COMMAND [OPTIONS]"
 
@@ -17,7 +18,7 @@ def main() -> None:
 
 def run_command(arguments: Sequence[str]) -> int:
     if not arguments or arguments[0] in ("-h", "--help"):
-        print(_help_text())
+        print(_help_text(style=TerminalStyle.of_stream(stream=sys.stdout)))
         return 0
     if arguments[0] == "--version":
         print(f"ecosim {get_module_version(name='ecosim-cli')}")
@@ -48,13 +49,13 @@ def _unknown_command_message(name: str) -> str:
     return f"'{name}' is not a command.{hint}"
 
 
-def _help_text() -> str:
+def _help_text(style: TerminalStyle) -> str:
     width = max(len(command.name) for command in COMMANDS)
     return "\n".join(
         [
             USAGE,
             "",
-            "Couples simulation models and runs them together.",
+            f"{wordmark(style=style)} couples simulation models and runs them together.",
             "",
             "commands:",
             *(f"  {command.name.ljust(width)}  {command.summary}" for command in COMMANDS),
