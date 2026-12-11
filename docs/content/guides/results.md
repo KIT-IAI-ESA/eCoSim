@@ -31,9 +31,9 @@ weather.weatherBus.solZen               rad       1.25799    1.94552    2.68866
 Add --csv results.csv to write the table to a file.
 ```
 
-For a simulation folder it shows the newest run in `results/`. A run that was stopped or failed shows `failed` in
-the `Run` line. The inputs are left out. Each input is a copy of the output it is connected to. `--inputs` shows
-them.
+For a simulation folder it shows the newest run in `results/`. A run that was stopped or failed shows
+`stopped or failed` in the `Run` line, because the results do not say which. The inputs are left out. Each input
+is a copy of the output it is connected to. `--inputs` shows them.
 
 The folder can also be a run folder or any folder with result files, like `building/results/manual` of a
 server that you started manually. Without a folder `ecosim results` reads the current folder.

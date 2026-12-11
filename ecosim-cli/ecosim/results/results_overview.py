@@ -38,7 +38,8 @@ def _state_text(state: SimulationState | None, style: TerminalStyle) -> str:
         case SimulationState.FINISHED:
             return style.green("finished")
         case SimulationState.FAILED:
-            return style.red("failed")
+            # the server also stores Failed for a run that a signal stopped
+            return "stopped or failed"
         case SimulationState.READY | SimulationState.STARTED:
             return "not finished"
         case SimulationState.NOT_READY:
