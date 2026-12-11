@@ -1,6 +1,7 @@
 # Examples
 
-Three simulations to try eCoSim with. You need [uv](https://docs.astral.sh/uv/), for `docker` Docker or Podman instead.
+Three simulations to try eCoSim with. You need [uv](https://docs.astral.sh/uv/). The `docker` example needs Docker or
+Podman instead.
 
 | Folder | What it is |
 | --- | --- |

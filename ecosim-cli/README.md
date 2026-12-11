@@ -1,10 +1,10 @@
-# eCoSim CLI
+# ecosim-cli
 
 eCoSim runs several simulation models together as one simulation, for example a house, its heating
 and the weather. In every step it passes the outputs of each model on to the models that need them.
 
-`ecosim` runs a simulation locally with one command. It installs the eCoSim server, both FMU clients and the
-Python client. It needs Python 3.12 or newer.
+This package gives you the `ecosim` command. It brings the server, both FMU clients and the Python client with it,
+and needs Python 3.12 or newer.
 
 ```shell
 pip install ecosim-cli
@@ -31,7 +31,7 @@ folder in `my_simulation/results` with the results and the logs. Ctrl-C stops th
 `--csv results.csv` writes the values as one table.
 
 The extras add the Pyro5 client (`ecosim-cli[pyro5]`) and pandas for the results (`ecosim-cli[pandas]`). The MATLAB client
-needs Python 3.12 and is installed separately, see the
-[MATLAB client guide](https://ecosim.easimov.com/docs/guides/matlab-client).
+needs Python 3.12 and is installed separately, as the
+[MATLAB client guide](https://ecosim.easimov.com/docs/guides/matlab-client) shows.
 
 See the [documentation](https://ecosim.easimov.com/docs) for the details.

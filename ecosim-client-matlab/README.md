@@ -1,6 +1,6 @@
-# eCoSim client for MATLAB models
+# ecosim-client-matlab
 
-`ecosim-client-matlab` couples a model written as MATLAB scripts with an eCoSim server. It needs a MATLAB
+`ecosim-client-matlab` connects a model written as MATLAB scripts to an eCoSim server. It needs a MATLAB
 installation and Python 3.12.
 
 The extra `R2024b` installs the MATLAB engine for MATLAB R2024b. Install the client in a Python 3.12 environment:

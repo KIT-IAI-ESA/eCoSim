@@ -1,6 +1,6 @@
-# eCoSim client for Pyro5 models
+# ecosim-client-pyro5
 
-`ecosim-client-pyro5` couples a Python model that runs in its own process with an eCoSim server. The model is
+`ecosim-client-pyro5` connects a Python model that runs in its own process to an eCoSim server. The model is
 published as a [Pyro5](https://pyro5.readthedocs.io/) object.
 
 ```shell

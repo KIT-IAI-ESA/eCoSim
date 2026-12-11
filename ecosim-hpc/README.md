@@ -1,6 +1,6 @@
 # ecosim-hpc
 
-Runs the eCoSim server and its clients on a Dask cluster, for example on an HPC cluster with SLURM and dask-mpi.
+`ecosim-hpc` runs the eCoSim server and its clients on a Dask cluster, for example on an HPC cluster with SLURM and dask-mpi.
 
 The command is `ecosim-hpc`, usually started with `mpirun`. `ecosim-hpc --help` lists its options.
 
