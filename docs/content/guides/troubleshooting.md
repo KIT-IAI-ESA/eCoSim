@@ -104,8 +104,8 @@ because it does not run the models. The lines of the FMU name the cause: a tempe
 150 degC. The file `house#house.log` has every message of the model.
 
 If the line that names the client says `was killed by signal 9 (SIGKILL)` instead of `stopped with exit code 1`,
-the client did not fail by itself. Something outside eCoSim ended it. Often the computer or the SLURM job ran out
-of memory.
+the client did not fail by itself. Something outside eCoSim ended it, for example `kill -9`. Often the computer or
+the SLURM job ran out of memory.
 
 When you start the server and the clients yourself, a client that does not reach the server stops after 30 seconds:
 

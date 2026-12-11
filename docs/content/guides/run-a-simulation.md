@@ -109,7 +109,8 @@ look for.
 
 ## Which client runs a model
 
-The files in a simulator folder decide which client runs it. The first row that fits wins:
+The files in a simulator folder decide which client runs it. `model` in `[python]` comes first. Without it, the
+folder may hold only one kind of model file, and only one FMU.
 
 | In the simulator folder | Client |
 | --- | --- |
@@ -125,8 +126,9 @@ and you start its [Pyro object](pyro5-client.md#reach-the-pyro-object) yourself 
 
 ## Store the results in PostgreSQL
 
-`--database-type postgres` stores the results in PostgreSQL, with the settings in the `[database]` section of the
-server config. The run folder then only has the logs and the copy of `simulation.json`.
+`--database-type postgres` stores the results in PostgreSQL, with the settings in the
+[`[database]` section](../reference/configuration-files.md#server) of the server config. The run folder then only
+has the logs and the copy of `simulation.json`.
 
 The building example leaves `server` and `username` in that section empty. Fill in your PostgreSQL server and user
 there. For a single run you can give them as `--database-host` and `--database-user` instead. These options and

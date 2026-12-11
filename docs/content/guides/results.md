@@ -5,8 +5,9 @@ description: Look at the results of a run, write them to a CSV file, or read the
 
 # Read the results
 
-`ecosim results` shows a short summary of a run. With `--csv` it also writes every value to a CSV file. The commands
-below run in `examples`, after you ran the building example as [Run a simulation](run-a-simulation.md) shows.
+`ecosim results` shows a short summary of a run. With `--csv` it also writes the values of each step to a CSV file.
+The commands below run in `examples`, after you ran the building example as [Run a simulation](run-a-simulation.md)
+shows.
 
 ## Look at a run
 

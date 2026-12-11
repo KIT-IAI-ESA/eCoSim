@@ -6,7 +6,8 @@ description: Run a model written as a Python class, in the process of the client
 # Python client
 
 `ecosim-client-python` runs a model that is a plain Python class, for example a pandapower grid or a controller.
-The client imports the class and calls it once per step, all in one process, so you need no Pyro5 daemon.
+The client imports the class and calls it once per step, all in one process, so you need no Pyro5 daemon. A model
+that runs in the Pyro5 client today can [move to this client](pyro5-client.md#move-a-model-to-the-python-client).
 
 ## The model
 

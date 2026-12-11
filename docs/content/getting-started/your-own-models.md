@@ -40,8 +40,8 @@ This writes the folder `my_simulation`. The other commands work the same way wit
 `ecosim run my_simulation`.
 
 The folder `my_simulation` must be empty or not exist yet. At the end `ecosim new` checks the new simulation like
-`ecosim check`. If it finds a problem, it still writes the files and lists the problem under `Problems:`. Fix the
-file it names and run `ecosim check` again.
+`ecosim check`. If it finds a problem, it still writes the files, lists the problem under `Problems:` and ends with
+exit code 1. Fix the file it names and run `ecosim check` again.
 
 ## The models
 
