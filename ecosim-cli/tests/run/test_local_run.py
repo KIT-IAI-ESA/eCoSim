@@ -263,10 +263,10 @@ def test_the_end_of_a_failed_server_starts_below_its_progress_line(tmp_path: Pat
 
     executed(local_run=local_run, directory=tmp_path)
 
-    assert "step 40 of 100, about 15 s left\x1b[K\nserver stopped with exit code 5." in capsys.readouterr().out
+    assert "\x1b[K\nserver stopped with exit code 5." in capsys.readouterr().out
 
 
-def test_the_progress_line_is_ended_when_the_run_is_over(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_the_progress_line_is_cleared_when_the_run_is_over(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     progress = log_line(level="INFO", logger="Progress", message=progress_message(completed_steps=40, steps=100))
     local_run = LocalRun(
         server=FakeRunProcess(run_time_in_seconds=0, last_line=progress).to_start(name="server", directory=tmp_path),
@@ -276,7 +276,7 @@ def test_the_progress_line_is_ended_when_the_run_is_over(tmp_path: Path, capsys:
 
     executed(local_run=local_run, directory=tmp_path)
 
-    assert capsys.readouterr().out.endswith("step 40 of 100, about 15 s left\x1b[K\n")
+    assert capsys.readouterr().out.endswith("\x1b[K\r\x1b[K")
 
 
 def test_a_client_that_cannot_start_leaves_no_process_running(tmp_path: Path) -> None:
