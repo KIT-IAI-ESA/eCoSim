@@ -1,6 +1,6 @@
-# eCoSim client for Python models
+# ecosim-client-python
 
-`ecosim-client-python` couples a Python model with an eCoSim server. The model runs in the process of
+`ecosim-client-python` connects a Python model to an eCoSim server. The model runs in the process of
 the client. No Pyro5 daemon is needed.
 
 The model is a class with three methods:
@@ -16,7 +16,7 @@ The `[python]` section of the client's `preferences.ini` sets the module and the
 model = room:Room
 ```
 
-`room.py` can be in the folder of the ini file.
+The client finds `room.py` next to the ini file or in the installed packages.
 
 ```shell
 ecosim-client-python --config-file modules/room/preferences.ini

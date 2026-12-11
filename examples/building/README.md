@@ -17,31 +17,12 @@ The [quick start](../../docs/content/getting-started/quick-start.md) explains ea
 `run-server.sh` and `run-clients.sh` in this folder start the server and the three clients by hand. They run
 100 steps of 15 minutes and store the results in PostgreSQL.
 
-**Warning: every start of `run-server.sh` drops the schema `temp_schema` in the database
-`sim_control` with all its tables, so the results of the previous run are lost. Only a start with
-`--restore-simulation-run` keeps them.**
-
 You need [uv](https://docs.astral.sh/uv/), a PostgreSQL server and Linux. The models have no macOS
 binaries and the scripts need bash.
 
-### 1. Get the source
+### 1. Start the server
 
-```shell
-git clone https://github.com/KIT-IAI-ESA/ecosim.git
-cd ecosim/examples/building
-```
-
-### 2. Check the database encoding
-
-The server creates the database `sim_control` if it is missing, if your database user is allowed to,
-with the default encoding of the PostgreSQL cluster. The server stops with an error on `SQL_ASCII`,
-the default of a cluster created with the `C` locale. In that case, create the database yourself:
-
-```shell
-createdb --host localhost --username postgres --encoding UTF8 --template template0 sim_control
-```
-
-### 3. Start the server
+In this folder:
 
 ```shell
 PGPASSWORD=<password> ./run-server.sh --database-host localhost --database-user postgres
@@ -50,7 +31,13 @@ PGPASSWORD=<password> ./run-server.sh --database-host localhost --database-user 
 The first run creates the environment, which takes a moment. The server then waits for the clients.
 Instead of these settings you can fill in the `[database]` section of `server/preferences.ini`.
 
-### 4. Start the clients
+Each start of `run-server.sh` deletes the schema `temp_schema` in `sim_control`, so the results of the last run are
+gone. Start it with `--restore-simulation-run` to keep them.
+
+If the server stops because of the `SQL_ASCII` encoding, create the database as
+[Run a simulation](../../docs/content/guides/run-a-simulation.md#store-the-results-in-postgresql) shows.
+
+### 2. Start the clients
 
 In a second terminal, in the same folder:
 
@@ -61,7 +48,7 @@ In a second terminal, in the same folder:
 The clients retry connecting for 30 seconds. When the simulation is finished, the server and the
 clients exit.
 
-### 5. Look at the results
+### 3. Look at the results
 
 ```shell
 psql --host localhost --username postgres --dbname sim_control
@@ -72,7 +59,7 @@ psql --host localhost --username postgres --dbname sim_control
 SELECT timestamp, o_t_indoor FROM temp_schema.module_house ORDER BY timestamp LIMIT 5;
 ```
 
-`module_house`, `module_occupancy` and `module_weather` have one row per step, `simulation_state`
+`module_house`, `module_occupancy` and `module_weather` have one row per step, and `simulation_state`
 says `finished`.
 
 ### Options
