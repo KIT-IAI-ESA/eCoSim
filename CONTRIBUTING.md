@@ -7,7 +7,7 @@ Questions, bug reports and pull requests are welcome. Everyone taking part follo
 
 Open an issue. There are forms for a bug, a feature and a task.
 
-For a bug, tell us what you ran, what you expected and what happened. The command and the config files help, or a
+For a bug, tell us what you ran, what you expected and what happened. Add the command and the config files, or a
 small example. Attach the `logs` folder of a run with `--debug` as a zip file. Many setup problems are already in
 [Troubleshooting](https://ecosim.easimov.com/docs/guides/troubleshooting).
 

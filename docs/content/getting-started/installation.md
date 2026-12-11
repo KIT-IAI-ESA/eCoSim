@@ -10,7 +10,7 @@ description: What you need, how to get eCoSim, and how to use the ecosim command
 - Linux, Windows or macOS. An FMU needs a binary for the system it runs on. The FMUs of the examples have one for
   Linux and Windows only, so the quick start does not run on macOS yet.
 - git and [uv](https://docs.astral.sh/uv/)
-- Python 3.12 to 3.14, and uv downloads one if you have none. The MATLAB client needs exactly 3.12.
+- Python 3.12 to 3.14, which uv downloads if you have none. The MATLAB client needs exactly 3.12.
 - PostgreSQL, only if you want the results
   [in a database](../guides/run-a-simulation.md#store-the-results-in-postgresql)
 - Docker or Podman, only for the [Docker example](../guides/docker.md)
@@ -37,8 +37,8 @@ uv tool install --editable ./ecosim-cli
 uv tool install --editable "./ecosim-cli[pyro5,pandas]"
 ```
 
-The first line is all a run on one computer needs. It brings the server, both FMU clients and the Python client.
-`[pyro5]` adds the Pyro5 client and `[pandas]` adds pandas for reading results in Python. If your Python model
+The first line is enough for a run on one computer, because it brings the server, both FMU clients and the Python
+client. `[pyro5]` adds the Pyro5 client and `[pandas]` adds pandas for reading results in Python. If your Python model
 imports a package, add it with `--with`, like `--with pandapower`, because `ecosim run` starts the Python client
 from this install.
 
@@ -48,8 +48,9 @@ The command uses the files of the clone, so keep the clone. After a `git pull` i
 missing after that, run the install line again with `--reinstall`. `uv tool uninstall ecosim-cli` removes the
 command.
 
-The MATLAB client needs Python 3.12 and the MATLAB engine, as the [MATLAB client](../guides/matlab-client.md) page
-shows. The [command-line reference](../reference/command-line.md) lists every command and its options.
+The MATLAB client is not part of this install. The [MATLAB client](../guides/matlab-client.md) page shows how to set
+it up with the MATLAB engine. The [command-line reference](../reference/command-line.md) lists every command and its
+options.
 
 To work on eCoSim itself, start with [Project setup](../development/project-setup.md).
 

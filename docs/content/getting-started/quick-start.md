@@ -15,9 +15,9 @@ flowchart LR
   occupancy -- "7 values" --> house
 ```
 
-You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you have no Python from 3.12 to
-3.14, uv downloads one for you. The example runs on Linux and Windows, and the commands are the same in PowerShell.
-Its FMUs have no binary for macOS yet. Everything runs in one terminal.
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you do not have Python 3.12 to
+3.14, uv downloads it for you. The example runs on Linux and Windows but not on macOS yet, because its FMUs have no
+binary for it. Everything runs in one terminal, and the commands are the same in PowerShell.
 
 ## 1. Get the source
 
@@ -59,8 +59,10 @@ Read them with: uv run ecosim results building
 ```
 
 `ecosim run` checks the simulation again, then starts the server and one client per model. Each run gets a new
-folder in `building/results`, named after its start time, with a `logs` folder inside. `logs/house#house.log` has a
-few warnings from the house model at time 0. They are normal. `logs/server.log` ends with a summary of the run.
+folder in `building/results`, named after its start time, with a `logs` folder inside.
+
+`logs/server.log` ends with a summary of the run. The few warnings from the house model at time 0 in
+`logs/house#house.log` are normal.
 
 Ctrl-C stops a run.
 
@@ -84,7 +86,7 @@ house.Pe_load                           W        -485.435   -426.473   -182.925
 ...
 ```
 
-It shows the newest run of the simulation with the minimum, mean and maximum of each output.
+`ecosim results` shows the newest run with the minimum, mean and maximum of each output.
 `uv run ecosim results building --csv results.csv` writes the values to `results.csv`, one row per step and one
 column per output. [Read the results](../guides/results.md) shows how to open the file in Excel, MATLAB or pandas
 and how to read the results in Python.
@@ -115,9 +117,10 @@ house.T_indoor  K         291.917    293.889    295.161
 ```
 
 With the better walls the room stays a little warmer than the 293.752 K mean of the first run. The house log of the
-new run shows the value under `Start values`. The key takes any parameter of the FMU, one per indented line, and
-[Start values](../reference/configuration-files.md#start-values) has the details. Put the `#` back to use the value
-of the FMU again.
+new run shows the value under `Start values`. Put the `#` back to use the value from the FMU again.
+
+`start_values` takes any parameter of the FMU, one per indented line, as
+[Start values](../reference/configuration-files.md#start-values) explains.
 
 ## Make a simulation from FMUs
 

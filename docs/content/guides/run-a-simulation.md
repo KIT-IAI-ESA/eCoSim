@@ -20,8 +20,8 @@ building/
   results/             one folder per run of ecosim run
 ```
 
-`examples/building` has this layout. An older simulation with `Modules/` instead of `modules/` works too. The
-commands below run in `examples`. For another layout, pass the files with `--simulation-config`, `--server-config`
+`examples/building` has this layout, and the commands below run in `examples`. An older simulation with `Modules/`
+in place of `modules/` works too. For another layout, pass the files with `--simulation-config`, `--server-config`
 and `--simulator-dir`.
 
 ## Check the simulation
@@ -42,7 +42,7 @@ Problems:
 Fix it and run the check again: uv run ecosim check building
 ```
 
-A problem stops the run. A warning, like an unknown key, is only printed. Give `ecosim check` the same options as
+A problem stops the run, but a warning, like an unknown key, is only printed. Give `ecosim check` the same options as
 the run, like `--steps` or `--database-type postgres`, to check exactly that run.
 
 ## Run it
@@ -60,8 +60,8 @@ Read them with: uv run ecosim results building
 ```
 
 `ecosim run` checks the simulation, picks a free port and starts the server and one client per simulator. Set the
-length with `--steps 100` or `--duration 365d`. Without either, the run takes `steps` from `simulation.json`.
-`--step-size 15min` overrides the step size, `setup.delta_t` in `simulation.json`.
+length with `--steps 100` or `--duration 365d`. Without either, the run takes `steps` from `simulation.json`. For
+another step size, add `--step-size 15min`. It overrides `setup.delta_t` in `simulation.json`.
 
 A longer run shows a progress line from time to time. This one is from a run with `--duration 30d`:
 
@@ -69,8 +69,8 @@ A longer run shows a progress line from time to time. This one is from a run wit
 Step 1,574 of 2,880 (54 %), simulated 2023-01-17 09:30, 157 steps/s, about 8.3 s left
 ```
 
-In a terminal the progress is a bar that updates on one line. Set `NO_COLOR=1` in the environment to turn the bar
-and the colours off. A pipe or a file always gets the plain lines shown here.
+In a terminal the progress is a bar on one line, and `NO_COLOR=1` in the environment turns the bar and the colours
+off. A pipe or a file always gets the plain lines shown here.
 
 ## Stop and continue a run
 
@@ -92,8 +92,8 @@ When the server or a client fails, `ecosim run` stops the others and shows why.
 
 ## The run folder
 
-Each run gets its own folder in `results/` of the simulation, named after its start time. `--results FOLDER` sets
-another folder.
+Each run gets its own folder in `results/` of the simulation, named after its start time. To put it somewhere
+else, use `--results FOLDER`.
 
 | In the run folder | Content |
 | --- | --- |
@@ -109,8 +109,8 @@ look for.
 
 ## Which client runs a model
 
-The files in a simulator folder decide which client runs it. `model` in `[python]` comes first. Without it, the
-folder may hold only one kind of model file, and only one FMU.
+The files in a simulator folder decide which client runs it. A `model` key in the `[python]` section of the client
+config wins over any file. Without it, the folder may hold only one kind of model file, and only one FMU.
 
 | In the simulator folder | Client |
 | --- | --- |
@@ -126,18 +126,19 @@ and you start its [Pyro object](pyro5-client.md#reach-the-pyro-object) yourself 
 
 ## Store the results in PostgreSQL
 
-`--database-type postgres` stores the results in PostgreSQL, with the settings in the
-[`[database]` section](../reference/configuration-files.md#server) of the server config. The run folder then only
-has the logs and the copy of `simulation.json`.
+To store the results in PostgreSQL, add `--database-type postgres`. The server then takes its settings from the
+[`[database]` section](../reference/configuration-files.md#server) of the server config, and the run folder only has
+the logs and the copy of `simulation.json`.
 
 The building example leaves `server` and `username` in that section empty. Fill in your PostgreSQL server and user
 there. For a single run you can give them as `--database-host` and `--database-user` instead. These options and
 the others that only `ecosim-server` has go after a `--`, as in the example below.
 
-The database does not have to exist before the first run. The server creates it if the PostgreSQL user is allowed
-to create databases. If not, create it once by hand. The server also uses the default encoding of the PostgreSQL
-cluster, and it stops on `SQL_ASCII`, the default of a cluster made with the `C` locale. In that case, too, create
-the database yourself:
+The server creates the database on the first run if your PostgreSQL user is allowed to create databases. If not,
+create it once by hand.
+
+The server uses the default encoding of the PostgreSQL cluster and stops on `SQL_ASCII`, the default of a cluster
+made with the `C` locale. In that case, too, create the database yourself:
 
 ```shell
 createdb --host localhost --username postgres --encoding UTF8 --template template0 sim_control
@@ -155,7 +156,7 @@ uv run ecosim run building --steps 100 --database-type postgres -- --database-sc
 
 ## Start the server and the clients manually
 
-For a run on several machines, start the server and each client yourself. In `building`:
+For a run on several machines, start the server and each client yourself. Run these lines in `building`:
 
 ```shell
 # terminal 1

@@ -6,8 +6,8 @@ description: Look at the results of a run, write them to a CSV file, or read the
 # Read the results
 
 `ecosim results` shows a short summary of a run. With `--csv` it also writes the values of each step to a CSV file.
-The commands below run in `examples`, after you ran the building example as [Run a simulation](run-a-simulation.md)
-shows.
+The commands below run in `examples`, after you have run the building example as
+[Run a simulation](run-a-simulation.md) shows.
 
 ## Look at a run
 
@@ -53,11 +53,11 @@ time,house.T_indoor,weather.weatherBus.TDryBul
 2023-01-01T00:30:00+00:00,291.8940263529693,271.12916666666666
 ```
 
-The file has one row per step. The time is the end of the step, with its offset to UTC. Each column is one
-interface, named like `house.T_indoor`, and an array gets one column per position, like `source.y[0]`.
+The file has one row per step. The time is the end of the step, with its offset to UTC. Each column is one output
+or input, named like `house.T_indoor`, and an array gets one column per position, like `source.y[0]`.
 
-`--interface` picks the columns: one interface, a whole simulator like `house`, or an array like `source.y`. Give it
-as often as you need. Without it the file has every column of the table, and with `--inputs` the inputs too.
+To pick the columns, give `--interface` as often as you need: one output or input, a whole simulator like `house`,
+or an array like `source.y`. Without it the file has every column of the table, and with `--inputs` the inputs too.
 
 To read the file:
 
@@ -83,7 +83,7 @@ frame = table.to_pandas_data_frame()  # a pandas DataFrame with the simulation t
 It leaves out the inputs unless you pass `include_inputs=True`. `table.select(names=["house"])` keeps the columns
 of the house, like `--interface`.
 
-`to_pandas_data_frame()` needs pandas. `examples` has it. Elsewhere, install the extra `[pandas]` as
+`to_pandas_data_frame()` needs pandas, which `examples` already has. Elsewhere, install the extra `[pandas]` as
 [Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows.
 
 ## What a run stores
@@ -115,10 +115,12 @@ Finished after 2.0 s. Results: PostgreSQL database sim_control on localhost:5432
 Read them with: uv run ecosim results --server-config building/server/preferences.ini --simulation-config building/results/2026-11-14_15-16-09/simulation.json --database-type postgres --database-host localhost --database-schema run_2
 ```
 
-Copy that command. For PostgreSQL you give the server config instead of a folder. Its `[database]` section says
-where the results are, and the `--database` options change single values. Unlike with `ecosim run`, no `--` goes
-before them here. For a server you started by hand, pass its server config and the `--database` options of its run.
-The password comes from the server config, `PGPASSWORD` or a password file.
+Copy that command. For PostgreSQL you give `ecosim results` the server config instead of a folder. Its `[database]`
+section says where the results are, and the `--database` options change single values. Unlike with `ecosim run`,
+no `--` goes before them here.
+
+For a server you started by hand, pass its server config and the `--database` options of its run. The password
+comes from the server config, `PGPASSWORD` or a password file.
 
 PostgreSQL stores the names in lower case and the times without a time zone. Without `--simulation-config` the
 columns are named like `house.t_indoor` and the times are in UTC. With it the times have the time zone of its

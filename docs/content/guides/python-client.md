@@ -19,8 +19,8 @@ The model is a class with three methods:
 | `do_step(inputs, current_simulation_time, step_size_in_seconds)` | every step. It returns a dictionary with every output. |
 | `clear()` | once, at the end |
 
-`do_step` gets the inputs from the other models, the seconds since the start of the simulation at the start of
-this step, and the length of the step in seconds.
+`do_step` gets the inputs from the other models and two times in seconds. `current_simulation_time` is the start of
+this step, counted from the start of the simulation, and `step_size_in_seconds` is the length of the step.
 
 `PythonModel` in `ecosim_client_python.python_model` shows these methods with their types. Your editor can check
 your class against it, and your class does not have to inherit from it.
@@ -120,7 +120,7 @@ uv run --project .. ecosim-client-python --config-file modules/room/preferences.
 ```
 
 The model runs in the Python environment of the client, so the packages it imports have to be there. In
-`examples`, add them for a run with `--with`, for `ecosim run` or for a client you start yourself:
+`examples`, add them with `--with`, both for `ecosim run` and for a client you start yourself:
 
 ```shell
 uv run --with pandapower ecosim run my_simulation
@@ -148,7 +148,7 @@ With `--debug`, the log also shows the line of the model code that failed.
 ## On an HPC cluster
 
 `ecosim-hpc` starts the Python client for every simulator whose `preferences.ini` has `model` in a `[python]`
-section. The client runs on any Dask worker. Nothing has to be started before the job.
+section. The client runs on any Dask worker, and nothing has to be started before the job.
 
 - The packages the model imports have to be installed in the environment of the job.
 - Several clients share one Python process on a worker. Two models whose modules have the same name, for
