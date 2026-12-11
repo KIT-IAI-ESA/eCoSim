@@ -125,7 +125,7 @@ class SimulationRun:
 
     def _environment(self) -> dict[str, str]:
         temporary_files = str(self.run_directory.temporary_files.absolute())
-        # UTF-8 for the banner in a log file on Windows
+        # the run writes and reads the logs as UTF-8, on Windows too
         return {**os.environ, "PYTHONUTF8": "1", "TMPDIR": temporary_files, "TMP": temporary_files, "TEMP": temporary_files}
 
 

@@ -23,7 +23,7 @@ CONSOLE_SCRIPT = ConsoleScript(
 @exits_with_one_line_errors(program_name=CONSOLE_SCRIPT.name)
 def main(passed_arguments: Sequence[str] | None = None) -> None:
     arguments = CLIArguments(console_script=CONSOLE_SCRIPT, passed_arguments=passed_arguments)
-    CONSOLE_SCRIPT.print_banner()
+    CONSOLE_SCRIPT.print_name_and_version()
     init_logger(log_level=logging.DEBUG if arguments.debug_enabled() else logging.INFO)
     ShutdownManager().init()
 
