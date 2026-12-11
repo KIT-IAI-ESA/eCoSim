@@ -6,12 +6,13 @@ import subprocess
 import sys
 import time
 from contextlib import redirect_stdout
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
 from ecosim_common.config.argument_parser import USAGE_ERROR_EXIT_CODE
+from ecosim.command import wordmark
 from ecosim.run.run_command import main
-from ecosim_common.tech.banner import WORDMARK
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_common.tech.shutdown_manager import ShutdownManager
 from ecosim_common.tech.terminal_style import TerminalStyle
@@ -49,15 +50,14 @@ def test_the_building_simulation_runs_to_the_end_and_writes_results_and_logs(sim
     assert log_file_names(run_directory=run_directory) == ["house#house.log", "occupancy#occupancy.log", "server.log", "weather#weather.log"]
 
 
-def test_a_run_in_a_terminal_starts_with_the_wordmark(simulation: Path) -> None:
+def test_a_run_in_a_terminal_starts_with_the_name_and_the_version(simulation: Path) -> None:
     terminal = FakeStream(is_a_terminal=True)
 
     with redirect_stdout(terminal):
         main(passed_arguments=[str(simulation), "--steps", "2"])
 
-    lines = terminal.getvalue().splitlines()
-    assert lines[len(WORDMARK) - 1].endswith(WORDMARK[-1][1])
-    assert lines[len(WORDMARK) : len(WORDMARK) + 2] == ["", "Checked building: 3 simulators, no problems."]
+    name_and_version = f"{wordmark(style=TerminalStyle.of_stream(stream=terminal))} {version('ecosim-cli')}"
+    assert terminal.getvalue().splitlines()[:3] == [name_and_version, "", "Checked building: 3 simulators, no problems."]
 
 
 def test_a_run_in_a_terminal_ends_with_finished_in_green(simulation: Path) -> None:
@@ -71,7 +71,7 @@ def test_a_run_in_a_terminal_ends_with_finished_in_green(simulation: Path) -> No
     assert terminal.getvalue().splitlines()[-2].startswith(f"{style.green('Finished')} after ")
 
 
-def test_a_run_whose_output_is_no_terminal_prints_no_wordmark(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_run_whose_output_is_no_terminal_starts_with_the_check(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:
     main(passed_arguments=[str(simulation), "--steps", "2"])
 
     assert capsys.readouterr().out.splitlines()[0] == "Checked building: 3 simulators, no problems."
