@@ -9,6 +9,13 @@ Read this page when `ecosim new` does not connect all inputs of your FMUs or sto
 with four FMUs: a house, its weather, and a heater and a ventilation system that control the room temperature. Run
 the commands in `examples`.
 
+The house and the weather model are based on a model of the
+[IDEAS crash course](https://github.com/open-ideas/__CrashCourse__) and are built with the
+[IDEAS library](https://github.com/open-ideas/IDEAS). The heating and the ventilation control are Simulink models.
+The same four models were used in the paper
+[Privacy Protection in Collaborative Geographically Distributed Co-Simulation of Multimodal Energy Systems](https://doi.org/10.1145/3632775.3661990)
+(e-Energy '24).
+
 ## Names that do not match
 
 The house FMU spells two names wrong, so you see the suggestions. The FMUs are in
