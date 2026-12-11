@@ -5,8 +5,8 @@ description: Look at the results of a run, write them to a CSV file, or read the
 
 # Read the results
 
-`ecosim results` shows the results of a run and writes them as one table to a CSV file. The commands below run in
-`examples`, after a run of [Run a simulation](run-a-simulation.md).
+`ecosim results` shows a short summary of a run. With `--csv` it also writes every value to a CSV file. The commands
+below run in `examples`, after you ran the building example as [Run a simulation](run-a-simulation.md) shows.
 
 ## Look at a run
 
@@ -31,12 +31,12 @@ weather.weatherBus.solZen               rad       1.25799    1.94552    2.68866
 Add --csv results.csv to write the table to a file.
 ```
 
-For a simulation folder it shows the newest run in `results/`. A run that was stopped or failed shows
-`stopped or failed` in the `Run` line, because the results do not say which. The inputs are left out. Each input
-is a copy of the output it is connected to. `--inputs` shows them.
+It shows the newest run. A run that stopped or failed says `stopped or failed` in the `Run` line, since the results
+cannot tell which. The inputs are left out, because each one is only a copy of the output it is connected to. Add
+`--inputs` to see them too.
 
-The folder can also be a run folder or any folder with result files, like `building/results/manual` of a
-server that you started manually. Without a folder `ecosim results` reads the current folder.
+The folder can also be a run folder, or any folder with result files, like the one a server started by hand writes.
+Without a folder, `ecosim results` reads the current folder.
 
 ## Write the results to a CSV file
 
@@ -44,8 +44,7 @@ server that you started manually. Without a folder `ecosim results` reads the cu
 uv run ecosim results building --interface house.T_indoor --interface weather.weatherBus.TDryBul --csv temperatures.csv
 ```
 
-The command prints the table with the two columns and `Wrote 100 rows and 2 columns to temperatures.csv.`
-The file starts with:
+It prints the table and `Wrote 100 rows and 2 columns to temperatures.csv.` The file starts with:
 
 ```text
 time,house.T_indoor,weather.weatherBus.TDryBul
@@ -53,11 +52,11 @@ time,house.T_indoor,weather.weatherBus.TDryBul
 2023-01-01T00:30:00+00:00,291.8940263529693,271.12916666666666
 ```
 
-- one row per step. The time is the end of the step with its offset to UTC
-- one column per interface, named after the simulator and the interface. An array gets one column per position,
-  like `source.y[0]` and `source.y[1]`
-- `--interface` takes a column, a simulator like `house` or an array like `source.y`. It can be given several times
-- without `--interface` the file has every column of the overview, with `--inputs` the inputs too
+The file has one row per step. The time is the end of the step, with its offset to UTC. Each column is one
+interface, named like `house.T_indoor`, and an array gets one column per position, like `source.y[0]`.
+
+`--interface` picks the columns: one interface, a whole simulator like `house`, or an array like `source.y`. Give it
+as often as you need. Without it the file has every column of the table, and with `--inputs` the inputs too.
 
 To read the file:
 
@@ -72,7 +71,7 @@ Start Python in `examples` with `uv run python`, because a plain `python` does n
 ```python
 from ecosim_server.results import read_file_results
 
-table = read_file_results("building/results/2026-11-14_15-13-51")
+table = read_file_results("building/results/2026-11-14_15-13-51")  # the run folder that ecosim run printed
 table.column_names()                  # ('house.T_indoor', 'house.Pe_gen', ...)
 table.simulation_times                # the end of each step, as a datetime with its time zone
 table.values("house.T_indoor")        # [292.2132952042424, 291.8940263529693, ...]
@@ -81,8 +80,25 @@ frame = table.to_pandas_data_frame()  # a pandas DataFrame with the simulation t
 
 `read_file_results` takes a folder with result files. For `ecosim run` that is a run folder, not the simulation folder.
 It leaves out the inputs unless you pass `include_inputs=True`. `table.select(names=["house"])` keeps the columns
-of the house, like `--interface`. `to_pandas_data_frame()` needs pandas. It comes with the extra `ecosim-cli[pandas]` and
-`examples` has it.
+of the house, like `--interface`.
+
+`to_pandas_data_frame()` needs pandas. `examples` has it. Elsewhere, install the extra `[pandas]` as
+[Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows.
+
+## What a run stores
+
+[The run folder](run-a-simulation.md#the-run-folder) lists the files of a run. If you read them with your own code,
+each line of `module_<simulator>.jsonl` is one step as a JSON object. It has the values of the outputs, then the
+values of the inputs and the time at the end of the step. An array is a JSON list:
+
+```json
+{"values": [{"name": "T_indoor", "value": 292.2132952042424}], "timestamp": "2023-01-01T00:15:00+00:00"}
+```
+
+In PostgreSQL a run writes one table `module_<simulator>` per simulator into its schema, and the tables
+`simulation_state` and `server_time_measurement`. The table of a simulator has the column `timestamp`, a column
+`o_<name>` per output and `i_<name>` per input, all in lower case. An array value is in a second column ending in
+`_json`.
 
 ## Results in PostgreSQL
 
@@ -98,48 +114,14 @@ Finished after 2.0 s. Results: PostgreSQL database sim_control on localhost:5432
 Read them with: uv run ecosim results --server-config building/server/preferences.ini --simulation-config building/results/2026-11-14_15-16-09/simulation.json --database-type postgres --database-host localhost --database-schema run_2
 ```
 
-`--server-config` takes the place of the folder. The `[database]` section of the server config tells where the
-results are. The `--database` options override it, as for `ecosim-server`. Here they come without the `--` that
-`ecosim run` needs before them. For a server you started manually, pass its server config and the `--database`
-options of its run. The password comes from the server config, `PGPASSWORD` or a password file.
+Copy that command. For PostgreSQL you give the server config instead of a folder. Its `[database]` section says
+where the results are, and the `--database` options change single values. Unlike with `ecosim run`, no `--` goes
+before them here. For a server you started by hand, pass its server config and the `--database` options of its run.
+The password comes from the server config, `PGPASSWORD` or a password file.
 
 PostgreSQL stores the names in lower case and the times without a time zone. Without `--simulation-config` the
 columns are named like `house.t_indoor` and the times are in UTC. With it the times have the time zone of its
 `start_date`, like in the result files.
 
-On an HPC cluster, read the results while the PostgreSQL server of the job runs, see
-[HPC cluster](hpc-cluster.md#look-at-the-results).
-
-## More than one run in a folder
-
-The server adds a run to the files that are already in its `--results-directory`. With `ecosim run` this does not
-happen. If you start the server yourself twice with the same folder, `ecosim results` shows the last run and prints
-a warning:
-
-```text
-results contains 2 runs. The table shows the last run. Delete the folder before a run or use a separate --results-directory per run.
-```
-
-## What a run stores
-
-`ecosim run` writes the results to the run folder, like `building/results/2026-11-14_15-13-51`. A server that you
-start manually writes the same files to its `--results-directory`.
-
-| File | Content |
-| --- | --- |
-| `module_<simulator>.jsonl` | one line per step with the outputs of the simulator and the inputs it got |
-| `simulation_state.jsonl` | the states of the run, ending with `{"state": "Finished"}` |
-| `server_time_measurement.jsonl` | how long the server took |
-| `simulation.json` | a copy of the simulation config of the run |
-
-For your own tools, each line of `module_<simulator>.jsonl` is one JSON object for one step. It has the values of
-the outputs, then the values of the inputs and the time at the end of the step. An array is a JSON list:
-
-```json
-{"values": [{"name": "T_indoor", "value": 292.2132952042424}], "timestamp": "2023-01-01T00:15:00+00:00"}
-```
-
-In PostgreSQL a run writes one table `module_<simulator>` per simulator into its schema, and the tables
-`simulation_state` and `server_time_measurement`. The table of a simulator has the column `timestamp`, a column
-`o_<name>` per output and `i_<name>` per input, all in lower case. An array value is in a second column ending in
-`_json`.
+On an HPC cluster the PostgreSQL server of the job has to run while you read, as
+[Look at the results](hpc-cluster.md#look-at-the-results) shows.

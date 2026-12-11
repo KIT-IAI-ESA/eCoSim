@@ -1,13 +1,12 @@
 ---
 title: Python client
-description: Couple a Python model that runs in the process of the client.
+description: Run a model written as a Python class, in the process of the client.
 ---
 
 # Python client
 
-`ecosim-client-python` couples a Python model, for example a pandapower grid or a controller. The model
-runs in the process of the client. No Pyro5 daemon is needed. To move a model from the Pyro5 client, see
-[Pyro5 client](pyro5-client.md#move-a-model-to-the-python-client).
+`ecosim-client-python` runs a model that is a plain Python class, for example a pandapower grid or a controller.
+The client imports the class and calls it once per step, all in one process, so you need no Pyro5 daemon.
 
 ## The model
 
@@ -19,14 +18,11 @@ The model is a class with three methods:
 | `do_step(inputs, current_simulation_time, step_size_in_seconds)` | every step. It returns a dictionary with every output. |
 | `clear()` | once, at the end |
 
-`do_step` gets, in this order:
+`do_step` gets the inputs from the other models, the seconds since the start of the simulation at the start of
+this step, and the length of the step in seconds.
 
-- `inputs`: the inputs from the other simulators
-- `current_simulation_time`: the seconds since the start of the simulation, at the start of this step
-- `step_size_in_seconds`: the length of this step in seconds
-
-`PythonModel` in `ecosim_client_python.python_model` has these methods with their types. The class of the
-model does not need to inherit from it.
+`PythonModel` in `ecosim_client_python.python_model` shows these methods with their types. Your editor can check
+your class against it, and your class does not have to inherit from it.
 
 A room that is heated in the morning and in the evening, with an input `outdoor_temperature` and an output
 `temperature`:
@@ -71,42 +67,67 @@ fmc_file = [room.fmc]
 model = room:Room
 ```
 
-`model` is the module without `.py`, a `:` and the class. The client looks for the module in the folder of the
-ini file first, then in the installed packages. `model = mypackage.grid:Grid` works too. The client creates
-the model without arguments, as `Room()`.
+`model = room:Room` means the class `Room` in the file `room.py`. The client looks for the file next to the ini
+file first, then in the installed packages, so `model = mypackage.grid:Grid` works too. The client calls `Room()`
+with no arguments, so put your settings in the class itself.
 
-The client imports the module. The code at its top level runs when the client starts. Do not start anything
-there that waits, such as a Pyro5 daemon.
+The client imports the file when it starts, so code at its top level runs right away. Do not start anything there
+that waits, like a Pyro5 daemon.
 
-As for every client, the `.fmc` file lists the inputs and outputs:
+`room.fmc` lists the inputs and outputs, as for every client:
 
 ```json
 {"inputs": [{"name": "outdoor_temperature", "unit": "K", "required": "true"}], "outputs": [{"name": "temperature", "unit": "K"}]}
 ```
 
-The other keys are the same as for every client, see the [configuration reference](../reference/configuration-files.md).
+The [configuration reference](../reference/configuration-files.md) has the other keys, which are the same for
+every client.
 
 ## Run it
 
-Put the folder with `room.py`, `preferences.ini` and `room.fmc` into `modules/` of a simulation and add the
-simulator to `server/simulation.json`, see
-[Simulation config](../reference/configuration-files.md#simulation-config). `uv run ecosim run my_simulation`
-then starts the Python client for it. To start the client yourself, as in
-[Start the server and the clients manually](run-a-simulation.md#start-the-server-and-the-clients-manually), run
+`ecosim new` only knows FMUs. Make the simulation from your FMUs first, then add the Python model by hand. Put the
+folder with `room.py`, `preferences.ini` and `room.fmc` into `modules/` and add the simulator to `simulators` in
+`server/simulation.json`. In a copy of `building`, this entry connects the room to the outdoor temperature of the
+weather:
+
+```json
+{
+  "name": "room",
+  "model": "room",
+  "interfaces": [
+    {
+      "name": "outdoor_temperature",
+      "type": "Input",
+      "unit": "K",
+      "connected_to": [{"simulator": "2", "interface": "weatherBus.TDryBul"}]
+    },
+    {"name": "temperature", "type": "Output", "unit": "K"}
+  ]
+}
+```
+
+`"simulator": "2"` is the position of `weather` in `simulators`, counting from 0. A controller that reads the house
+and writes back to it forms a loop, and a [logical delay](../reference/configuration-files.md#logical-delays)
+breaks it.
+
+`uv run ecosim run my_simulation` then starts the Python client for the room. To start the client yourself, as when
+you [start the server and the clients manually](run-a-simulation.md#start-the-server-and-the-clients-manually), run
 this in a simulation folder in `examples`:
 
 ```shell
 uv run --project .. ecosim-client-python --config-file modules/room/preferences.ini
 ```
 
-The model runs in the Python environment of the client. The packages it imports have to be installed there,
-for example with `uv add --project .. pandapower`. For one run only, add the package with `--with`, for
-`ecosim run` or for the client:
+The model runs in the Python environment of the client, so the packages it imports have to be there. In
+`examples`, add them for a run with `--with`, for `ecosim run` or for a client you start yourself:
 
 ```shell
 uv run --with pandapower ecosim run my_simulation
 uv run --project .. --with pandapower ecosim-client-python --config-file modules/grid/preferences.ini
 ```
+
+For the `ecosim` command from `uv tool install`, install them into the tool once with `--with`, as
+[Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows.
 
 The client loads the model before it connects to the server. A missing module, class, method or package
 stops it right away:

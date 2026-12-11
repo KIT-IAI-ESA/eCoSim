@@ -5,7 +5,8 @@ description: Run one simulation on a SLURM cluster with MPI and Dask.
 
 # HPC cluster
 
-`ecosim-hpc` runs one simulation on a cluster. MPI and Dask spread its clients over the nodes. The example
+`ecosim-hpc` runs one simulation on a cluster, with its models spread over several nodes. That pays off when a
+simulation has many models or slow ones. For a few models, `ecosim run` on your own computer is simpler. The example
 `examples/building_hpc` is the building simulation with a job script for SLURM, the cluster's queuing system.
 
 ## You need
@@ -14,6 +15,34 @@ description: Run one simulation on a SLURM cluster with MPI and Dask.
 - git and internet access on the login node, for the clone and the packages
 
 `cluster-setup.sh` installs the rest in step 3: Python 3.13, uv, PostgreSQL and the eCoSim packages.
+
+## Try it on your own computer
+
+`local-run-hpc.sh` runs the example with `ecosim-hpc` on one machine, without SLURM, MPI and PostgreSQL. It
+starts a Dask scheduler and 2 workers, runs `ecosim-hpc --interactive` against them and stops them again. In
+`examples/building_hpc` of a clone:
+
+```shell
+./local-run-hpc.sh --steps 10
+```
+
+Its arguments go to `ecosim-hpc`, and without `--steps` it runs 100 steps. `DASK_WORKERS=4 ./local-run-hpc.sh`
+starts 4 workers. The results go to `simulation_results/`, the logs of Dask to `dask-scheduler.log` and
+`dask-workers.log`. Delete `simulation_results/` before the next run, or its results are added to the same files.
+The script needs bash, so on Windows run it in WSL.
+
+With `mpirun` you can also run the command of the job, still without SLURM and PostgreSQL. In
+`examples/building_hpc`:
+
+```shell
+mpirun -np 4 uv run ecosim-hpc \
+  --server-config server/preferences.ini --simulation-config server/simulation.json \
+  --simulator-dir modules/ --steps 100 --database-type file
+```
+
+`-np 4` starts the scheduler, the server and 2 workers. The results go to `simulation_results/` as files. In a
+folder outside the clone, first activate the environment of `examples` with
+`source ~/ecosim/examples/.venv/bin/activate`.
 
 ## Set up and run
 
@@ -53,11 +82,9 @@ The commands are for bwUniCluster. [On another cluster](#on-another-cluster) say
    uv run ecosim check . --database-type postgres --steps 100
    ```
 
-   The check lists every problem in the config files, the simulator folders and the start values, see
-   [Run a simulation](run-a-simulation.md#check-the-simulation). Without it, a typo in a start value stops the
-   job only after it has waited in the queue.
+   Without the check, a typo in a start value stops the job only after it has waited in the queue.
 5. Submit the job: `sbatch -p <partition> cluster-run-hpc.sh`. For this short test, the partitions `dev_cpu`
-   or `dev_cpu_il` are a good choice.
+   or `dev_cpu_il` are a good choice. `squeue -u $USER` shows whether the job is still waiting or running.
 
 ## What the job prints
 
@@ -69,9 +96,11 @@ leaves out the debug messages.
 ## Look at the results
 
 After the run, the PostgreSQL database `sim_control` is in the directory `test` next to the scripts. Its
-password is in `test.pgpass` and its tables are in the schema `temp_schema`. `--database-drop-existing-schema`
-in the script makes the next run replace them. `ecosim results` shows every output and writes the values to
-`results.csv`, see [Read the results](results.md). In `building_hpc`, after the first three lines of step 4:
+password is in `test.pgpass` and its tables are in the schema `temp_schema`. The job script passes
+`--database-drop-existing-schema`, so the next job replaces these tables. Copy what you need first.
+
+`ecosim results` shows every output and writes the values to `results.csv`, as [Read the results](results.md)
+explains. In `building_hpc`, with the environments active as in step 4:
 
 ```shell
 export PGPASSFILE="$PWD/test.pgpass"
@@ -93,17 +122,7 @@ The steps stay the same. Swap what is bwUniCluster only:
 | the `module load` lines in step 4, `cluster-setup.sh` and `cluster-run-hpc.sh` | the modules of your cluster for conda and Open MPI |
 | the partitions `dev_cpu` and `dev_cpu_il` | a partition of your cluster |
 
-The PostgreSQL part stays. The job script starts its own server from the conda environment. A run also works
-without the job script and PostgreSQL. On a machine with `mpirun`, in `examples/building_hpc` of the clone:
-
-```shell
-mpirun -np 4 uv run ecosim-hpc \
-  --server-config server/preferences.ini --simulation-config server/simulation.json \
-  --simulator-dir modules/ --steps 100 --database-type file
-```
-
-`-np 4` starts the scheduler, the server and 2 workers. The results go to `simulation_results/` as files. In
-a folder outside the clone, first activate the environment of `examples` with the `source` line of step 4.
+Keep the PostgreSQL part. The job script starts its own database server from the conda environment.
 
 ## Your own simulation
 
@@ -114,7 +133,8 @@ in the script are relative to the folder.
 - An FMU needs a binary for Linux. The check of step 4 reports an FMU without one.
 - A MATLAB or Pyro5 model needs an extra of `ecosim-hpc`: `ecosim-hpc[matlab]` or `ecosim-hpc[pyro5]`. The
   `examples` project installs both. Without the extra, the job stops with an error that names it.
-- A Python model needs its packages in the job's environment, see [Python client](python-client.md#on-an-hpc-cluster).
+- A Python model needs its packages in the job's environment, as the [Python client](python-client.md#on-an-hpc-cluster)
+  guide says.
 - The job script stores the results in PostgreSQL. For that, your `server/preferences.ini` needs the
   `[database]` section of `building_hpc/server/preferences.ini`.
 
@@ -125,26 +145,11 @@ For more clients or a longer run, raise these numbers in `cluster-run-hpc.sh`:
 - `#SBATCH --time=1` is the time limit in minutes, `#SBATCH --mem=2GB` the memory per node.
 - `--steps 100` in the `mpirun` line is the number of steps.
 
-## Try it on your own computer
-
-`local-run-hpc.sh` runs the example with `ecosim-hpc` on one machine, without SLURM, MPI and PostgreSQL. It
-starts a Dask scheduler and 2 workers, runs `ecosim-hpc --interactive` against them and stops them again. In
-`examples/building_hpc` of a clone:
-
-```shell
-./local-run-hpc.sh --steps 10
-```
-
-The arguments go to `ecosim-hpc`, the default is 100 steps. `DASK_WORKERS=4 ./local-run-hpc.sh` starts
-4 workers. The results go to `simulation_results/`, the logs of Dask to `dask-scheduler.log` and
-`dask-workers.log`. Delete `simulation_results/` before the next run, or its results are added to the same
-files. The script needs bash, so on Windows run it in WSL.
-
 ## Pyro5 simulators
 
 The Dask scheduler places a Pyro5 client on any worker, so on any node of the job. `pyro_host` in the
 simulator's `preferences.ini` has to be a host name or IP address that every node can reach, not `localhost`
-or `127.0.0.1`. The process with the Pyro object has to run before the job starts. eCoSim does not start it.
+or `127.0.0.1`. Start the process with the Pyro object yourself, before the job starts.
 [Pyro5 client](pyro5-client.md#reach-the-pyro-object) shows how to start the daemon on that address.
 
 ## What runs where
@@ -160,8 +165,7 @@ flowchart LR
 
 Rank 1 gives the scheduler one task per client, and the scheduler puts it on a worker. The messages between
 the server and the clients go through the scheduler. Without `--interactive`, `ecosim-hpc` needs `mpirun` and
-at least 3 ranks. Started without `mpirun` it stops with an error. `cluster-run.sh` is the same job without
-`mpirun` and Dask. It starts one process per client and writes their output to `log_client1` to `log_client3`.
+at least 3 ranks. Started without `mpirun` it stops with an error.
 
 By default Dask uses the network with the default route, and every worker has 1 thread. Two
 [options](../reference/command-line.md#hpc) in the `mpirun` line change that. `--network-interface ib0` uses

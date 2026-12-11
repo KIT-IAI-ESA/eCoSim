@@ -1,18 +1,16 @@
 ---
 title: Pyro5 client
-description: Couple a Python model that runs in its own process.
+description: Run a Python model that lives in its own process or on another machine.
 ---
 
 # Pyro5 client
 
-`ecosim-client-pyro5` couples a Python model that runs in its own process and is published as a
-[Pyro5](https://pyro5.readthedocs.io/) object, for example a pandapower grid.
+`ecosim-client-pyro5` runs a Python model that lives in its own process and is published as a
+[Pyro5](https://pyro5.readthedocs.io/) object. Use it when your model needs its own Python environment or runs on
+another machine. For anything else the [Python client](python-client.md) is simpler, because it needs no daemon.
 
-A model that can run in the Python environment of eCoSim needs no Pyro5. The [Python client](python-client.md)
-runs it without a daemon.
-
-The client comes with the extra `ecosim-cli[pyro5]`, see [Installation](../getting-started/installation.md#packages).
-`examples` has it.
+`examples` has the Pyro5 client. For the `ecosim` command from `uv tool install`, add the extra `[pyro5]` as
+[Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows.
 
 ## Configuration
 
@@ -21,11 +19,11 @@ The `[pyro]` section of the client's `preferences.ini` tells the client where to
 | Key | Meaning |
 | --- | --- |
 | `pyro_host` | Host name or IP address of the machine where the Python process with the Pyro object runs |
-| `pyro_port` | The port Pyro uses. Choose a different port than the one of the server and the database. |
+| `pyro_port` | The port Pyro uses. Choose a port that the server and the database do not use. |
 | `pyro_object_name` | The name of the published Pyro object, the `objectId` passed to `daemon.register()` |
 
-The section is `[pyro]` in lower case. The other keys are the same as for every client, see the
-[configuration reference](../reference/configuration-files.md).
+The section is `[pyro]` in lower case. The [configuration reference](../reference/configuration-files.md) has the
+other keys, which are the same for every client.
 
 ## The Pyro object
 
@@ -69,20 +67,25 @@ daemon.requestLoop(loopCondition=lambda: room.running)
 daemon.close()
 ```
 
-Start the script before the client. Here `pyro_host` is `localhost`, `pyro_port` is `51234` and
-`pyro_object_name` is `room`. For a client on another machine, see
-[Reach the Pyro object](#reach-the-pyro-object).
+The `[pyro]` section for this object:
 
-The script ends after the client has called `clear()`.
+```ini
+[pyro]
+pyro_host = localhost
+pyro_port = 51234
+pyro_object_name = room
+```
+
+eCoSim does not start this script. Start it yourself before the run. It ends after the client has called `clear()`.
+[Reach the Pyro object](#reach-the-pyro-object) shows how a client on another machine gets to it.
 
 `ecosim check`, `ecosim run` and `ecosim-hpc` find a Pyro5 simulator by a `.py` file in its folder. Keep the
 script of the Pyro object there.
 
 ## Reach the Pyro object
 
-eCoSim does not start the Python process with the Pyro object. Start it before the run. The object has to be
-registered under `pyro_object_name` before the simulation starts. The client connects when it calls
-`initialize()`.
+The object has to be registered under `pyro_object_name` before the simulation starts, because the client
+connects when it calls `initialize()`.
 
 A Pyro object started on `localhost` only answers on `localhost`, not on the IP address of its machine. A
 `Pyro5.api.Daemon()` without a host listens on `localhost` too. For a client on another machine, give the daemon
@@ -94,13 +97,13 @@ daemon.register(model, objectId="<pyro_object_name>")
 daemon.requestLoop()
 ```
 
-`pyro_host` and `pyro_port` in `preferences.ini` are the same host and port. No firewall may block the port.
-Several Pyro objects on one host need different ports. On an HPC cluster the client most likely runs on another
-machine than the Pyro object, see [HPC cluster](hpc-cluster.md#pyro5-simulators).
+`pyro_host` and `pyro_port` in `preferences.ini` are the same host and port. Make sure no firewall blocks the port.
+Several Pyro objects on one host need different ports. On an HPC cluster the client usually runs on a different
+machine from the Pyro object, as [HPC cluster](hpc-cluster.md#pyro5-simulators) explains.
 
-`ecosim check` warns when nothing listens on `pyro_host` and `pyro_port` yet. `ecosim run` then starts nothing.
-A client that cannot reach the Pyro object, or loses it during the run, stops with an error that names its ini
-file, `pyro_host` and `pyro_port`.
+If nothing answers on `pyro_host` and `pyro_port` yet, `ecosim check` only warns, because you may start the object
+later. `ecosim run` counts it as a problem and does not start. A client that cannot reach the Pyro object, or
+loses it during the run, stops with an error that names its ini file, `pyro_host` and `pyro_port`.
 
 ## Move a model to the Python client
 
@@ -126,11 +129,11 @@ class RoomModel:
         self.room.clear()
 ```
 
-`import Pyro5.api` and `@Pyro5.api.expose` in `room.py` can stay if Pyro5 is installed in the environment
-of the client. Otherwise delete both. Move the lines that start the daemon under `if __name__ == "__main__":`
-or delete them. The client would wait in `requestLoop()` when it imports the module. Save the wrapper as
-`room_model.py` next to `room.py`. In `preferences.ini`, replace the `[pyro]` section with a `[python]`
-section with `model = room_model:RoomModel` and set `type = python`. Then start `ecosim-client-python` in
-place of the daemon and `ecosim-client-pyro5`.
-
-Keep the Pyro5 client for a model that needs another Python environment or another machine.
+1. Save the wrapper as `room_model.py` next to `room.py`.
+2. In `room.py`, move the lines that start the daemon under `if __name__ == "__main__":` or delete them.
+   Otherwise the client hangs in `requestLoop()` when it imports the file. If Pyro5 is not installed where the
+   Python client runs, also delete `import Pyro5.api` and `@Pyro5.api.expose`.
+3. In `preferences.ini`, replace the `[pyro]` section with a `[python]` section that has
+   `model = room_model:RoomModel`, and set `type = python`.
+4. You no longer start the daemon. `ecosim run` now starts `ecosim-client-python` for the model. If you start
+   the clients yourself, start `ecosim-client-python` in place of `ecosim-client-pyro5`.
