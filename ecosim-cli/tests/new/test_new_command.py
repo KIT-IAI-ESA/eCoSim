@@ -1,4 +1,5 @@
 import json
+from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Any
 
@@ -6,8 +7,10 @@ import pytest
 from ecosim_common.config.argument_parser import USAGE_ERROR_EXIT_CODE
 from ecosim.new.new_command import main
 from ecosim_common.tech.shutdown_manager import ShutdownManager
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_server.measurement.postgres_name_check import MAXIMUM_SIMULATOR_NAME_IN_BYTES
 from ecosim_test_common.resources.resource_utils import fmu2_model_path, resource_path_file
+from ecosim_test_common.test_data.fake_stream import FakeStream
 from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_without_binaries_for_this_platform
 
 
@@ -80,6 +83,18 @@ def test_a_problem_of_the_check_keeps_the_simulation_and_fails_the_command(tmp_p
     assert main(passed_arguments=[str(tmp_path / "simulation"), str(fmu_file)]) == ShutdownManager.FAILED_RUN_EXIT_CODE
 
     assert (tmp_path / "simulation" / "server" / "simulation.json").is_file()
+
+
+def test_in_a_terminal_the_heading_of_the_problems_is_red(tmp_path: Path) -> None:
+    fmu_file = generate_fmu_without_binaries_for_this_platform(fmu_file=fmu2_model_path(), directory=tmp_path)
+    terminal = FakeStream(is_a_terminal=True)
+
+    with redirect_stdout(terminal):
+        main(passed_arguments=[str(tmp_path / "simulation"), str(fmu_file)])
+
+    # the rule of the command, a terminal without colours gets none here either
+    style = TerminalStyle.of_stream(stream=terminal)
+    assert style.red("Problems:") in terminal.getvalue().splitlines()
 
 
 def test_a_model_name_too_long_for_postgres_is_rejected_and_nothing_is_written(tmp_path: Path) -> None:

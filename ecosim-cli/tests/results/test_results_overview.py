@@ -1,4 +1,5 @@
 from ecosim.results.results_overview import overview_lines
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_server.simulation.state.simulation_state import SimulationState
 
 from tests.results.stored_results import create_house_table_with, create_result_table
@@ -65,3 +66,22 @@ def test_a_column_without_a_value_shows_a_dash_for_each_number() -> None:
     lines = overview_lines(table=table, source="results", left_out_inputs=0)
 
     assert lines[-1].split() == ["house.T_out", "K", "-", "-", "-"]
+
+
+def test_the_state_is_green_for_a_finished_run_and_red_for_a_failed_one_when_the_style_is_on() -> None:
+    style = TerminalStyle(enabled=True)
+
+    finished = overview_lines(table=create_result_table(), source="results", left_out_inputs=0, style=style)
+    failed = overview_lines(table=create_result_table(state=SimulationState.FAILED), source="results", left_out_inputs=0, style=style)
+
+    assert finished[1] == f"Run:         {style.green('finished')}, 4 steps of 15 min"
+    assert failed[1] == f"Run:         {style.red('failed')}, 4 steps of 15 min"
+
+
+def test_only_the_header_row_of_the_table_is_bold_when_the_style_is_on() -> None:
+    style = TerminalStyle(enabled=True)
+    plain_lines = overview_lines(table=create_result_table(), source="results", left_out_inputs=0)
+
+    lines = overview_lines(table=create_result_table(), source="results", left_out_inputs=0, style=style)
+
+    assert lines[-3:] == [style.bold(plain_lines[-3]), *plain_lines[-2:]]

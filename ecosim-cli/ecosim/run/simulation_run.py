@@ -9,6 +9,7 @@ from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.config.database_type import DatabaseType
 from ecosim_common.config.shared_parameters import DEBUG_PARAMETER
 from ecosim_common.tech.readable_count import readable_count
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_server.config.cli_arguments import CLIArguments
 from ecosim_server.config.server_config import DatabaseConfig
 from ecosim_server.config.simulation_config import SimulationConfig
@@ -33,6 +34,7 @@ class SimulationRun:
     run_directory: RunDirectory
     port: int
     simulators: list[CheckedSimulator]
+    style: TerminalStyle
 
     def execute(self, simulation_config: SimulationConfig | None, restore_command: str) -> int:
         arguments = server_arguments(
@@ -103,6 +105,7 @@ class SimulationRun:
             results_location=results_location,
             restore_command=restore_command,
             read_command=command_text(arguments=read_command),
+            style=self.style,
         )
         for line in lines:
             print(with_shown_paths(text=line))

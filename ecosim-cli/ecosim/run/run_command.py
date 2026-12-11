@@ -14,6 +14,7 @@ from ecosim_common.tech.banner import print_banner
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_common.tech.readable_count import readable_count
 from ecosim_common.tech.shutdown_manager import ShutdownManager
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_server.config.database_cli_parameters import RESULTS
 from ecosim_server.config.simulation_config import SimulationConfig
 
@@ -63,14 +64,15 @@ def main(passed_arguments: Sequence[str]) -> int:
     reason = _reason_not_to_start(options=options, simulation=simulation, run_options=run_options)
     if reason is not None:
         parser.error(reason)
+    style = TerminalStyle.of_stream(stream=sys.stdout)
     if sys.stdout.isatty():
         # a pipe or a file gets only the lines of the run
-        print_banner()
+        print_banner(style=style)
         print()
     given_or_earlier = _given_or_earlier_run_directory(options=options, simulation=simulation)
     if options.results is None and run_options.restore and given_or_earlier is None:
         print(f"There is no earlier run in {simulation.results}. This is a new run.")
-    checked = _check_and_print_findings(simulation=simulation, run_options=run_options, without_check=options.no_check)
+    checked = _check_and_print_findings(simulation=simulation, run_options=run_options, without_check=options.no_check, style=style)
     if checked is None:
         return ShutdownManager.FAILED_RUN_EXIT_CODE
     simulators, simulation_config = checked
@@ -82,6 +84,7 @@ def main(passed_arguments: Sequence[str]) -> int:
         run_directory=run_directory,
         port=options.port or get_free_port(),
         simulators=simulators,
+        style=style,
     )
     return simulation_run.execute(simulation_config=simulation_config, restore_command=_restore_command(passed_arguments=passed_arguments))
 
@@ -109,6 +112,7 @@ def _check_and_print_findings(
     simulation: SimulationDirectory,
     run_options: RunOptions,
     without_check: bool,
+    style: TerminalStyle,
 ) -> tuple[list[CheckedSimulator], SimulationConfig | None] | None:
     if without_check:
         simulators, findings = _simulators_without_check(simulation=simulation)
@@ -117,7 +121,7 @@ def _check_and_print_findings(
         check = SimulationCheck.of_simulation(simulation=simulation, run_options=run_options, before_a_run=True)
         print(with_shown_paths(text=summary_line(check=check, simulation=simulation)))
         simulators, findings, simulation_config = check.simulators, check.findings, check.simulation_config
-    for line in findings_lines(findings=findings):
+    for line in findings_lines(findings=findings, style=style):
         print(with_shown_paths(text=line))
     if not findings.problems:
         return simulators, simulation_config

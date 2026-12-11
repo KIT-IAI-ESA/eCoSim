@@ -6,6 +6,7 @@ from typing import assert_never
 from ecosim_common.tech.datetime.readable_duration import readable_duration
 from ecosim_common.tech.datetime.readable_period import readable_period
 from ecosim_common.tech.readable_count import readable_count
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_server.results import ResultTable
 from ecosim_server.results.result_column import ColumnValue
 from ecosim_server.simulation.state.simulation_state import SimulationState
@@ -13,30 +14,30 @@ from ecosim_server.simulation.state.simulation_state import SimulationState
 NUMBER_WIDTH = 14
 
 
-def overview_lines(table: ResultTable, source: str, left_out_inputs: int) -> list[str]:
+def overview_lines(table: ResultTable, source: str, left_out_inputs: int, style: TerminalStyle = TerminalStyle()) -> list[str]:
     step_size = _step_size_of(times=table.simulation_times)
     step_count = readable_count(count=len(table.simulation_times), noun="step")
     steps = step_count if step_size is None else f"{step_count} of {readable_duration(seconds=step_size)}"
     not_ended = ". It is still running, or it was stopped." if table.state in (SimulationState.READY, SimulationState.STARTED) else ""
     return [
         f"Results:     {source}",
-        f"Run:         {_state_text(state=table.state)}, {steps}{not_ended}",
+        f"Run:         {_state_text(state=table.state, style=style)}, {steps}{not_ended}",
         f"Simulated:   {_period_text(times=table.simulation_times, step_size=step_size)}",
         f"Simulators:  {', '.join(dict.fromkeys(column.simulator_name for column in table.columns))}",
         f"Columns:     {_columns_text(table=table, left_out_inputs=left_out_inputs)}",
         "",
-        *_statistics_lines(table=table),
+        *_statistics_lines(table=table, style=style),
     ]
 
 
-def _state_text(state: SimulationState | None) -> str:
+def _state_text(state: SimulationState | None, style: TerminalStyle) -> str:
     match state:
         case None:
             return "state unknown"
         case SimulationState.FINISHED:
-            return "finished"
+            return style.green("finished")
         case SimulationState.FAILED:
-            return "failed"
+            return style.red("failed")
         case SimulationState.READY | SimulationState.STARTED:
             return "not finished"
         case SimulationState.NOT_READY:
@@ -76,7 +77,7 @@ def _columns_text(table: ResultTable, left_out_inputs: int) -> str:
     return shown + (f", {readable_count(count=left_out_inputs, noun='input')} {verb} left out (add --inputs)" if left_out_inputs else "")
 
 
-def _statistics_lines(table: ResultTable) -> list[str]:
+def _statistics_lines(table: ResultTable, style: TerminalStyle) -> list[str]:
     header = ("Column", "Unit", "".join(f"{title:>{NUMBER_WIDTH}}" for title in ("Minimum", "Mean", "Maximum")))
     rows = [
         header,
@@ -87,7 +88,8 @@ def _statistics_lines(table: ResultTable) -> list[str]:
     ]
     name_width = max(len(name) for name, _, _ in rows)
     unit_width = max(len(unit) for _, unit, _ in rows) if any(column.unit for column in table.columns) else 0
-    return [f"{name:<{name_width}}  " + (f"{unit:<{unit_width}}  " if unit_width else "") + numbers for name, unit, numbers in rows]
+    lines = [f"{name:<{name_width}}  " + (f"{unit:<{unit_width}}  " if unit_width else "") + numbers for name, unit, numbers in rows]
+    return [style.bold(lines[0]), *lines[1:]]
 
 
 def _statistics_text(values: list[ColumnValue]) -> str:

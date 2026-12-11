@@ -1,7 +1,9 @@
+import sys
 from typing import Sequence
 
 from ecosim_common.config.argument_parser import EcosimArgumentParser
 from ecosim_common.tech.shutdown_manager import ShutdownManager
+from ecosim_common.tech.terminal_style import TerminalStyle
 
 from ecosim.check.check_report import report_lines
 from ecosim.check.simulation_check import SimulationCheck
@@ -31,5 +33,6 @@ def main(passed_arguments: Sequence[str]) -> int:
     command_line = SimulationCommandLine.of_arguments(parser=build_parser(), passed_arguments=passed_arguments, command_name="check")
     check = SimulationCheck.of_simulation(simulation=command_line.simulation, run_options=command_line.run_options)
     check_command = command_text(arguments=[*ecosim_program(), "check", *passed_arguments])
-    print("\n".join(report_lines(check=check, simulation=command_line.simulation, check_command=check_command)))
+    style = TerminalStyle.of_stream(stream=sys.stdout)
+    print("\n".join(report_lines(check=check, simulation=command_line.simulation, check_command=check_command, style=style)))
     return ShutdownManager.FAILED_RUN_EXIT_CODE if check.findings.problems else ShutdownManager.SUCCESS_EXIT_CODE
