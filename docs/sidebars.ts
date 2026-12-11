@@ -7,12 +7,25 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Getting started',
       collapsed: false,
-      items: ['getting-started/quick-start', 'getting-started/installation', 'getting-started/your-own-models'],
+      items: [
+        'getting-started/quick-start',
+        'getting-started/installation',
+        'getting-started/your-own-models',
+        'guides/troubleshooting',
+      ],
     },
     {
       type: 'category',
       label: 'Guides',
-      items: ['guides/run-a-simulation', 'guides/results', 'guides/docker', 'guides/hpc-cluster', 'guides/matlab-client', 'guides/pyro5-client', 'guides/python-client', 'guides/troubleshooting'],
+      items: [
+        'guides/run-a-simulation',
+        'guides/results',
+        'guides/python-client',
+        'guides/matlab-client',
+        'guides/pyro5-client',
+        'guides/hpc-cluster',
+        'guides/docker',
+      ],
     },
     {
       type: 'category',

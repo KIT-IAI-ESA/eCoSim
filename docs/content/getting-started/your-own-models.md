@@ -5,25 +5,32 @@ description: Write a simulation folder from your FMUs with one command.
 
 # Your own models
 
-`ecosim new` writes a simulation folder from FMU files. Each model gets a folder with the FMU, its `.fmc` file and
-its client config. `server/` gets the server config and `simulation.json`. Inputs and outputs with the same name
-are connected. You can change all these files later.
+`ecosim new` writes a simulation folder from FMU files. Each model gets its own folder with the FMU, its `.fmc` file
+and its client config. The folder `server/` holds the server config and `simulation.json`. Inputs and outputs with
+the same name are connected, and you can change all these files later.
+
+This page is about FMUs. For a Python class, MATLAB scripts or a Pyro5 object, make the folder in `modules/` as its
+guide shows ([Python](../guides/python-client.md), [MATLAB](../guides/matlab-client.md),
+[Pyro5](../guides/pyro5-client.md)) and add the simulator to `server/simulation.json` by hand. The
+[Python client](../guides/python-client.md#run-it) guide shows such an entry.
 
 ## With your own FMUs
 
-An FMU must be exported for co-simulation, as FMI 2.0 or FMI 3.0. It needs a binary for your operating system.
-eCoSim exchanges its inputs and outputs of type Real, in FMI 3.0 of type Float64. `ecosim new` leaves out the
-other inputs and outputs and lists them.
+An FMU must be exported for co-simulation, as FMI 2.0 or FMI 3.0, and it needs a binary for your operating system.
+eCoSim only passes real numbers between models, type Real in FMI 2.0 and Float64 in FMI 3.0. `ecosim new` lists the
+inputs and outputs of other types and leaves them out. If your FMU does not load,
+[Troubleshooting](../guides/troubleshooting.md#an-fmu-does-not-load) lists the usual causes.
 
-In a folder of your own, `uv run ecosim` does not find the command. Install the command once to have it in every
-folder. Run this in the `ecosim` folder of the clone:
+`uv run ecosim` only works inside `examples`. To use `ecosim` in your own folders, install it once. In the `ecosim`
+folder of the clone, run:
 
 ```shell
 uv tool install --editable ./ecosim-cli
 ```
 
-The command uses the files of the clone, so keep the clone. Then go to the folder with your FMUs and name them in
-place of `plant.fmu` and `controller.fmu`:
+The command uses the files of the clone, so keep the clone. [Installation](installation.md#use-ecosim-in-any-folder)
+has the extras and says how to update. Then go to the folder with your FMUs and give their names to `ecosim new`,
+here `plant.fmu` and `controller.fmu`:
 
 ```shell
 ecosim new my_simulation plant.fmu controller.fmu
@@ -32,67 +39,28 @@ ecosim new my_simulation plant.fmu controller.fmu
 This writes the folder `my_simulation`. The other commands work the same way without `uv run`, like
 `ecosim run my_simulation`.
 
-## With the FMUs of the building example
-
-The commands below run in `examples`. The three FMUs of the building example give the same simulation
-as the files of the example. The quick start ran the same command. If its `my_building` folder is still
-there, delete it first:
-
-```shell
-uv run ecosim new my_building building/modules/house/house.fmu building/modules/occupancy/occupancy.fmu building/modules/weather/weather.fmu --steps 100 --start-date 2023-01-01
-```
-
-```text
-Wrote my_building: 3 simulators, 18 connections, no problems.
-100 steps of 15 min, from 2023-01-01 00:00 to 2023-01-02 01:00 UTC.
-The step size 15min is the default. Choose another with --step-size.
-  house      FMI 2.0  my_building/modules/house      18 inputs   6 outputs
-  occupancy  FMI 2.0  my_building/modules/occupancy   0 inputs   7 outputs
-  weather    FMI 2.0  my_building/modules/weather     0 inputs  24 outputs
-Connections:
-  house <- weather, 11 connections
-    weatherBus_TDryBul  <-  weatherBus.TDryBul
-    weatherBus_HDifHor  <-  weatherBus.HDifHor
-    ...
-  house <- occupancy, 7 connections
-    occupancyBus_Qdot_sen_human   <-  occupancyBus.Qdot_sen_human
-    ...
-After a change, check it with: uv run ecosim check my_building
-Run it with: uv run ecosim run my_building
-```
-
-```shell
-uv run ecosim run my_building
-```
-
-These are the 18 connections of `building/server/simulation.json`. The run gives the same results as the building
-example. The weather model stores 24 values per step instead of 11. `ecosim new` keeps every output.
-
-At the end `ecosim new` checks the simulation like `ecosim check`. A problem is listed under `Problems:` and the
-exit code is 1. The files are written anyway. Fix them and check again.
+The folder `my_simulation` must be empty or not exist yet. At the end `ecosim new` checks the new simulation like
+`ecosim check`. If it finds a problem, it still writes the files and lists the problem under `Problems:`. Fix the
+file it names and run `ecosim check` again.
 
 ## The models
 
-An FMU argument is an `.fmu` file, a folder with `.fmu` files or `NAME=FILE`. A model is named after its file.
-`NAME=FILE` sets another name, for example `house2=house.fmu` for a second house. The name is also the name of
-the simulator and of its folder in `modules/`.
-
-`ecosim new` takes FMI 2.0 and FMI 3.0 FMUs for co-simulation. To add a Python, MATLAB or Pyro5 model, make its
-folder in `modules/` as its guide shows ([Python](../guides/python-client.md),
-[MATLAB](../guides/matlab-client.md), [Pyro5](../guides/pyro5-client.md)) and add the simulator to
-`server/simulation.json`, see [Simulation config](../reference/configuration-files.md#simulation-config).
+Each FMU argument is an `.fmu` file, a folder with `.fmu` files, or `NAME=FILE`. A model is named after its file,
+and `NAME=FILE` gives it another name, for example `house2=house.fmu` for a second house. The name is also the name
+of the simulator and of its folder in `modules/`.
 
 ## How the inputs get connected
 
 An input is connected to the output of another model with the same name. A dot and an underscore count as the
-same: `weatherBus_TDryBul` gets its value from `weatherBus.TDryBul`. Values are not converted between units. A
-connection between two different units, like `degC` and `K`, is marked in the list.
+same, so `weatherBus_TDryBul` gets its value from `weatherBus.TDryBul`. eCoSim does not convert units, so the list
+marks a connection between two different units, like `degC` and `K`.
 
-Every other input keeps the start value of its FMU. The output lists it, with the closest output name if there is
-one. The next example has four FMUs whose names do not all match: a house with a heating and a ventilation that
-control its room temperature. The FMUs are test files in
-`ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/`, in `linux` or `windows`. The commands
-below give `ecosim new` the `linux` folder with its four FMUs. On Windows write `windows` at the end of the folder:
+An input without a matching output keeps the start value from its FMU. `ecosim new` lists it under `Not connected`
+and suggests the closest output name if it finds one. The next example has four FMUs whose names do not all match:
+a house whose room temperature is controlled by a heater and a ventilation system. The house FMU spells two names
+wrong, which shows the suggestions. The four FMUs are in
+`ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux`. On Windows, use the `windows` folder
+next to it:
 
 ```shell
 uv run ecosim new house_simulation ../ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux --step-size 1min --steps 200
@@ -122,8 +90,8 @@ Run it with: uv run ecosim run house_simulation
 ```
 
 The table counts only the connected inputs. An input that is not connected is in the `.fmc` file but not in
-`simulation.json`. To connect it later, add it to its simulator in `simulation.json` with `connected_to`, see
-[Configuration files](../reference/configuration-files.md#simulation-config).
+`simulation.json`. To connect it later, add it to its simulator in `simulation.json` with `connected_to`, as
+[Simulation config](../reference/configuration-files.md#simulation-config) shows.
 
 ## Other names and loops
 
@@ -131,33 +99,13 @@ The table counts only the connected inputs. An input that is not connected is in
 `--connect heating.T_room=house.room_temperature`. Pass it once per input.
 
 With all five connections the house and its two controllers form a loop. The house needs the signals of the
-controllers and the controllers need the room temperature of the house. `ecosim new` finds the loop and writes
-nothing. Delete the `house_simulation` folder of the first command before you run this one. In PowerShell end each
-line with `` ` `` in place of `\`:
+controllers, and the controllers need the room temperature of the house, so no model can take a step first.
 
-```shell
-uv run ecosim new house_simulation ../ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux --step-size 1min --steps 200 \
-    --connect house.dir_sol_iradiance=weather.dir_sol_irradiance \
-    --connect house.heating_heatExchanger_control_signal=heating.heating_control_signal \
-    --connect house.vetnilation_valve_control_signal=ventilation.ventilation_valve_control_signal \
-    --connect heating.T_room=house.room_temperature --connect ventilation.T_room=house.room_temperature
-```
+`--logical-delay INPUT` breaks the loop. The input then gets the value of the previous step. In the first step it
+gets the start value of the FMU, or the value after `=`, like `--logical-delay heating.T_room=293.15`.
 
-```text
-ecosim new: error: heating, house and ventilation form a loop:
-  heating.T_room  <-  house.room_temperature
-  house.ventilation_pressure_control_signal  <-  ventilation.ventilation_pressure_control_signal
-  house.heating_heatExchanger_control_signal  <-  heating.heating_control_signal
-  house.vetnilation_valve_control_signal  <-  ventilation.ventilation_valve_control_signal
-  ventilation.T_room  <-  house.room_temperature
-Break the loop with a logical delay, for example:
-  --logical-delay heating.T_room --logical-delay ventilation.T_room
-(run with --debug for the full traceback)
-```
-
-`--logical-delay INPUT` gives a connected input the value of the previous step. That breaks the loop. In the first
-step the input gets the start value of the FMU or the value after `=`, like `--logical-delay heating.T_room=293.15`.
-With the two delays the simulation is written:
+Delete the `house_simulation` folder of the first command, then run this one. In PowerShell end each line with
+`` ` `` in place of `\`:
 
 ```shell
 uv run ecosim new house_simulation ../ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux --step-size 1min --steps 200 \
@@ -178,31 +126,39 @@ The list shows each delayed input with its start value:
     T_room  <-  room_temperature   (given with --connect, one step later, starts at 293.15)
 ```
 
-Check the start value. The controllers of this example start at 0 K in their FMUs. An input connected to an output
-of its own model always needs a logical delay.
+Choose the start value yourself. Without `=293.15` the controllers would start at 0 K, the value in their FMUs. An
+input connected to an output of its own model always needs a logical delay.
+
+Without the two `--logical-delay` lines, `ecosim new` finds the loop, writes nothing and stops with:
+
+```text
+ecosim new: error: heating, house and ventilation form a loop:
+  heating.T_room  <-  house.room_temperature
+  house.ventilation_pressure_control_signal  <-  ventilation.ventilation_pressure_control_signal
+  house.heating_heatExchanger_control_signal  <-  heating.heating_control_signal
+  house.vetnilation_valve_control_signal  <-  ventilation.ventilation_valve_control_signal
+  ventilation.T_room  <-  house.room_temperature
+Break the loop with a logical delay, for example:
+  --logical-delay heating.T_room --logical-delay ventilation.T_room
+(run with --debug for the full traceback)
+```
 
 ## What goes into the files
 
-The new folder has the layout that [Run a simulation](../guides/run-a-simulation.md) shows. Each FMU is copied
+The new folder has the layout that [Run a simulation](../guides/run-a-simulation.md) shows, and each FMU is copied
 into its folder in `modules/`.
 
-`--step-size`, `--duration` or `--steps` and `--start-date` set the time in the setup of `simulation.json`. Without
-them a simulation has steps of 15 minutes for one day from 2024-01-01. The output shows which values are defaults.
+Choose the time with `--step-size`, `--duration` or `--steps`, and `--start-date`. Without them a simulation has
+steps of 15 minutes for one day from 2024-01-01, and the output says which values are defaults.
+
+The models always start at time 0, and `--start-date` only puts dates on the results. So if the weather data in
+your FMU starts on 1 January, keep the start date on 1 January, or the dates will not match the weather.
 
 `simulation.json` has every output of every model. Remove the outputs you do not need to get smaller result files.
 
 With `--database-type postgres` the `[database]` section of `server/preferences.ini` has `server = localhost` and
 an empty `username`. Fill in your PostgreSQL user.
 
-The target folder must be empty or not exist yet.
-
-## Change and run it
-
-The result is a normal simulation folder. After a change, check it again with `ecosim check my_building`.
-[Run a simulation](../guides/run-a-simulation.md) has the options of `ecosim run my_building`. A parameter of an
-FMU goes into `start_values` of its client config, see
-[Configuration files](../reference/configuration-files.md#start-values).
-
-A server that you
-[start manually](../guides/run-a-simulation.md#start-the-server-and-the-clients-manually) in the new folder
-writes the results to `results/manual`.
+After a change, check it again with `ecosim check my_simulation`. A parameter of an FMU goes into `start_values` of
+its client config, as [Start values](../reference/configuration-files.md#start-values) shows. Use its name from
+`modelDescription.xml` inside the FMU, which is a zip file.

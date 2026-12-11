@@ -5,19 +5,19 @@ description: Check the building example, run it and look at its results with the
 
 # Quick start
 
-The building example couples three FMI 2.0 models. The weather and the occupancy feed the house,
-which is simulated for 100 steps of 15 minutes each. The results are written as files, so no
-database is needed.
+The building example has three FMI 2.0 models: a house, its weather and the people in it. The weather and
+occupancy models send their values to the house. The run below covers 100 steps of 15 minutes and writes its
+results to files, so you need no database.
 
 ```mermaid
 flowchart LR
-  weather -- "11 interfaces" --> house
-  occupancy -- "7 interfaces" --> house
+  weather -- "11 values" --> house
+  occupancy -- "7 values" --> house
 ```
 
-You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv downloads Python if you have none
-from 3.12 to 3.14. The example runs on Linux and Windows. Its FMUs have no binary for macOS yet. Everything runs in
-one terminal.
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you have no Python from 3.12 to
+3.14, uv downloads one for you. The example runs on Linux and Windows, and the commands are the same in PowerShell.
+Its FMUs have no binary for macOS yet. Everything runs in one terminal.
 
 ## 1. Get the source
 
@@ -26,8 +26,7 @@ git clone https://github.com/KIT-IAI-ESA/ecosim.git
 cd ecosim/examples
 ```
 
-All commands on this page run in `examples`. The first `uv run` creates the environment. That takes a
-moment.
+All commands on this page run in `examples`. The first `uv run` takes a moment, because it sets everything up.
 
 ## 2. Check the example
 
@@ -42,8 +41,8 @@ Checked building: 3 simulators, no problems.
   weather    FMI 2.0  building/modules/weather     0 inputs  11 outputs
 ```
 
-`ecosim check` reads the config files and the FMUs of the simulation. It starts nothing.
-[Run a simulation](../guides/run-a-simulation.md) shows the files of the simulation folder `building`.
+`ecosim check` reads the config files and the FMUs but does not run anything yet.
+[Run a simulation](../guides/run-a-simulation.md) shows what is in the folder `building`.
 
 ## 3. Run it
 
@@ -59,14 +58,11 @@ Finished after 2.5 s. Results: files in building/results/2026-11-14_17-35-27
 Read them with: uv run ecosim results building
 ```
 
-`ecosim run` checks the simulation again. Then it starts the server and one client per model. Each run gets a new
-folder in `building/results`, named after its start time.
+`ecosim run` checks the simulation again, then starts the server and one client per model. Each run gets a new
+folder in `building/results`, named after its start time, with a `logs` folder inside. `logs/house#house.log` has a
+few warnings from the house model at time 0. They are normal. `logs/server.log` ends with a summary of the run.
 
-The server and the clients write their output to the `logs` folder of the run. `logs/house#house.log` has some warnings
-of the house model at time 0. They are expected. `logs/server.log` ends with a summary of the run.
-
-`--debug` adds the debug messages to the logs. Ctrl-C stops the run. To continue it later, see
-[Run a simulation](../guides/run-a-simulation.md#stop-and-continue-a-run).
+Ctrl-C stops a run.
 
 ## 4. Look at the results
 
@@ -93,12 +89,10 @@ It shows the newest run of the simulation with the minimum, mean and maximum of 
 column per output. [Read the results](../guides/results.md) shows how to open the file in Excel, MATLAB or pandas
 and how to read the results in Python.
 
-The run folder has the result files of the three models and the logs, see
-[The run folder](../guides/run-a-simulation.md#the-run-folder).
-
 ## Change a parameter of the house
 
-The client config of the house, `building/modules/house/preferences.ini`, ends with the key `start_values`:
+The settings of the house are in `building/modules/house/preferences.ini`. The file ends with the key
+`start_values`:
 
 ```ini
 start_values =
@@ -115,59 +109,49 @@ uv run ecosim results building --interface house.T_indoor
 ```
 
 ```text
-Results:     building/results/2026-11-14_17-35-51
-Run:         finished, 100 steps of 15 min
-Simulated:   2023-01-01 00:00 to 2023-01-02 01:00 UTC
-Simulators:  house
-Columns:     1 output
-
+...
 Column          Unit      Minimum       Mean    Maximum
 house.T_indoor  K         291.917    293.889    295.161
-
-Add --csv results.csv to write the table to a file.
 ```
 
-With the better walls the room stays a little warmer. `logs/house#house.log` of the run lists the value under
-`Start values`. The key takes any parameter of the FMU, one per indented line, see
-[Start values](../reference/configuration-files.md#start-values). Put the `#` back to use the value of the FMU again.
+With the better walls the room stays a little warmer than the 293.752 K mean of the first run. The house log of the new run shows the value under
+`Start values`. The key takes any parameter of the FMU, one per indented line, and
+[Start values](../reference/configuration-files.md#start-values) has the details. Put the `#` back to use the value
+of the FMU again.
 
 ## Make a simulation from FMUs
 
-`ecosim new` writes a simulation folder from FMU files. Here it gets the three FMUs of the example:
+`ecosim new` writes a simulation folder from FMU files. Here it gets the three FMUs of the example, with the same
+steps and start date:
 
 ```shell
 uv run ecosim new my_building building/modules/house/house.fmu building/modules/occupancy/occupancy.fmu building/modules/weather/weather.fmu --steps 100 --start-date 2023-01-01
 ```
 
-It connects each input to the output with the same name and lists the 18 connections. A dot and an underscore
-count as the same. The 100 steps are stored in the new simulation. The run needs no `--steps`:
+It connects each input to the output with the same name and lists the 18 connections. The new simulation
+remembers the 100 steps, so this time `ecosim run` needs no `--steps`:
 
 ```shell
 uv run ecosim run my_building
 uv run ecosim results my_building --interface house.T_indoor
 ```
 
-The room temperature is the same as in the first run. The weather model stores 24 outputs instead of 11.
-`ecosim new` keeps every output. [Your own models](your-own-models.md) shows the output of the command and
-explains the options, like `--connect` for an input and an output with different names.
+You get the same room temperature as in your first run, before you changed the walls.
+[Your own models](your-own-models.md) shows what else `ecosim new` can do, like `--connect` for an input and an
+output with different names.
 
 ## When something goes wrong
 
-An error is one line, often with the closest name:
+You get a single line, often with a guess at the name you meant:
 
 ```text
 ecosim results: error: The results have no column house.T_indor. Did you mean house.T_indoor? (run with --debug for the full traceback)
 ```
 
-Run the same command with `--debug` to see the full traceback. `ecosim check` lists every problem of a simulation
-with its file, see [Check the simulation](../guides/run-a-simulation.md#check-the-simulation). `ecosim run` runs
-the same check first and starts nothing if it finds a problem. [Troubleshooting](../guides/troubleshooting.md)
-explains more messages.
-
-If you are stuck, open an [issue on GitHub](https://github.com/KIT-IAI-ESA/eCoSim/issues) and attach the `logs`
-folder of the run.
+[Troubleshooting](../guides/troubleshooting.md) explains the other messages and what to send when you are stuck.
 
 ## Next steps
 
-[Your own models](your-own-models.md) is for your own FMUs and [Run a simulation](../guides/run-a-simulation.md)
-for the options of a run. The other guides are in the sidebar.
+For your own FMUs, go on with [Your own models](your-own-models.md). For a model in Python, see the
+[Python client](../guides/python-client.md). [Run a simulation](../guides/run-a-simulation.md) explains the options
+of a run, and how to stop a run and continue it later.

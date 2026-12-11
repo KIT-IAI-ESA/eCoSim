@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Requirements, and how to get eCoSim from source.
+description: What you need, how to get eCoSim, and how to use the ecosim command in any folder.
 ---
 
 # Installation
@@ -9,11 +9,11 @@ description: Requirements, and how to get eCoSim from source.
 
 - Linux, Windows or macOS. An FMU needs a binary for the system it runs on. The FMUs of the examples have one for
   Linux and Windows only, so the quick start does not run on macOS yet.
-- Python 3.12 or newer. The MATLAB client needs exactly Python 3.12.
-- [uv](https://docs.astral.sh/uv/)
-- PostgreSQL, only if the results should go into a database, see the
-  [`[database]` section of the server config](../reference/configuration-files.md#server) for options
-- Docker, only for the [Docker guide](../guides/docker.md)
+- git and [uv](https://docs.astral.sh/uv/)
+- Python 3.12 to 3.14, and uv downloads one if you have none. The MATLAB client needs exactly 3.12.
+- PostgreSQL, only if you want the results
+  [in a database](../guides/run-a-simulation.md#store-the-results-in-postgresql)
+- Docker or Podman, only for the [Docker example](../guides/docker.md)
 
 ## Get the source
 
@@ -22,29 +22,14 @@ git clone https://github.com/KIT-IAI-ESA/ecosim.git
 cd ecosim
 ```
 
-eCoSim runs from the clone. There is no install step. Every package folder is a uv project. The first `uv run`
-in a folder creates its environment. The [quick start](quick-start.md) works this way in `examples`.
+If you did the quick start, you have it already. You run eCoSim from this folder, because the packages are not on
+PyPI yet. The first `uv run` in a folder sets up what it needs, which takes a minute. `examples` has the `ecosim`
+command, the server, every client and `ecosim-hpc`, so the [quick start](quick-start.md) runs there.
 
-`uv run` also installs the `dev` group of that folder, which holds the test tools. Add `--no-dev` to
-leave them out.
+## Use ecosim in any folder
 
-## Packages
-
-Start with `ecosim-cli`. It has the `ecosim` command and installs the server, both FMU clients and the Python
-client. A local run needs nothing else. Its extras add the Pyro5 client, `ecosim-cli[pyro5]`, and pandas for the
-results, `ecosim-cli[pandas]`. The MATLAB client needs Python 3.12 and the MATLAB engine, see the
-[MATLAB client](../guides/matlab-client.md).
-
-The server and each client are packages of their own, with a command of the same name, like `ecosim-server`.
-[Architecture](../development/architecture.md#subprojects) lists the packages and the
-[command-line reference](../reference/command-line.md) the options of every command.
-
-`ecosim-hpc` installs the server, both FMU clients and the Python client. The MATLAB and the Pyro5 client are its
-extras, `ecosim-hpc[matlab]` and `ecosim-hpc[pyro5]`.
-
-`examples/` is a uv project that installs `ecosim-cli` (with the `ecosim` command), the server, the clients
-and `ecosim-hpc` together. The examples use it. To have the `ecosim` command in every folder, install `ecosim-cli`
-from the clone as a uv tool:
+`uv run ecosim` only works inside `examples`. To use `ecosim` in any folder, install it once. Run this in the
+`ecosim` folder of the clone:
 
 ```shell
 uv tool install --editable ./ecosim-cli
@@ -52,7 +37,21 @@ uv tool install --editable ./ecosim-cli
 uv tool install --editable "./ecosim-cli[pyro5,pandas]"
 ```
 
-To work on eCoSim itself, see [Project setup](../development/project-setup.md).
+The first line is all a run on one computer needs. It brings the server, both FMU clients and the Python client.
+`[pyro5]` adds the Pyro5 client and `[pandas]` adds pandas for reading results in Python. If your Python model
+imports a package, add it with `--with`, like `--with pandapower`, because `ecosim run` starts the Python client
+from this install.
+
+If uv warns that a folder is not on your `PATH`, run `uv tool update-shell` and open a new terminal.
+
+The command uses the files of the clone, so keep the clone. After a `git pull` it runs the new code. If a package is
+missing after that, run the install line again with `--reinstall`. `uv tool uninstall ecosim-cli` removes the
+command.
+
+The MATLAB client needs Python 3.12 and the MATLAB engine, as the [MATLAB client](../guides/matlab-client.md) page
+shows. The [command-line reference](../reference/command-line.md) lists every command and its options.
+
+To work on eCoSim itself, start with [Project setup](../development/project-setup.md).
 
 ## Network
 
