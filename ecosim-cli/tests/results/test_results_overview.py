@@ -39,7 +39,7 @@ def test_a_run_that_did_not_end_is_shown_as_not_finished() -> None:
 def test_a_run_without_a_stored_step_has_simulated_nothing() -> None:
     lines = overview_lines(table=create_result_table(steps=0, state=SimulationState.FAILED), source="results", left_out_inputs=0)
 
-    assert lines[1:3] == ["Run:         failed, 0 steps", "Simulated:   nothing"]
+    assert lines[1:3] == ["Run:         stopped or failed, 0 steps", "Simulated:   nothing"]
 
 
 def test_every_column_gets_its_unit_and_its_minimum_mean_and_maximum() -> None:
@@ -96,14 +96,14 @@ def test_a_column_without_a_value_shows_a_dash_for_each_number() -> None:
     assert lines[-1].split() == ["house.T_out", "K", "-", "-", "-"]
 
 
-def test_the_state_is_green_for_a_finished_run_and_red_for_a_failed_one_when_the_style_is_on() -> None:
+def test_the_state_is_green_for_a_finished_run_and_plain_for_a_stopped_or_failed_one_when_the_style_is_on() -> None:
     style = TerminalStyle(enabled=True)
 
     finished = overview_lines(table=create_result_table(), source="results", left_out_inputs=0, style=style)
     failed = overview_lines(table=create_result_table(state=SimulationState.FAILED), source="results", left_out_inputs=0, style=style)
 
     assert finished[1] == f"Run:         {style.green('finished')}, 4 steps of 15 min"
-    assert failed[1] == f"Run:         {style.red('failed')}, 4 steps of 15 min"
+    assert failed[1] == "Run:         stopped or failed, 4 steps of 15 min"
 
 
 def test_only_the_header_row_of_the_table_is_bold_when_the_style_is_on() -> None:
