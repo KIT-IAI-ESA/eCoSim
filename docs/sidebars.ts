@@ -11,6 +11,7 @@ const sidebars: SidebarsConfig = {
         'getting-started/quick-start',
         'getting-started/installation',
         'getting-started/your-own-models',
+        'getting-started/house-with-four-fmus',
         'guides/troubleshooting',
       ],
     },

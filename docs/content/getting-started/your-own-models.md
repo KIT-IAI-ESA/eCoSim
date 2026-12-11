@@ -57,93 +57,23 @@ same, so `weatherBus_TDryBul` gets its value from `weatherBus.TDryBul`. eCoSim d
 marks a connection between two different units, like `degC` and `K`.
 
 An input without a matching output keeps the start value from its FMU. `ecosim new` lists it under `Not connected`
-and suggests the closest output name if it finds one.
-
-The next example has four FMUs whose names do not all match: a house, its weather, and a heater and a ventilation
-system that control the room temperature. The house FMU spells two names wrong, so you see the suggestions. The FMUs
-are in `ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux`. On Windows, use the `windows`
-folder next to it:
-
-```shell
-uv run ecosim new house_simulation ../ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux --step-size 1min --steps 200
-```
-
-```text
-Wrote house_simulation: 4 simulators, 2 connections, no problems.
-200 steps of 1 min, from 2024-01-01 00:00 to 2024-01-01 03:20 UTC.
-The start date 2024-01-01 is the default. Choose another with --start-date.
-  heating      FMI 2.0  house_simulation/modules/heating      0 inputs    1 output
-  house        FMI 2.0  house_simulation/modules/house        2 inputs    1 output
-  ventilation  FMI 2.0  house_simulation/modules/ventilation  0 inputs   2 outputs
-  weather      FMI 2.0  house_simulation/modules/weather      0 inputs  26 outputs
-Connections:
-  house <- weather, 1 connection
-    T_out  <-  T_out
-  house <- ventilation, 1 connection
-    ventilation_pressure_control_signal  <-  ventilation_pressure_control_signal
-Not connected. These inputs keep the start value of their FMU:
-  heating.T_room: no output of another model has this name.
-  house.dir_sol_iradiance: no output of another model has this name. Did you mean weather.dir_sol_irradiance? Then add --connect house.dir_sol_iradiance=weather.dir_sol_irradiance
-  house.heating_heatExchanger_control_signal: no output of another model has this name.
-  house.vetnilation_valve_control_signal: no output of another model has this name. Did you mean ventilation.ventilation_valve_control_signal? Then add --connect house.vetnilation_valve_control_signal=ventilation.ventilation_valve_control_signal
-  ventilation.T_room: no output of another model has this name.
-After a change, check it with: uv run ecosim check house_simulation
-Run it with: uv run ecosim run house_simulation
-```
-
-The table counts only the connected inputs. An input that is not connected is in the `.fmc` file but not in
+and suggests the closest output name if it finds one. Such an input is in the `.fmc` file but not in
 `simulation.json`. To connect it later, add it to its simulator in `simulation.json` with `connected_to`, as
 [Simulation config](../reference/configuration-files.md#simulation-config) shows.
 
 ## Other names and loops
 
 To connect an input to an output with another name, add `--connect INPUT=OUTPUT` once per input, like
-`--connect heating.T_room=house.room_temperature`.
+`--connect controller.T=plant.T_out`.
 
-With all five connections the house and its two controllers form a loop. The house needs the signals of the
-controllers, and the controllers need the room temperature of the house, so no model can take a step first.
+Models that need each other's outputs in the same step form a loop, so no model can take a step first. When
+`ecosim new` finds a loop, it writes nothing, names the models in the loop and suggests the inputs to delay.
 
 Break the loop with `--logical-delay INPUT`. The input then gets the value of the previous step. In the first step
-it gets the start value of the FMU, or the value after `=`, like `--logical-delay heating.T_room=293.15`.
+it gets the start value of the FMU, or the value after `=`, like `--logical-delay controller.T=293.15`. An input
+connected to an output of its own model always needs a logical delay.
 
-Delete the `house_simulation` folder of the first command, then run this one. In PowerShell end each line with
-`` ` `` in place of `\`:
-
-```shell
-uv run ecosim new house_simulation ../ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux --step-size 1min --steps 200 \
-    --connect house.dir_sol_iradiance=weather.dir_sol_irradiance \
-    --connect house.heating_heatExchanger_control_signal=heating.heating_control_signal \
-    --connect house.vetnilation_valve_control_signal=ventilation.ventilation_valve_control_signal \
-    --connect heating.T_room=house.room_temperature --connect ventilation.T_room=house.room_temperature \
-    --logical-delay heating.T_room=293.15 --logical-delay ventilation.T_room=293.15
-```
-
-The list shows each delayed input with its start value:
-
-```text
-  heating <- house, 1 connection
-    T_room  <-  room_temperature   (given with --connect, one step later, starts at 293.15)
-  ...
-  ventilation <- house, 1 connection
-    T_room  <-  room_temperature   (given with --connect, one step later, starts at 293.15)
-```
-
-Choose the start value yourself, because without `=293.15` the controllers would start at 0 K, the value in their
-FMUs. An input connected to an output of its own model always needs a logical delay.
-
-Without the two `--logical-delay` lines, `ecosim new` finds the loop, writes nothing and stops with:
-
-```text
-ecosim new: error: heating, house and ventilation form a loop:
-  heating.T_room  <-  house.room_temperature
-  house.ventilation_pressure_control_signal  <-  ventilation.ventilation_pressure_control_signal
-  house.heating_heatExchanger_control_signal  <-  heating.heating_control_signal
-  house.vetnilation_valve_control_signal  <-  ventilation.ventilation_valve_control_signal
-  ventilation.T_room  <-  house.room_temperature
-Break the loop with a logical delay, for example:
-  --logical-delay heating.T_room --logical-delay ventilation.T_room
-(run with --debug for the full traceback)
-```
+[A house with four FMUs](house-with-four-fmus.md) shows all of this, from two misspelled names to a loop.
 
 ## What goes into the files
 
