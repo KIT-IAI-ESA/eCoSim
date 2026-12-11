@@ -114,8 +114,8 @@ Column          Unit      Minimum       Mean    Maximum
 house.T_indoor  K         291.917    293.889    295.161
 ```
 
-With the better walls the room stays a little warmer than the 293.752 K mean of the first run. The house log of the new run shows the value under
-`Start values`. The key takes any parameter of the FMU, one per indented line, and
+With the better walls the room stays a little warmer than the 293.752 K mean of the first run. The house log of the
+new run shows the value under `Start values`. The key takes any parameter of the FMU, one per indented line, and
 [Start values](../reference/configuration-files.md#start-values) has the details. Put the `#` back to use the value
 of the FMU again.
 

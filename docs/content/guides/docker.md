@@ -6,7 +6,7 @@ description: Run a simulation with the server and the clients in containers.
 # Docker
 
 Use the Docker example to run a simulation without Python and uv on your machine, or to try PostgreSQL without
-installing it. You need Docker or Podman. The images are built on your machine, not downloaded.
+installing it. You need Docker or Podman. The eCoSim images are built on your machine, not downloaded.
 
 The example runs the *house* simulation with one server and four FMI 2.0 clients in containers:
 
@@ -45,6 +45,9 @@ You only need to do this once. The images are tagged `localhost/ecosim-*`:
 ```shell
 docker compose --file ../../dev/docker/compose.yaml build ecosim-server ecosim-client-fmu-v2
 ```
+
+[Container images](../development/developing.md#container-images) says how the images are made and how to build
+all of them.
 
 ## Variant: postgres
 

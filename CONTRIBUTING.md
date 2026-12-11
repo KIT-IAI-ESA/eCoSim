@@ -28,6 +28,7 @@ A security problem does not belong in a public issue. [SECURITY.md](SECURITY.md)
 Start with these pages:
 
 - [Project setup](docs/content/development/project-setup.md): install uv, set up the environments and the pre-commit hook
+- [Architecture](docs/content/development/architecture.md): the subprojects and how they work together
 - [Testing](docs/content/development/testing.md): run the tests and the checks before a commit
 - [Development tips](docs/content/development/tips.md): what reviews look for
 
