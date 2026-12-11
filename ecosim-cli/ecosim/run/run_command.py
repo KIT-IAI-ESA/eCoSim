@@ -1,6 +1,7 @@
 import argparse
 import dataclasses
 import os
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Sequence
@@ -9,6 +10,7 @@ from ecosim_common.communication.channel.connection_address import ConnectionAdd
 from ecosim_common.communication.socket.tcp_socket import TCPSocket
 from ecosim_common.config.app_config import AppConfigParameter
 from ecosim_common.config.argument_parser import EcosimArgumentParser
+from ecosim_common.tech.banner import print_banner
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_common.tech.readable_count import readable_count
 from ecosim_common.tech.shutdown_manager import ShutdownManager
@@ -61,6 +63,10 @@ def main(passed_arguments: Sequence[str]) -> int:
     reason = _reason_not_to_start(options=options, simulation=simulation, run_options=run_options)
     if reason is not None:
         parser.error(reason)
+    if sys.stdout.isatty():
+        # a pipe or a file gets only the lines of the run
+        print_banner()
+        print()
     given_or_earlier = _given_or_earlier_run_directory(options=options, simulation=simulation)
     if options.results is None and run_options.restore and given_or_earlier is None:
         print(f"There is no earlier run in {simulation.results}. This is a new run.")

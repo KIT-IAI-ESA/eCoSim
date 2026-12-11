@@ -5,14 +5,17 @@ import socket
 import subprocess
 import sys
 import time
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import pytest
 from ecosim_common.config.argument_parser import USAGE_ERROR_EXIT_CODE
 from ecosim.run.run_command import main
+from ecosim_common.tech.banner import WORDMARK
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_common.tech.shutdown_manager import ShutdownManager
 from ecosim_test_common.test_data.building_simulation import BUILDING_SIMULATORS, skip_unless_fmpy_loads_the_building_fmus, write_building_simulation
+from ecosim_test_common.test_data.fake_stream import FakeStream
 
 from tests.command_errors import error_of
 from tests.simulation_changes import add_room_simulator, change_json_file, interface_named, rename_simulator, replace_in_file
@@ -43,6 +46,23 @@ def test_the_building_simulation_runs_to_the_end_and_writes_results_and_logs(sim
     [run_directory] = run_directories(simulation=simulation)
     assert [line_count(file=run_directory / f"module_{name}.jsonl") for name in BUILDING_SIMULATORS] == [10, 10, 10]
     assert log_file_names(run_directory=run_directory) == ["house#house.log", "occupancy#occupancy.log", "server.log", "weather#weather.log"]
+
+
+def test_a_run_in_a_terminal_starts_with_the_wordmark(simulation: Path) -> None:
+    terminal = FakeStream(is_a_terminal=True)
+
+    with redirect_stdout(terminal):
+        main(passed_arguments=[str(simulation), "--steps", "2"])
+
+    lines = terminal.getvalue().splitlines()
+    assert lines[len(WORDMARK) - 1].endswith(WORDMARK[-1][1])
+    assert lines[len(WORDMARK) : len(WORDMARK) + 2] == ["", "Checked building: 3 simulators, no problems."]
+
+
+def test_a_run_whose_output_is_no_terminal_prints_no_wordmark(simulation: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    main(passed_arguments=[str(simulation), "--steps", "2"])
+
+    assert capsys.readouterr().out.splitlines()[0] == "Checked building: 3 simulators, no problems."
 
 
 def test_the_tmp_directory_of_a_run_is_removed_at_its_end(simulation: Path) -> None:
