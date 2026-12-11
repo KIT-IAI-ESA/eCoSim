@@ -50,6 +50,7 @@ class SimulationRun:
                 log_file=self.run_directory.server_log_file,
             ),
             clients=[self._client(simulator=simulator) for simulator in self.simulators],
+            style=self.style,
         )
         database = _database_of(server_arguments=arguments)
         self._prepare_the_run_directory(database=database)

@@ -1,4 +1,4 @@
-from ecosim_server.simulation.step_progress import StepProgress
+from ecosim_server.simulation.step_progress import ProgressLineParts, StepProgress
 from ecosim_test_common.test_data.manual_clock import ManualClock
 from tests.data.generate_postgres_name_config import generate_simulation_config
 
@@ -87,3 +87,18 @@ def test_the_step_time_ends_with_the_last_completed_step() -> None:
     clock.advance(seconds=30)
 
     assert step_progress.step_time_in_seconds() == 5
+
+
+def test_a_progress_line_reads_back_its_steps_and_the_time_left() -> None:
+    clock = ManualClock()
+    step_progress = _started_progress(clock=clock)
+
+    clock.advance(seconds=10)
+    line = step_progress.step_completed(completed_steps=3_504)
+
+    assert line is not None
+    assert StepProgress.parts_of_line(line=line) == ProgressLineParts(completed_steps=3_504, steps=35_040, time_left_text="about 1 min 30 s left")
+
+
+def test_a_line_that_is_no_progress_line_reads_back_as_nothing() -> None:
+    assert StepProgress.parts_of_line(line="Step 1 of the setup is done") is None

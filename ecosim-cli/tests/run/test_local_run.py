@@ -10,11 +10,12 @@ from ecosim.run.local_run import LocalRun, RunOutcome
 from ecosim.run.run_process import ProcessToStart
 from ecosim.run.run_watch import RunEnd, RunWatch
 from ecosim_common.tech.shutdown_manager import SIGNAL_GRACE_IN_SECONDS, ShutdownManager
+from ecosim_common.tech.terminal_style import TerminalStyle
 from ecosim_server.failure_texts import LOST_CLIENTS_PREFIX, LOST_CLIENTS_SUFFIX, RUN_FAILED_PREFIX
 from ecosim_test_common.timeouts import WAIT_TIMEOUT_IN_SECONDS
 
 from tests.run.fake_run_process import FakeRunProcess, local_run_in_a_subprocess
-from tests.run.log_lines import log_line
+from tests.run.log_lines import log_line, progress_message
 
 if sys.platform == "win32":
     # skips before the module is read on, Windows has no signal.SIGHUP for the test parameters below
@@ -250,6 +251,32 @@ def test_a_process_that_ignores_the_stop_is_killed_after_the_time_to_stop(tmp_pa
 
     assert watch.server.exit_code() == -signal.SIGKILL
     assert "server did not stop within 1.0 s. It was killed." in capsys.readouterr().out
+
+
+def test_the_end_of_a_failed_server_starts_below_its_progress_line(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    progress = log_line(level="INFO", logger="Progress", message=progress_message(completed_steps=40, steps=100))
+    local_run = LocalRun(
+        server=FakeRunProcess(exit_code=5, run_time_in_seconds=0, last_line=progress).to_start(name="server", directory=tmp_path),
+        clients=[],
+        style=TerminalStyle(enabled=True),
+    )
+
+    executed(local_run=local_run, directory=tmp_path)
+
+    assert "step 40 of 100, about 15 s left\x1b[K\nserver stopped with exit code 5." in capsys.readouterr().out
+
+
+def test_the_progress_line_is_ended_when_the_run_is_over(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    progress = log_line(level="INFO", logger="Progress", message=progress_message(completed_steps=40, steps=100))
+    local_run = LocalRun(
+        server=FakeRunProcess(run_time_in_seconds=0, last_line=progress).to_start(name="server", directory=tmp_path),
+        clients=[],
+        style=TerminalStyle(enabled=True),
+    )
+
+    executed(local_run=local_run, directory=tmp_path)
+
+    assert capsys.readouterr().out.endswith("step 40 of 100, about 15 s left\x1b[K\n")
 
 
 def test_a_client_that_cannot_start_leaves_no_process_running(tmp_path: Path) -> None:

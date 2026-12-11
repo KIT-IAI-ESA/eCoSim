@@ -7,6 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import FrameType
 
+from ecosim_common.tech.terminal_style import TerminalStyle
+
+from ecosim.run.progress_line import ProgressLine
 from ecosim.run.run_process import ProcessToStart, RunProcess
 from ecosim.run.run_watch import RunEnd, RunWatch
 from ecosim.run.server_log_follower import ServerLogFollower
@@ -29,6 +32,7 @@ class LocalRun:
     lost_client_wait_in_seconds: float = 5
     # Windows handles Ctrl-C only between waits
     poll_interval_in_seconds: float = 0.5
+    style: TerminalStyle = TerminalStyle()
 
     def execute(self, working_directory: Path, environment: dict[str, str]) -> RunOutcome:
         received_signals: list[tuple[int, float]] = []
@@ -62,6 +66,7 @@ class LocalRun:
             client_end_timeout_in_seconds=self.client_end_timeout_in_seconds,
             lost_client_wait_in_seconds=self.lost_client_wait_in_seconds,
             started_at=started_at,
+            progress_line=ProgressLine(style=self.style),
         )
 
     def wait_for_the_end(self, watch: RunWatch, received_signals: list[tuple[int, float]]) -> RunOutcome:
@@ -73,6 +78,9 @@ class LocalRun:
         except BaseException:
             watch.kill()
             raise
+        finally:
+            # the summary of the run or an error comes next
+            watch.progress_line.finish()
         return RunOutcome(end=watch.end or RunEnd.FAILED, exit_code=watch.exit_code(), run_time_in_seconds=time.monotonic() - watch.started_at)
 
     @staticmethod
