@@ -47,7 +47,7 @@ def test_the_communication_protocol_ignores_case_and_takes_a_hyphen(value: str) 
     assert arguments.communication_protocol() is CommunicationProtocol.TCP_SOCKET
 
 
-def test_the_help_does_not_print_the_banner(capsys: pytest.CaptureFixture[str]) -> None:
+def test_the_help_does_not_print_the_name_and_the_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exit_info:
         main(passed_arguments=["--help"])
 

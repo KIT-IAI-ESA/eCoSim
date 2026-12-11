@@ -18,7 +18,7 @@ from ecosim_server.data.repositories import create_repositories
 def main(passed_arguments: Sequence[str] | None = None) -> None:
     cli_arguments = HPCServerCliArguments(passed_arguments=passed_arguments)
     with connect_or_start_dask_cluster(cli_arguments) as dask_client:
-        CONSOLE_SCRIPT.print_banner()
+        CONSOLE_SCRIPT.print_name_and_version()
 
         ShutdownManager().init()
         log_level = logging.DEBUG if cli_arguments.debug_enabled() else logging.INFO
