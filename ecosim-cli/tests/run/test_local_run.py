@@ -171,6 +171,23 @@ def test_a_real_signal_stops_a_run_in_another_process(tmp_path: Path, signal_num
         run.kill()
 
 
+def test_a_ctrl_c_that_also_ends_the_reader_of_the_output_stops_the_run_normally(tmp_path: Path) -> None:
+    server = FakeRunProcess().to_start(name="server", directory=tmp_path)
+    read_end, write_end = os.pipe()
+    # like 'ecosim run ... | tee', where tee ends on the same Ctrl-C
+    os.close(read_end)
+    run = local_run_in_a_subprocess(server=server, directory=tmp_path, output=write_end)
+    os.close(write_end)
+    try:
+        FakeRunProcess.wait_until_ready(log_files=[server.log_file])
+
+        run.send_signal(signal.SIGINT)
+
+        assert run.wait(timeout=WAIT_TIMEOUT_IN_SECONDS) == ShutdownManager.INTERRUPT_EXIT_CODE
+    finally:
+        run.kill()
+
+
 def test_the_lost_client_is_shown_first_when_every_process_ends_at_once(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     message = f"{RUN_FAILED_PREFIX}{LOST_CLIENTS_PREFIX}weather#weather{LOST_CLIENTS_SUFFIX}waiting for all clients"
     lost_weather = log_line(level="ERROR", logger="Server", message=message)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -33,9 +34,9 @@ class ProgressLine:
 
     def print_below(self, line: str) -> None:
         if self._is_open:
-            print(flush=True)
+            self._write_or_discard_the_output(text="\n")
             self._is_open = False
-        print(line, flush=True)
+        self._write_or_discard_the_output(text=f"{line}\n")
 
     def clear(self) -> None:
         """Removes an open progress line, so that the next line takes its place."""
@@ -46,7 +47,17 @@ class ProgressLine:
     @staticmethod
     def _rewrite(text: str) -> None:
         # back to the start of the line, the code at the end clears what a longer text left there
-        print(f"\r{text}\x1b[K", end="", flush=True)
+        ProgressLine._write_or_discard_the_output(text=f"\r{text}\x1b[K")
+
+    @staticmethod
+    def _write_or_discard_the_output(text: str) -> None:
+        try:
+            print(text, end="", flush=True)
+        except BrokenPipeError:
+            # a reader like tee in a pipe ends on the same Ctrl-C, the run must still stop normally
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(devnull, sys.stdout.fileno())
+            os.close(devnull)
 
     @staticmethod
     def _text(parts: ProgressLineParts, completed: str, remaining: str, line_width: int) -> str:

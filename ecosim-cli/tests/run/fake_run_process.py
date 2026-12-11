@@ -59,7 +59,7 @@ class FakeRunProcess:
         )
 
 
-def local_run_in_a_subprocess(server: ProcessToStart, directory: Path) -> subprocess.Popen[bytes]:
+def local_run_in_a_subprocess(server: ProcessToStart, directory: Path, output: int = subprocess.DEVNULL) -> subprocess.Popen[bytes]:
     """Runs LocalRun.execute in its own process for a test with a real signal."""
     script = textwrap.dedent(
         """
@@ -72,4 +72,4 @@ def local_run_in_a_subprocess(server: ProcessToStart, directory: Path) -> subpro
         """,
     )
     arguments = [str(directory), server.name, str(server.log_file), *server.command]
-    return subprocess.Popen([sys.executable, "-c", script, *arguments], stdout=subprocess.DEVNULL)
+    return subprocess.Popen([sys.executable, "-c", script, *arguments], stdout=output)
