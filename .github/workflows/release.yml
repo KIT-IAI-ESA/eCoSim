@@ -1,8 +1,8 @@
 name: release
 
 # Start it on main with the version after the pull request of prepare-release.yml is merged: it checks
-# that main has this version, builds, checks and publishes the packages, then creates the tag and the
-# GitHub release.
+# that main has this version, builds, checks and publishes the packages, creates the tag and the
+# GitHub release, then starts release-images.yml for the container images.
 on:
   workflow_dispatch:
     inputs:
@@ -102,3 +102,12 @@ jobs:
         run: >-
           gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
           --title "eCoSim $VERSION" --generate-notes
+
+  images:
+    needs: publish
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/release-images.yml
+    with:
+      version: ${{ inputs.version }}
