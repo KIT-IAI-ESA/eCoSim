@@ -80,7 +80,7 @@ class LocalRun:
             raise
         finally:
             # the summary of the run or an error comes next
-            watch.progress_line.finish()
+            watch.progress_line.clear()
         return RunOutcome(end=watch.end or RunEnd.FAILED, exit_code=watch.exit_code(), run_time_in_seconds=time.monotonic() - watch.started_at)
 
     @staticmethod
