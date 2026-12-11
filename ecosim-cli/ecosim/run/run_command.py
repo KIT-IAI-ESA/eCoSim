@@ -10,7 +10,7 @@ from ecosim_common.communication.channel.connection_address import ConnectionAdd
 from ecosim_common.communication.socket.tcp_socket import TCPSocket
 from ecosim_common.config.app_config import AppConfigParameter
 from ecosim_common.config.argument_parser import EcosimArgumentParser
-from ecosim_common.tech.banner import print_banner
+from ecosim_common.tech.deployment.module_version import get_module_version
 from ecosim_common.tech.port_utils import get_free_port
 from ecosim_common.tech.readable_count import readable_count
 from ecosim_common.tech.shutdown_manager import ShutdownManager
@@ -22,7 +22,7 @@ from ecosim.check.check_report import findings_lines, summary_line
 from ecosim.check.checked_simulator import CheckedSimulator
 from ecosim.check.findings import Findings
 from ecosim.check.simulation_check import SimulationCheck, simulators_of
-from ecosim.command import command_parser
+from ecosim.command import command_parser, wordmark
 from ecosim.report_lines import command_text, ecosim_program, with_shown_paths
 from ecosim.run.simulation_run import SimulationRun
 from ecosim.run_directory import RunDirectory
@@ -67,8 +67,7 @@ def main(passed_arguments: Sequence[str]) -> int:
     style = TerminalStyle.of_stream(stream=sys.stdout)
     if sys.stdout.isatty():
         # a pipe or a file gets only the lines of the run
-        print_banner(style=style)
-        print()
+        print(f"{wordmark(style=style)} {get_module_version(name='ecosim-cli')}\n")
     given_or_earlier = _given_or_earlier_run_directory(options=options, simulation=simulation)
     if options.results is None and run_options.restore and given_or_earlier is None:
         print(f"There is no earlier run in {simulation.results}. This is a new run.")
