@@ -1,11 +1,12 @@
 ---
 title: Run a simulation
-description: Check a simulation and run it locally with one command.
+description: Check a simulation and run it on your computer with one command.
 ---
 
 # Run a simulation
 
-A simulation folder has the config files of the server and one folder per simulator:
+`ecosim run` runs a simulation on your own computer and starts the server and every client for you. It needs a
+simulation folder with the config files of the server and one folder per simulator:
 
 ```text
 building/
@@ -19,9 +20,9 @@ building/
   results/             one folder per run of ecosim run
 ```
 
-`examples/building` has this layout. Older simulations with `Modules/` instead of `modules/` work as well.
-The commands below run in `examples`. For another layout, pass the files with `--simulation-config`,
-`--server-config` and `--simulator-dir`.
+`examples/building` has this layout. An older simulation with `Modules/` instead of `modules/` works too. The
+commands below run in `examples`. For another layout, pass the files with `--simulation-config`, `--server-config`
+and `--simulator-dir`.
 
 ## Check the simulation
 
@@ -29,14 +30,7 @@ The commands below run in `examples`. For another layout, pass the files with `-
 uv run ecosim check building
 ```
 
-```text
-Checked building: 3 simulators, no problems.
-  house      FMI 2.0  building/modules/house      18 inputs   6 outputs
-  occupancy  FMI 2.0  building/modules/occupancy   0 inputs   7 outputs
-  weather    FMI 2.0  building/modules/weather     0 inputs  11 outputs
-```
-
-`ecosim check` reads the simulation like a run does and starts nothing. It lists every problem with its file and
+`ecosim check` reads the simulation like a run does, but does not run it. It lists every problem with its file and
 suggests the closest name for a typo:
 
 ```text
@@ -48,9 +42,8 @@ Problems:
 Fix it and run the check again: uv run ecosim check building
 ```
 
-A problem stops a run, a warning does not. An unknown key or section is a warning. The exit code is 1 if the check found a
-problem, else 0. With the options of a run, like `--steps` or `--database-type postgres`, it checks that run.
-Check a simulation before an HPC job too, see [HPC cluster](hpc-cluster.md).
+A problem stops the run. A warning, like an unknown key, is only printed. Give `ecosim check` the same options as
+the run, like `--steps` or `--database-type postgres`, to check exactly that run.
 
 ## Run it
 
@@ -66,9 +59,9 @@ Finished after 2.5 s. Results: files in building/results/2026-11-14_12-59-25
 Read them with: uv run ecosim results building
 ```
 
-`ecosim run` checks the simulation, picks a free port and starts the server and one client per simulator. The
-length of the run comes from `--steps`, from `--duration`, like `--duration 365d`, or from `steps` in the setup of
-`simulation.json`. `--step-size 15min` overrides `setup.delta_t`.
+`ecosim run` checks the simulation, picks a free port and starts the server and one client per simulator. Set the
+length with `--steps 100` or `--duration 365d`. Without either, the run takes `steps` from `simulation.json`.
+`--step-size 15min` overrides the step size, `setup.delta_t` in `simulation.json`.
 
 A longer run shows a progress line from time to time. This one is from a run with `--duration 30d`:
 
@@ -76,18 +69,26 @@ A longer run shows a progress line from time to time. This one is from a run wit
 Step 1,574 of 2,880 (54 %), simulated 2023-01-17 09:30, 157 steps/s, about 8.3 s left
 ```
 
-In a terminal the run starts with the eCoSim version and shows `Finished` in green and `Failed` in red. The progress
-line turns into a bar that stays on one line. Set `NO_COLOR=1` to turn off the colours and the bar. A pipe or a file
-always gets the plain lines shown above.
+In a terminal the progress is a bar that updates on one line. Set `NO_COLOR=1` in the environment to turn the bar
+and the colours off. A pipe or a file always gets the plain lines shown here.
 
-The files in a simulator folder decide which client runs it:
+## Stop and continue a run
 
-| In the simulator folder | Client |
-| --- | --- |
-| `model` in `[python]` of the client config | Python client |
-| an `.fmu` file | FMI 2.0 or FMI 3.0 client |
-| `.m` files | MATLAB client |
-| a `.py` file | Pyro5 client |
+Ctrl-C stops the server and every client. A second Ctrl-C a few seconds later kills them. The last line shows how
+to continue the run:
+
+```text
+Stopping the run. Press Ctrl-C again to kill it.
+Stopped after 2.5 s. The results so far: files in building/results/2026-11-14_13-00-29
+Continue the run with: uv run ecosim run building --steps 20000 --restore-simulation-run
+```
+
+`--restore-simulation-run` continues the newest run in `results/`, or the run in the `--results` folder. Do not
+change the config files before you continue.
+
+When the server or a client fails, `ecosim run` stops the others and shows why.
+[Troubleshooting](troubleshooting.md#a-client-does-not-connect-or-the-run-stops) shows how to read the message. The
+[exit codes](../reference/command-line.md#exit-codes) are in the command-line reference.
 
 ## The run folder
 
@@ -102,72 +103,53 @@ another folder.
 | `simulation.json` | a copy of the simulation config of the run |
 | `logs/server.log`, `logs/<model>#<simulator>.log` | the output of the server and of each client |
 
-`ecosim results building` shows the results of the newest run, see [Read the results](results.md).
+The warnings of a model, like those of the house FMU in its first step, are only in its log. `--debug` adds the
+debug messages, and [Where the logs are](troubleshooting.md#where-the-logs-are-and-what-to-send) tells you what to
+look for.
 
-A client log is named after the model and the simulator, like `logs/house#house.log`. The server names a client the
-same way in its messages. The warnings of a model, like those of the house FMU in its first step, are only in its
-log. `--debug` adds the debug messages to the logs.
+## Which client runs a model
 
-`--database-type postgres` stores the results in PostgreSQL with the `[database]` section of the server config.
-The run folder then has only the logs and the copy of `simulation.json`. Options of `ecosim-server` that
-`ecosim run` does not have go after `--`:
+The files in a simulator folder decide which client runs it. The first row that fits wins:
+
+| In the simulator folder | Client |
+| --- | --- |
+| `model` in `[python]` of the client config | Python client |
+| an `.fmu` file | FMI 2.0 or FMI 3.0 client |
+| `.m` files | MATLAB client |
+| a `.py` file | Pyro5 client |
+
+`ecosim run` starts all of these clients, but some models need more. A Python model needs the packages it imports,
+as the [Python client](python-client.md#run-it) guide shows. A MATLAB model needs the MATLAB engine, which the
+[MATLAB client](matlab-client.md#install-and-run) guide sets up. A Pyro5 model needs the extra `ecosim-cli[pyro5]`,
+and you start its [Pyro object](pyro5-client.md#reach-the-pyro-object) yourself before the run.
+
+## Store the results in PostgreSQL
+
+`--database-type postgres` stores the results in PostgreSQL, with the settings in the `[database]` section of the
+server config. The run folder then only has the logs and the copy of `simulation.json`.
+
+The building example leaves `server` and `username` in that section empty. Fill in your PostgreSQL server and user
+there. For a single run you can give them as `--database-host` and `--database-user` instead. These options and
+the others that only `ecosim-server` has go after a `--`, as in the example below.
+
+The database does not have to exist before the first run. The server creates it if the PostgreSQL user is allowed
+to create databases. If not, create it once by hand. The server also uses the default encoding of the PostgreSQL
+cluster, and it stops on `SQL_ASCII`, the default of a cluster made with the `C` locale. In that case, too, create
+the database yourself:
+
+```shell
+createdb --host localhost --username postgres --encoding UTF8 --template template0 sim_control
+```
+
+Each run needs its own schema, and the server stops if the schema is left from an earlier run. Use a new name with
+`--database-schema`, or replace the old results with `--database-drop-existing-schema`. This run writes into the
+new schema `run_2`:
 
 ```shell
 uv run ecosim run building --steps 100 --database-type postgres -- --database-schema run_2
 ```
 
-The `[database]` section of the building example leaves `server` and `username` empty. Fill in your PostgreSQL
-server and user there, or pass them with `--database-host` and `--database-user` after the `--`.
-
-The database does not have to exist before the first run. The server creates it when it is missing, if the
-PostgreSQL user is allowed to create databases. If not, create the database once by hand.
-
-Each PostgreSQL run needs its own schema. The server stops if the schema exists from an earlier run. Use a new
-name with `--database-schema` or replace the old results with `--database-drop-existing-schema`. To read the
-results, see [Results in PostgreSQL](results.md#results-in-postgresql).
-
-## Stop and continue a run
-
-Ctrl-C stops the server and every client. A second Ctrl-C a few seconds later kills them. The last line shows how
-to continue the run:
-
-```text
-Stopping the run. Press Ctrl-C again to kill it.
-Stopped after 2.5 s. The results so far: files in building/results/2026-11-14_13-00-29
-Continue the run with: uv run ecosim run building --steps 20000 --restore-simulation-run
-```
-
-`--restore-simulation-run` continues the newest run in `results/` of the simulation, or the run in the `--results`
-folder. The config files must not change in between.
-
-When the server or a client fails, the run shows why and stops the others:
-
-```text
-server: Client house#house closed the connection
-server: The run failed: Lost client house#house while waiting for all clients to start their simulation -> closing the client connections and the server
-house#house stopped with exit code 1. From building/results/2026-11-14_14-25-37/logs/house#house.log:
-    The simulation config does not fit the model. The FMU building/modules/house/house.fmu has no input weatherBus_TDryBull. Did you mean weatherBus_TDryBul? This client does not start the simulation.
-    house#house did not start the simulation. The error above says why.
-Stopping the server and the other clients.
-Failed after 2.0 s. The results so far: files in building/results/2026-11-14_14-25-37
-```
-
-The check finds this mistake before anything starts. `--no-check` starts the run without it.
-
-| Exit code | When |
-| --- | --- |
-| 0 | the run finished |
-| 1 | the server or a client failed, or the check found a problem |
-| 2 | an option is missing or has a wrong value |
-| 33 | Ctrl-C stopped the run |
-| 44 | a terminate signal stopped the run, for example from `kill` |
-
-## MATLAB, Pyro5 and Python models
-
-`ecosim run` starts the clients of these models too. A Python model needs its packages in the environment of
-`ecosim run`, see [Python client](python-client.md#run-it). A MATLAB model needs the MATLAB client with the
-MATLAB engine, see [MATLAB client](matlab-client.md#install). A Pyro5 model needs the extra `ecosim-cli[pyro5]`
-and its Pyro object running before the run, see [Pyro5 client](pyro5-client.md#reach-the-pyro-object).
+[Results in PostgreSQL](results.md#results-in-postgresql) shows how to read them.
 
 ## Start the server and the clients manually
 
@@ -185,6 +167,13 @@ done
 wait
 ```
 
-`ip` and `port` in the `[server]` section of each client config then have to be the address of the server. The
-clients try to connect for 30 seconds. `run-server.sh` and `run-clients.sh` in the same folder do the same with the
-results in PostgreSQL.
+On Windows, write each command on one line and start each client in its own terminal. Use the line from inside the
+loop once each for `house`, `occupancy` and `weather` in place of `$module`.
+
+On several machines, set `ip` and `port` in the `[server]` section of each client config to the address of the
+server. The clients try to connect for 30 seconds.
+
+A server started by hand adds its run to the files already in `--results-directory`. `ecosim results` then shows
+only the last run and warns, so use a new folder for each run.
+
+`run-server.sh` and `run-clients.sh` in the same folder do the same with the results in PostgreSQL.

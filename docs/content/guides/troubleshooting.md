@@ -15,7 +15,7 @@ bash: uv: command not found
 ```
 
 [uv](https://docs.astral.sh/uv/) is not installed, or the terminal was open before you installed it. Install uv
-and open a new terminal. Other terminals word this message differently.
+and open a new terminal. In PowerShell it says `The term 'uv' is not recognized`.
 
 ```text
 error: Failed to spawn: ecosim
@@ -29,20 +29,14 @@ that folder first. In the `ecosim` folder of the clone, `--project` does the sam
 uv run --project examples ecosim check examples/building
 ```
 
-To have the `ecosim` command in every folder, install it from the clone as a uv tool. Run this in the `ecosim`
-folder of the clone:
-
-```shell
-uv tool install --editable ./ecosim-cli
-```
-
-After that the commands need no `uv run`, like `ecosim check building`. If uv warns that a folder is not on your
-`PATH`, run `uv tool update-shell` and open a new terminal.
+To use `ecosim` in every folder, install it once as
+[Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows. After that the commands need no
+`uv run`.
 
 ## An FMU does not load
 
-`ecosim check` reads every FMU and lists what is wrong under `Problems:`. `ecosim run` does the same check and
-starts nothing when it finds a problem.
+`ecosim check` reads every FMU and lists what is wrong under `Problems:`. `ecosim run` does the same check and does
+not start when it finds a problem.
 
 ### No binary for this system
 
@@ -50,8 +44,8 @@ starts nothing when it finds a problem.
 building/modules/house/house.fmu has no binary for this platform (linux64), only for win64. Get an FMU built for linux64.
 ```
 
-An FMU needs a binary for the system it runs on. This one has a binary for Windows and was checked on Linux. Get
-the FMU with a binary for your system. The FMUs of the examples have one for Linux and Windows only.
+An FMU needs a binary for the system it runs on. This FMU only has a Windows binary, and the check ran on Linux.
+Get the FMU with a binary for your system. The FMUs of the examples have one for Linux and Windows only.
 
 With `--no-check` the run starts, and the client of the FMU stops with `Cannot find shared library` and the path
 of the binary.
@@ -70,7 +64,7 @@ The FMU was exported for model exchange only. Export it again for co-simulation.
 ecosim-client-fmu-v3: error: The FMU /home/user/ecosim/examples/building/modules/house/house.fmu is FMI 2.0, but this client runs FMI 3 FMUs only. (run with --debug for the full traceback)
 ```
 
-This comes from a client that you start yourself. `ecosim-client-fmu-v2` runs FMI 2.0 FMUs and
+You only see this when you start a client yourself. `ecosim-client-fmu-v2` runs FMI 2.0 FMUs and
 `ecosim-client-fmu-v3` runs FMI 3.0 FMUs. Start the other client. `ecosim check` shows the FMI version of each
 FMU. `ecosim run` picks the client from it, so it does not show this message.
 
@@ -81,8 +75,8 @@ building/modules/house/house.fmc: The FMU building/modules/house/house.fmu has n
 ```
 
 The `.fmc` file lists an input or an output that the FMU does not have. Here the name has a typo. Write the name
-in the `.fmc` file as it is in the FMU. `ecosim new` writes a `.fmc` file from the FMU, see
-[Your own models](../getting-started/your-own-models.md).
+in the `.fmc` file as it is in the FMU. To avoid this, let `ecosim new` write the `.fmc` file from the FMU, as
+[Your own models](../getting-started/your-own-models.md) shows.
 
 ## A client does not connect or the run stops
 
@@ -110,7 +104,8 @@ because it does not run the models. The lines of the FMU name the cause: a tempe
 150 degC. The file `house#house.log` has every message of the model.
 
 If the line that names the client says `was killed by signal 9 (SIGKILL)` instead of `stopped with exit code 1`,
-the client did not fail by itself. Something outside eCoSim ended it, for example `kill -9`.
+the client did not fail by itself. Something outside eCoSim ended it. Often the computer or the SLURM job ran out
+of memory.
 
 When you start the server and the clients yourself, a client that does not reach the server stops after 30 seconds:
 
@@ -141,9 +136,9 @@ Started the server and 3 clients. Logs: building/results/2026-12-10_23-09-58/log
 | `server.log` | the output of the server. It ends with a summary, `SIMULATION FINISHED` or `SIMULATION FAILED` |
 | `<model>#<simulator>.log` | the output of one client and the messages of its model, like `house#house.log` |
 
-Each log starts with the command that started the program. A client log can have the line
-`Cannot connect to the server ... yet`. It is no error when `Connected to the server` follows. A server and clients
-that you start yourself print to the terminal and write no `logs` folder.
+Each log starts with the command that started the program. A client log may say
+`Cannot connect to the server ... yet`. That is fine as long as `Connected to the server` comes after it. A server
+and clients that you start yourself print to the terminal and write no `logs` folder.
 
 `--debug` adds the debug messages and the full traceback of an error to the logs:
 
