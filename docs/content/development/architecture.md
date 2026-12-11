@@ -2,12 +2,13 @@
 
 ## Subprojects
 
-Twelve independent uv projects. Each has its own `pyproject.toml`, `uv.lock` and `.venv`, and
+Thirteen independent uv projects. Each has its own `pyproject.toml`, `uv.lock` and `.venv`, and
 `dev/config.py:SUBPROJECTS` is the list the tooling iterates over.
 
 | Subproject | Import package | Purpose |
 | --- | --- | --- |
 | `ecosim-cli` | `ecosim` | The `ecosim` command to write, check and run a simulation locally and to read its results |
+| `ecosim` | none | Has no code, it installs `ecosim-cli` and passes on its extras, so that `pip install ecosim` works |
 | `ecosim-common` | `ecosim_common` | Shared abstractions: config, communication, simulation primitives |
 | `ecosim-common-fmpy` | `ecosim_common_fmpy` | Shared FMU/fmpy code for the FMU clients and `ecosim-hpc` |
 | `ecosim-server` | `ecosim_server` | The simulation server: state, repositories, measurements |
@@ -31,6 +32,7 @@ flowchart TD
   tests --> testcommon[ecosim-test-common]
   tests --> python[ecosim-client-python]
   tests --> ecosim-cli
+  ecosim --> ecosim-cli
   ecosim-cli --> server
   ecosim-cli --> fmu2
   ecosim-cli --> fmu3

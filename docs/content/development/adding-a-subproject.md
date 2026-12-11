@@ -37,7 +37,8 @@ Add it to `SUBPROJECTS`, with the extras to sync, usually none:
 
 ## 3. `.pre-commit-config.yaml`
 
-mypy runs once per subproject. Add a hook next to the others:
+mypy runs once per subproject. Add a hook next to the others, unless the subproject has no import
+package, like `ecosim`:
 
 ```yaml
       - id: mypy

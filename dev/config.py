@@ -20,6 +20,7 @@ SUBPROJECTS: List[tuple[Path, List[str]]] = [
     (REPO_ROOT / "ecosim-client-pyro5", []),
     (REPO_ROOT / "ecosim-client-python", []),
     (REPO_ROOT / "ecosim-cli", []),
+    (REPO_ROOT / "ecosim", []),
     (REPO_ROOT / "ecosim-test-common", []),
 ]
 

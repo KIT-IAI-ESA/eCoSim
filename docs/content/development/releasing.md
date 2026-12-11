@@ -66,7 +66,10 @@ The tag is created last, so until the packages are on PyPI, the version counts a
 
 `PACKAGES` in `release.yml` lists the packages that are published, each as a PyPI project of its own:
 `ecosim-common`, `ecosim-common-fmpy`, `ecosim-server`, `ecosim-client-fmu-v2`, `ecosim-client-fmu-v3`,
-`ecosim-client-matlab`, `ecosim-client-pyro5`, `ecosim-client-python`, `ecosim-cli` and `ecosim-hpc`.
+`ecosim-client-matlab`, `ecosim-client-pyro5`, `ecosim-client-python`, `ecosim-cli`, `ecosim-hpc` and `ecosim`.
+
+`ecosim` has no code. It depends on `ecosim-cli` in the same version and passes on its extras, so that
+`pip install ecosim` works.
 
 `ecosim-test-common`, `integration-tests` and `examples` are not published. A new package is only
 published once it is in `PACKAGES` and has a trusted publisher on PyPI, see
@@ -101,7 +104,7 @@ projects of the first release; they are uploaded once by hand:
 5. create the tag and the GitHub release that `release` would create:
    `gh release create v<version> dist/* --target "$(git rev-parse HEAD)" --generate-notes`
 6. check that the packages install from PyPI:
-   `uv run --no-project --python 3.12 --with ecosim-cli==<version> -- ecosim --help`
+   `uv run --no-project --python 3.12 --with ecosim==<version> -- ecosim --help`
 
 From the next version on, `release` does all of this. An API token in the workflow instead would be
 long-lived, valid for every project of the account, and allows no attestations.
