@@ -83,7 +83,7 @@ The one exception is `ecosim_server.results`. It reads the results of a run as o
 | `config` | `AppConfig` and `EcosimArgumentParser` (command-line options), `ConfigParser` (ini files), `DatabaseType`, interface ids |
 | `client` | `Client` — the base class every client subproject specialises. `SimulatorDirectory` finds the folder of each simulator of a run, usually in `modules` |
 | `simulation` | Interface identity: `InterfaceId`, `ModelInterfaceId`, `SimulatorInterfaceId` |
-| `tech` | Infrastructure: logging, threading, json, datetime |
+| `tech` | Infrastructure: logging, threading, json, datetime. `TerminalStyle` has the one rule for colours in a terminal |
 | `tech/structures` | `ESPQueue`, `ESPList`, `ESPMap`, … each with a thread and a dask backend, chosen by `ESPStructureType`. Shared state uses them, so the same code runs on threads or on dask workers |
 
 ### `ecosim-cli`
@@ -99,7 +99,7 @@ The one exception is `ecosim_server.results`. It reads the results of a run as o
 | `new/` | `ecosim new`. `SimulationModel` reads an FMU. `InputConnections` connects the inputs to the outputs by name or by `--connect`. `loops.py` finds models that form a loop without a logical delay. `NewSimulationFiles` writes the files |
 | `check/` | `ecosim check`. `SimulationCheck` loads a simulation with the readers of the server and the clients and collects every problem |
 | `run_directory.py` | `RunDirectory`: the folder of one run, `SIMULATION/results/<start time>/` with the results, a copy of `simulation.json` and `logs/` |
-| `run/` | `ecosim run`. `LocalRun` starts the server and the clients, each in its own process group. `RunWatch` stops all of them when one fails or on a signal |
+| `run/` | `ecosim run`. `LocalRun` starts the server and the clients, each in its own process group. `RunWatch` stops all of them when one fails or on a signal. `ProgressLine` shows the progress lines of the server, in a terminal as a bar on one line |
 | `results/` | `ecosim results`. Finds the results of a folder or a server config, reads them with `ecosim_server.results` and prints the overview or writes the CSV file |
 
 ### `ecosim_server`

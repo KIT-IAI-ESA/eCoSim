@@ -76,6 +76,10 @@ A longer run shows a progress line from time to time. This one is from a run wit
 Step 1,574 of 2,880 (54 %), simulated 2023-01-17 09:30, 157 steps/s, about 8.3 s left
 ```
 
+In a terminal the run starts with the eCoSim wordmark, shows `Finished` in green and `Failed` in red, and updates
+the progress as a bar on one line. `NO_COLOR=1` in the environment turns the colours and the bar off, and a pipe or
+a file always gets the plain lines shown here.
+
 The files in a simulator folder decide which client runs it:
 
 | In the simulator folder | Client |
