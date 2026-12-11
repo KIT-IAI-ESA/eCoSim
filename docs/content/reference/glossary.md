@@ -23,9 +23,9 @@ exported for co-simulation.
 
 ## `.fmc` file
 
-A JSON file with the interfaces of one model, its inputs and its outputs. Every client reads one. `fmc_file` in the
-[client config](configuration-files.md#all-clients) names it. `ecosim new` writes it from the FMU.
-[Interface files](configuration-files.md#interface-files) shows what is in it.
+A JSON file with the interfaces of one model, its inputs and its outputs. Every client reads the file that
+`fmc_file` in its [client config](configuration-files.md#all-clients) names. `ecosim new` writes it from the FMU,
+and [Interface files](configuration-files.md#interface-files) shows what is in it.
 
 ## Model
 
@@ -52,7 +52,7 @@ per simulator. Messages and logs name a client `<model>#<simulator>`, like `hous
 ## Server
 
 The program `ecosim-server`. A run has one server. In every step it sends each client its inputs, gets its outputs
-and stores them. Clients never talk to each other. Every value goes through the server.
+and stores them. Clients never talk to each other, so every value goes through the server.
 
 ## Interface
 

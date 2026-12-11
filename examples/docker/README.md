@@ -6,7 +6,7 @@ The guide for this example is part of the documentation:
 ## How the compose files are set up
 
 No service publishes a port. The clients reach the server over the compose network. Both variants can run at the
-same time, also next to something on the host that uses port `1234` or `5432`.
+same time, even next to something on the host that uses port `1234` or `5432`.
 
 The client configs next to the models point at `localhost:1234`. The compose files give the clients
 `--server-host=server` on the command line, and the configs stay as they are. The clients start together with the

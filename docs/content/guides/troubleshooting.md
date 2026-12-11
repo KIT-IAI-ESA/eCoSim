@@ -22,8 +22,8 @@ error: Failed to spawn: ecosim
   cause: No such file or directory (os error 2)
 ```
 
-`uv run ecosim` was started outside `examples`. It works in `examples` and in the folders below it, so change to
-that folder first. In the `ecosim` folder of the clone, `--project` does the same:
+You started `uv run ecosim` outside `examples`. It only works in `examples` and in the folders below it, so change
+to that folder first. In the `ecosim` folder of the clone, `--project` does the same:
 
 ```shell
 uv run --project examples ecosim check examples/building
@@ -44,8 +44,8 @@ not start when it finds a problem.
 building/modules/house/house.fmu has no binary for this platform (linux64), only for win64. Get an FMU built for linux64.
 ```
 
-An FMU needs a binary for the system it runs on. This FMU only has a Windows binary, and the check ran on Linux.
-Get the FMU with a binary for your system. The FMUs of the examples have one for Linux and Windows only.
+An FMU needs a binary for the system it runs on. This one only has a Windows binary, but the check ran on Linux, so
+get the FMU with a binary for your system. The FMUs of the examples have one for Linux and Windows only.
 
 With `--no-check` the run starts, and the client of the FMU stops with `Cannot find shared library` and the path
 of the binary.
@@ -64,11 +64,11 @@ The FMU was exported for model exchange only. Export it again for co-simulation.
 ecosim-client-fmu-v3: error: The FMU /home/user/ecosim/examples/building/modules/house/house.fmu is FMI 2.0, but this client runs FMI 3 FMUs only. (run with --debug for the full traceback)
 ```
 
-You only see this when you start a client yourself. `ecosim-client-fmu-v2` runs FMI 2.0 FMUs and
-`ecosim-client-fmu-v3` runs FMI 3.0 FMUs. Start the other client. `ecosim check` shows the FMI version of each
-FMU. `ecosim run` picks the client from it, so it does not show this message.
+You only see this when you start a client yourself, because `ecosim run` picks the client from the FMI version of
+the FMU. `ecosim-client-fmu-v2` runs FMI 2.0 FMUs and `ecosim-client-fmu-v3` runs FMI 3.0 FMUs, so start the other
+one. `ecosim check` shows the FMI version of each FMU.
 
-### An interface that the FMU does not have
+### An input or output that the FMU does not have
 
 ```text
 building/modules/house/house.fmc: The FMU building/modules/house/house.fmu has no output T_indor. Did you mean T_indoor?
@@ -94,10 +94,10 @@ Stopping the server and the other clients.
 Failed after 3.5 s. The results so far: files in building/results/2026-12-10_23-09-58
 ```
 
-- The line with `stopped with exit code` names what failed: `server` or a client like `house#house`.
-- The indented lines are the first and the last errors in its log. If the log has no error, they are its last lines.
-- A line that starts with `[ERROR]` or `[FATAL]` comes from the FMU itself.
-- A line that starts with `server:` is a warning or an error of the server.
+The line with `stopped with exit code` names what failed, the `server` or a client like `house#house`. The indented
+lines below it are the first and the last errors in its log, or its last lines if the log has no error. A line that
+starts with `[ERROR]` or `[FATAL]` comes from the FMU itself, and a line that starts with `server:` is a warning or
+an error of the server.
 
 Here the house had the start value `U_wall = 1e30` and its FMU failed in step 4. The check found no problem,
 because it does not run the models. The lines of the FMU name the cause: a temperature in the model went above
@@ -113,7 +113,7 @@ When you start the server and the clients yourself, a client that does not reach
 ecosim-client-fmu-v2: error: No server answered at localhost:1234 via tcp_socket within 30 s. Start the server first, or check ip and port in the [server] section of the client config. (run with --debug for the full traceback)
 ```
 
-The server waits until every client of `simulation.json` is connected. Every 5 seconds it names the missing ones:
+The server waits until every client in `simulation.json` has connected. Every 5 seconds it names the missing ones:
 
 ```text
 2026-12-10 23:06:00,321 - INFO - Progress: Still waiting for 2 of 3 clients to connect: occupancy#occupancy, weather#weather
@@ -137,8 +137,9 @@ Started the server and 3 clients. Logs: building/results/2026-12-10_23-09-58/log
 | `<model>#<simulator>.log` | the output of one client and the messages of its model, like `house#house.log` |
 
 Each log starts with the command that started the program. A client log may say
-`Cannot connect to the server ... yet`. That is fine as long as `Connected to the server` comes after it. A server
-and clients that you start yourself print to the terminal and write no `logs` folder.
+`Cannot connect to the server ... yet`, which is fine as long as `Connected to the server` comes after it.
+
+When you start the server and the clients yourself, they print to the terminal and write no `logs` folder.
 
 `--debug` adds the debug messages and the full traceback of an error to the logs:
 

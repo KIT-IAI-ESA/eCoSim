@@ -48,9 +48,9 @@ cluster.
 
 ## Quick start
 
-You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you have no Python from 3.12 to
-3.14, uv downloads one for you. The building example runs on Linux and Windows. Its FMUs have no binary for macOS
-yet. eCoSim is not on PyPI yet, so you run it from a clone:
+You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you do not have Python 3.12 to
+3.14, uv downloads it for you. The building example runs on Linux and Windows but not on macOS yet, because its FMUs
+have no binary for it. eCoSim is not on PyPI yet, so you run it from a clone:
 
 ```shell
 git clone https://github.com/KIT-IAI-ESA/ecosim.git
@@ -73,7 +73,7 @@ to use your own FMUs.
 
 ## What it looks like
 
-The three commands in a terminal. The waits are cut short, and the table shows only the house.
+This is the quick start in a terminal, with the waits cut short and only the house in the table.
 
 <img alt="The three commands of the quick start in a terminal" src="docs/readme-images/quick-start.svg" width="100%">
 

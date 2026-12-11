@@ -58,7 +58,7 @@ client.
 
 ## Install and run
 
-The extra `R2024b` installs the MATLAB engine for MATLAB R2024b. In the clone:
+The extra `R2024b` brings the MATLAB engine for MATLAB R2024b. Install it in the clone:
 
 ```shell
 cd ecosim-client-matlab
@@ -70,8 +70,8 @@ names it.
 
 A run in `examples` stops with the same `ImportError`, because its MATLAB client has no engine. Use the `ecosim`
 command from [Installation](../getting-started/installation.md#use-ecosim-in-any-folder) instead. It has no MATLAB
-client of its own and takes `ecosim-client-matlab` from the PATH. So put the environment you just made first on the
-PATH, then call `ecosim run` in the same terminal. In `ecosim-client-matlab` on Linux:
+client of its own and takes `ecosim-client-matlab` from the PATH. So put the environment you just made at the front
+of the PATH, then call `ecosim run` in the same terminal. In `ecosim-client-matlab` on Linux:
 
 ```shell
 export PATH="$PWD/.venv/bin:$PATH"

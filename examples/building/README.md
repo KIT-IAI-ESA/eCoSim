@@ -14,10 +14,10 @@ The [quick start](../../docs/content/getting-started/quick-start.md) explains ea
 
 ## Start the server and the clients by hand, with PostgreSQL
 
-`run-server.sh` and `run-clients.sh` in this folder start the server and the three clients by hand. They run
-100 steps of 15 minutes and store the results in PostgreSQL.
+`run-server.sh` and `run-clients.sh` in this folder start the server and the three clients without `ecosim run`.
+They run 100 steps of 15 minutes and store the results in PostgreSQL.
 
-You need [uv](https://docs.astral.sh/uv/), a PostgreSQL server and Linux. The models have no macOS
+You need [uv](https://docs.astral.sh/uv/), a PostgreSQL server and Linux, because the models have no macOS
 binaries and the scripts need bash.
 
 ### 1. Start the server
@@ -28,8 +28,10 @@ In this folder:
 PGPASSWORD=<password> ./run-server.sh --database-host localhost --database-user postgres
 ```
 
-The first run creates the environment, which takes a moment. The server then waits for the clients.
-Instead of these settings you can fill in the `[database]` section of `server/preferences.ini`.
+The first run creates the environment, which takes a moment. Then the server waits for the clients.
+
+Instead of passing the host and the user, you can write them into the `[database]` section of
+`server/preferences.ini`.
 
 Each start of `run-server.sh` deletes the schema `temp_schema` in `sim_control`, so the results of the last run are
 gone. Start it with `--restore-simulation-run` to keep them.

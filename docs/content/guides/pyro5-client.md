@@ -76,11 +76,11 @@ pyro_port = 51234
 pyro_object_name = room
 ```
 
-eCoSim does not start this script. Start it yourself before the run. It ends after the client has called `clear()`.
-[Reach the Pyro object](#reach-the-pyro-object) shows how a client on another machine gets to it.
+eCoSim does not start this script, so start it yourself before the run. It ends after the client has called
+`clear()`. [Reach the Pyro object](#reach-the-pyro-object) shows how a client on another machine gets to it.
 
-`ecosim check`, `ecosim run` and `ecosim-hpc` find a Pyro5 simulator by a `.py` file in its folder. Keep the
-script of the Pyro object there.
+Keep the script in the simulator folder, because `ecosim check`, `ecosim run` and `ecosim-hpc` find a Pyro5
+simulator by the `.py` file in its folder.
 
 ## Reach the Pyro object
 
@@ -97,7 +97,7 @@ daemon.register(model, objectId="<pyro_object_name>")
 daemon.requestLoop()
 ```
 
-`pyro_host` and `pyro_port` in `preferences.ini` are the same host and port. Make sure no firewall blocks the port.
+Set `pyro_host` and `pyro_port` in `preferences.ini` to the same host and port. Make sure no firewall blocks the port.
 Several Pyro objects on one host need different ports. On an HPC cluster the client usually runs on a different
 machine from the Pyro object, as [HPC cluster](hpc-cluster.md#pyro5-simulators) explains.
 
@@ -107,9 +107,9 @@ loses it during the run, stops with an error that names its ini file, `pyro_host
 
 ## Move a model to the Python client
 
-The Python client gives the `do_step` of its [model](python-client.md#the-model) the time and the step size. The
-`do_step(value_dict)` of a Pyro5 object gets neither. A small class in its own module wraps the object, here the
-`Room` of [The Pyro object](#the-pyro-object) in `room.py`:
+The Python client passes the time and the step size to `do_step` of its [model](python-client.md#the-model), but
+`do_step(value_dict)` of a Pyro5 object takes neither. So wrap the object in a small class in its own module. Here
+it wraps the `Room` from [The Pyro object](#the-pyro-object), saved as `room.py`:
 
 ```python
 from room import Room

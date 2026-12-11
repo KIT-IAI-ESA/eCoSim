@@ -1,7 +1,7 @@
 # ecosim-client-python
 
 `ecosim-client-python` connects a Python model to an eCoSim server. The model runs in the process of
-the client. No Pyro5 daemon is needed.
+the client, so no Pyro5 daemon is needed.
 
 The model is a class with three methods:
 

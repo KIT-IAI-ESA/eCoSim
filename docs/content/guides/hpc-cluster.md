@@ -26,12 +26,13 @@ starts a Dask scheduler and 2 workers, runs `ecosim-hpc --interactive` against t
 ./local-run-hpc.sh --steps 10
 ```
 
-Its arguments go to `ecosim-hpc`, and without `--steps` it runs 100 steps. `DASK_WORKERS=4 ./local-run-hpc.sh`
-starts 4 workers. The results go to `simulation_results/`, the logs of Dask to `dask-scheduler.log` and
-`dask-workers.log`. Delete `simulation_results/` before the next run, or its results are added to the same files.
-The script needs bash, so on Windows run it in WSL.
+The script passes its arguments on to `ecosim-hpc`, and without `--steps` it runs 100 steps.
+`DASK_WORKERS=4 ./local-run-hpc.sh` starts 4 workers. The script needs bash, so on Windows run it in WSL.
 
-With `mpirun` you can also run the command of the job, still without SLURM and PostgreSQL. In
+The results go to `simulation_results/`, and the logs of Dask to `dask-scheduler.log` and `dask-workers.log`.
+Delete `simulation_results/` before the next run, or its results are added to the same files.
+
+You can also run the command of the job with `mpirun`, still without SLURM and PostgreSQL. In
 `examples/building_hpc`:
 
 ```shell
@@ -48,7 +49,7 @@ folder outside the clone, first activate the environment of `examples` with
 
 The commands are for bwUniCluster. [On another cluster](#on-another-cluster) says what to swap.
 
-1. Clone eCoSim into your home directory. `ECOSIM_DIR` in the scripts points at `$HOME/ecosim`:
+1. Clone eCoSim into your home directory, because `ECOSIM_DIR` in the scripts points at `$HOME/ecosim`:
 
    ```shell
    cd ~
@@ -90,8 +91,8 @@ The commands are for bwUniCluster. [On another cluster](#on-another-cluster) say
 
 The job writes its output to the SLURM file `slurm-<job id>.out` next to the scripts. At the end the server
 prints SIMULATION FINISHED or SIMULATION FAILED with the steps, the simulated period and where the results
-are. The job script passes `--debug`. That makes the file long. `grep -v ' - DEBUG - ' slurm-<job id>.out`
-leaves out the debug messages.
+are. The job script passes `--debug`, which makes the file long. `grep -v ' - DEBUG - ' slurm-<job id>.out`
+shows it without the debug messages.
 
 ## Look at the results
 
@@ -114,7 +115,7 @@ pg_ctl stop -D test
 
 ## On another cluster
 
-The steps stay the same. Swap what is bwUniCluster only:
+The steps stay the same. Only swap what is specific to bwUniCluster:
 
 | bwUniCluster | Another cluster |
 | --- | --- |
@@ -165,10 +166,11 @@ flowchart LR
 
 Rank 1 gives the scheduler one task per client, and the scheduler puts it on a worker. The messages between
 the server and the clients go through the scheduler. Without `--interactive`, `ecosim-hpc` needs `mpirun` and
-at least 3 ranks. Started without `mpirun` it stops with an error.
+at least 3 ranks. Started without `mpirun` it stops with an error. The
+[HPC cheat sheet](../development/tech/hpc-cheat-sheet.md) has more on `--interactive`.
 
 By default Dask uses the network with the default route, and every worker has 1 thread. Two
-[options](../reference/command-line.md#hpc) in the `mpirun` line change that. `--network-interface ib0` uses
-this network interface, for example InfiniBand. The job stops right away if a node does not have it.
-`--threads-per-worker 4` gives every worker 4 threads. They share one core unless you change `--bind-to core`
-in the script. The [HPC cheat sheet](../development/tech/hpc-cheat-sheet.md) has more on `--interactive`.
+[options](../reference/command-line.md#hpc) in the `mpirun` line change that. For another network, for example
+InfiniBand, give the name of its interface, like `--network-interface ib0`. The job stops right away if a node
+does not have that interface. For 4 threads per worker, add `--threads-per-worker 4`, but the threads share one core
+unless you change `--bind-to core` in the script.

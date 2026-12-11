@@ -21,8 +21,7 @@ flowchart LR
 
 The models come from `ecosim-test-common`: `ecosim_test_common/resources/fmu_v2/models/house/linux`.
 
-There are two variants of the same simulation. They differ only in where the server stores its
-results:
+The example comes in two variants that differ only in where the server stores its results:
 
 | Variant | Results are stored in | Directory |
 | --- | --- | --- |
@@ -34,8 +33,8 @@ Each directory has a `compose.yaml` with the server and the four clients, and th
 
 All commands below run in `examples/docker/`.
 
-The quickest way is `./build-and-run.sh`. It builds the images and runs the `file` variant, and
-`./build-and-run.sh postgres` runs the other one. The script needs bash, so on Windows use WSL or run the
+The quickest way is `./build-and-run.sh`, which builds the images and runs the `file` variant.
+`./build-and-run.sh postgres` runs the `postgres` variant. The script needs bash, so on Windows use WSL or run the
 `docker compose` lines below by hand.
 
 ## Build the images
@@ -60,7 +59,7 @@ the results are, and every container exits with code 0.
 
 ### Check the results
 
-The database container is kept, so the results can be queried after the run:
+The database container stays after the run, so you can query the results:
 
 ```shell
 docker start ecosim-example-db
@@ -83,7 +82,7 @@ docker compose --file postgres/compose.yaml down -v
 docker compose --file file/compose.yaml up --abort-on-container-exit
 ```
 
-The same run without a database.
+This is the same run without a database.
 
 ### Check the results
 
@@ -95,11 +94,12 @@ head -n 1 file/results/module_house.jsonl
 cat file/results/simulation_state.jsonl
 ```
 
-Each simulator has a `module_*.jsonl` file with one line per step, 60 lines for `--steps=60`.
-`server_time_measurement.jsonl` has the times that the server prints as `SERVER MEASUREMENT`.
-`simulation_state.jsonl` ends with `{"state": "Finished"}`. The folder also has a copy of the run's
-`simulation.json`. With the `ecosim` command on the host, `ecosim results file/results` shows the results as a
-table. [What a run stores](results.md#what-a-run-stores) shows what is in a line.
+Each simulator has a `module_*.jsonl` file with one line per step, so 60 lines for `--steps=60`.
+`simulation_state.jsonl` ends with `{"state": "Finished"}`, and `server_time_measurement.jsonl` has the times that
+the server prints as `SERVER MEASUREMENT`. The folder also has a copy of the run's `simulation.json`.
+[What a run stores](results.md#what-a-run-stores) shows what is in a line.
+
+With the `ecosim` command on the host, `ecosim results file/results` shows the results as a table.
 
 ### Clean up
 
@@ -124,8 +124,8 @@ the old image.
 `docker` may be Podman, and `podman compose` then hands over to `podman-compose`, so check which one runs when
 something fails.
 
-The database is a plain PostgreSQL, because the server needs no extension. `ECOSIM_DB_IMAGE` sets another image
-built on the official `postgres` image, for example TimescaleDB:
+The database is a plain PostgreSQL, because the server needs no extension. To use another image built on the
+official `postgres` image, for example TimescaleDB, set `ECOSIM_DB_IMAGE`:
 
 ```shell
 ECOSIM_DB_IMAGE=timescale/timescaledb:latest-pg17 docker compose --file postgres/compose.yaml up --abort-on-container-exit
