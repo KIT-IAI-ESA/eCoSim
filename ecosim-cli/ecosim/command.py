@@ -17,6 +17,7 @@ COMMANDS = (
     Command(name="check", summary="Check a simulation folder before a run", module="ecosim.check.check_command"),
     Command(name="run", summary="Run a simulation locally", module="ecosim.run.run_command"),
     Command(name="results", summary="Show the results of a run, or write them to a CSV file", module="ecosim.results.results_command"),
+    Command(name="parameters", summary="List the variables of an FMU that can get a start value", module="ecosim.parameters.parameters_command"),
 )
 
 

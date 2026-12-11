@@ -30,6 +30,9 @@ folder in `my_simulation/results` with the results and the logs. Ctrl-C stops th
 `ecosim results` shows the newest run of a simulation with the minimum, mean and maximum of every output.
 `--csv results.csv` writes the values as one table.
 
+`ecosim parameters house.fmu wall` lists the variables of an FMU that can get a start value and have `wall` in
+their name or description.
+
 The extras add the Pyro5 client (`ecosim-cli[pyro5]`) and pandas for the results (`ecosim-cli[pandas]`). The MATLAB client
 needs Python 3.12 and is installed separately, see the
 [MATLAB client guide](https://ecosim.easimov.com/docs/guides/matlab-client).

@@ -159,7 +159,8 @@ start_values =
 - Each start value is a line `name = value` that is indented below `start_values =`. The client stops for a
   line without the indent, because it would be read as another key of `[fmu]`.
 - The name is the name of the variable in the FMU, in the same case, so `Q_HumApp.k` and `q_HumApp.k` are
-  two start values. The value is in the unit of the FMU. A comment goes on its own line.
+  two start values. `ecosim parameters house.fmu` lists the names. The value is in the unit of the FMU. A
+  comment goes on its own line.
 - A variable can be set if it is a parameter, an input that is not in the `.fmc` file, or has
   `initial="exact"` or `"approx"` in `modelDescription.xml`.
 - `ecosim-client-fmu-v2` takes Real, Integer and Boolean variables. `ecosim-client-fmu-v3` takes Float32,
