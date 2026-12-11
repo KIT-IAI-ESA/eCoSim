@@ -145,7 +145,7 @@ When the server or a client fails, the run shows why and stops the others:
 ```text
 server: Client house#house closed the connection
 server: The run failed: Lost client house#house while waiting for all clients to start their simulation -> closing the client connections and the server
-house#house stopped with exit code 1. The end of building/results/2026-11-14_14-25-37/logs/house#house.log:
+house#house stopped with exit code 1. From building/results/2026-11-14_14-25-37/logs/house#house.log:
     The simulation config does not fit the model. The FMU building/modules/house/house.fmu has no input weatherBus_TDryBull. Did you mean weatherBus_TDryBul? This client does not start the simulation.
     house#house did not start the simulation. The error above says why.
 Stopping the server and the other clients.

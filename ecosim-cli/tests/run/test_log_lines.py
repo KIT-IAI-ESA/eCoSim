@@ -71,6 +71,36 @@ def test_the_reason_of_a_failed_client_is_its_errors_and_the_end_of_its_tracebac
     assert reason_lines(log_file=log_file, start=0) == [logged_error, "KeyError: 'weatherBus_TDryBull'", last_line]
 
 
+def test_the_reason_of_a_failed_fmu_has_the_first_errors_of_the_model_and_the_last_errors_of_the_client(tmp_path: Path) -> None:
+    """The cause is in the first of the five model errors, and the client adds three more."""
+    log_file = tmp_path / "house.log"
+    first_model_errors = [
+        "[ERROR] Error: The following error was detected at time: 3643.575341108364",
+        "[ERROR]   In B_1.vol.dynBal.medium: Temperature T exceeded its maximum allowed value of 150 degC (423.15 Kelvin)",
+    ]
+    last_client_errors = [
+        "house#house: the model failed in step 4: FMICallException: fmi2DoStep failed with status 3 (error).",
+        "Receive loop on localhost:39015 failed, closing the channel: fmi2DoStep failed with status 3 (error).",
+        "house#house failed in step 4. The error above says why.",
+    ]
+    lines = [
+        "[WARNING] Warning: The following was detected at time: 0",
+        *first_model_errors,
+        'as required from medium model "Buildings.Media.Air".',
+        "  Failed condition: noEvent(vol.dynBal.medium.T <= 423.15)",
+        "[ERROR] fmi2GetEventIndicators: dsblock_ failed, QiErr = 1",
+        "[ERROR] SUNDIALS_ERROR: CVode() failed with flag = CV_RTFUNC_FAIL",
+        "[ERROR] fmi2DoStep: integration_step failed",
+        log_line(level="ERROR", logger="Client", message=last_client_errors[0]),
+        log_line(level="ERROR", logger="TCPSocket", message=last_client_errors[1]),
+        log_line(level="ERROR", logger="Client", message=last_client_errors[2]),
+        "[WARNING] fmi2Terminate: already terminated, ignoring call",
+    ]
+    log_file.write_text("\n".join(lines), encoding="utf-8")
+
+    assert reason_lines(log_file=log_file, start=0, count=5) == [*first_model_errors, *last_client_errors]
+
+
 def test_the_reason_of_a_failed_server_has_every_line_of_its_error(tmp_path: Path) -> None:
     log_file = tmp_path / "server.log"
     lines = [
