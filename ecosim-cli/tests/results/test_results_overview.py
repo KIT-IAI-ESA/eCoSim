@@ -1,8 +1,11 @@
 from ecosim.results.results_overview import overview_lines
+from ecosim_common.config.interface_type import InterfaceType
 from ecosim_common.tech.terminal_style import TerminalStyle
+from ecosim_server.results import ResultColumn, ResultTable
 from ecosim_server.simulation.state.simulation_state import SimulationState
 
 from tests.results.stored_results import create_house_table_with, create_result_table
+from tests.results.stored_run import StoredRun
 
 
 def test_the_overview_shows_the_state_the_steps_and_the_simulated_period() -> None:
@@ -50,6 +53,31 @@ def test_every_column_gets_its_unit_and_its_minimum_mean_and_maximum() -> None:
         ["house.T_room", "K", "290", "292", "296"],
         ["house.T_out", "K", "264", "268", "270"],
     ]
+
+
+def test_the_numbers_have_no_thousands_separator_and_six_significant_digits() -> None:
+    table = create_house_table_with(rows=((90000.0, 270.0), (101325.0, 270.0)))
+
+    lines = overview_lines(table=table, source="results", left_out_inputs=0)
+
+    assert lines[-2].split() == ["house.T_room", "K", "90000", "95662.5", "101325"]
+
+
+def test_the_longest_names_of_the_building_example_fit_in_80_columns_even_with_the_longest_numbers() -> None:
+    # no unit of the example is longer than kg/s, and with 6 significant digits each number takes 12 characters
+    column = ResultColumn(simulator_name="occupancy", interface_name="occupancyBus.Qdot_appliances", interface_type=InterfaceType.OUTPUT, unit="kg/s")
+    table = ResultTable(
+        columns=(column,),
+        simulation_times=(StoredRun.time_of(step=0), StoredRun.time_of(step=1)),
+        rows=((-0.000123456789,), (-1.23456789e-05,)),
+        state=SimulationState.FINISHED,
+    )
+
+    lines = overview_lines(table=table, source="results", left_out_inputs=0)
+
+    # the old Windows console adds an empty line after a line of 80 characters
+    assert max(len(line) for line in lines) < 80
+    assert lines[-1].split() == ["occupancy.occupancyBus.Qdot_appliances", "kg/s", "-0.0001235", "-6.79e-05", "-1.235e-05"]
 
 
 def test_the_numbers_leave_out_the_empty_cells_of_a_simulator_with_fewer_steps() -> None:

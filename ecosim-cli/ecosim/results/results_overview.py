@@ -11,7 +11,8 @@ from ecosim_server.results import ResultTable
 from ecosim_server.results.result_column import ColumnValue
 from ecosim_server.simulation.state.simulation_state import SimulationState
 
-NUMBER_WIDTH = 14
+# with three numbers this wide the table of the building example fits in 80 columns
+NUMBER_WIDTH = 11
 
 
 def overview_lines(table: ResultTable, source: str, left_out_inputs: int, style: TerminalStyle = TerminalStyle()) -> list[str]:
@@ -96,4 +97,10 @@ def _statistics_text(values: list[ColumnValue]) -> str:
     numbers = [value for value in values if value is not None]
     if not numbers:
         return "".join(f"{'-':>{NUMBER_WIDTH}}" for _ in range(3))
-    return "".join(f"{number:>{NUMBER_WIDTH},.6g}" for number in (min(numbers), statistics.fmean(numbers), max(numbers)))
+    return "".join(f"{_number_text(number=number):>{NUMBER_WIDTH}}" for number in (min(numbers), statistics.fmean(numbers), max(numbers)))
+
+
+def _number_text(number: float) -> str:
+    """Returns the number with 6 significant digits, or with fewer if it would leave no space before it in its column."""
+    texts = (f"{number:.{digits}g}" for digits in range(6, 0, -1))
+    return next(text for text in texts if len(text) < NUMBER_WIDTH)
