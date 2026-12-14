@@ -240,12 +240,13 @@ ecosim results --server-config building/server/preferences.ini --database-schema
 
 ## ecosim parameters
 
-`ecosim parameters`: Lists the variables of an FMU that can get a start value, with their type, their unit and the start value of the FMU. With words it lists only the variables that have every word in their name or description.
+`ecosim parameters`: Lists the variables of an FMU that can get a start value, with their type, their unit and the start value of the FMU. With words it lists only the variables that have every word in their name or description. With --add it writes them to start_values in the preferences.ini of a simulator folder.
 
 ```shell
 ecosim parameters house.fmu
 ecosim parameters house.fmu wall
 ecosim parameters building/modules/house heat capacity
+ecosim parameters building/modules/house wall --add
 ```
 
 **Positional arguments**
@@ -259,6 +260,7 @@ ecosim parameters building/modules/house heat capacity
 
 | Option | Required | Default | Description |
 | --- | --- | --- | --- |
+| `--add` |  | flag | Add the shown variables to start_values in the preferences.ini of the simulator folder, each with the start value of the FMU. Lines that are already there stay as they are. |
 | `--debug` |  | flag | Show debug messages and the full traceback of an error. |
 
 ## Server

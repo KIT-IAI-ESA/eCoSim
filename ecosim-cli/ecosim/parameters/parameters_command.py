@@ -16,11 +16,13 @@ def build_parser() -> EcosimArgumentParser:
     parser = command_parser(
         name="parameters",
         description="Lists the variables of an FMU that can get a start value, with their type, their unit and the start value of the FMU. "
-        + "With words it lists only the variables that have every word in their name or description.",
+        + "With words it lists only the variables that have every word in their name or description. "
+        + "With --add it writes them to start_values in the preferences.ini of a simulator folder.",
         examples=(
             "ecosim parameters house.fmu",
             "ecosim parameters house.fmu wall",
             "ecosim parameters building/modules/house heat capacity",
+            "ecosim parameters building/modules/house wall --add",
         ),
     )
     parser.usage = "%(prog)s [options] FMU [WORD ...]"
@@ -31,6 +33,12 @@ def build_parser() -> EcosimArgumentParser:
         nargs="*",
         help="Show only the variables with this word in their name or description. Upper and lower case do not matter.",
     )
+    parser.add_argument(
+        "--add",
+        action="store_true",
+        help="Add the shown variables to start_values in the preferences.ini of the simulator folder, each with the start value of the FMU. "
+        + "Lines that are already there stay as they are.",
+    )
     parser.add_parameters(parameters=[DEBUG_PARAMETER], environment_variables=os.environ)
     return parser
 
@@ -38,10 +46,12 @@ def build_parser() -> EcosimArgumentParser:
 def main(passed_arguments: Sequence[str]) -> int:
     options = build_parser().parse_args(passed_arguments)
     settable_variables = SettableVariables.of_argument(argument=options.fmu)
+    shown = settable_variables.with_words(words=options.words)
     report = ParametersReport(
-        shown=settable_variables.with_words(words=options.words),
+        shown=shown,
         settable_count=len(settable_variables.variables),
         terminal_width=shutil.get_terminal_size().columns if sys.stdout.isatty() else None,
+        added=settable_variables.add_to_ini_file(variables=shown) if options.add else None,
     )
     print("\n".join(report.lines()))
     return ShutdownManager.SUCCESS_EXIT_CODE
