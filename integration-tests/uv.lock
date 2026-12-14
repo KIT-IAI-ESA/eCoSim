@@ -447,7 +447,7 @@ wheels = [
 
 [[package]]
 name = "ecosim-cli"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-cli" }
 dependencies = [
     { name = "ecosim-client-fmu-v2" },
@@ -485,7 +485,7 @@ dev = [
 
 [[package]]
 name = "ecosim-client-fmu-v2"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-client-fmu-v2" }
 dependencies = [
     { name = "ecosim-common" },
@@ -513,7 +513,7 @@ dev = [
 
 [[package]]
 name = "ecosim-client-fmu-v3"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-client-fmu-v3" }
 dependencies = [
     { name = "ecosim-common" },
@@ -541,7 +541,7 @@ dev = [
 
 [[package]]
 name = "ecosim-client-matlab"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-client-matlab" }
 dependencies = [
     { name = "ecosim-common" },
@@ -567,7 +567,7 @@ dev = [
 
 [[package]]
 name = "ecosim-client-pyro5"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-client-pyro5" }
 dependencies = [
     { name = "ecosim-common" },
@@ -592,7 +592,7 @@ dev = [
 
 [[package]]
 name = "ecosim-client-python"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-client-python" }
 dependencies = [
     { name = "ecosim-common" },
@@ -613,7 +613,7 @@ dev = [
 
 [[package]]
 name = "ecosim-common"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-common" }
 dependencies = [
     { name = "cloudpickle" },
@@ -645,7 +645,7 @@ dev = [
 
 [[package]]
 name = "ecosim-common-fmpy"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-common-fmpy" }
 dependencies = [
     { name = "ecosim-common" },
@@ -676,7 +676,7 @@ dev = [
 
 [[package]]
 name = "ecosim-hpc"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-hpc" }
 dependencies = [
     { name = "dask", extra = ["distributed"] },
@@ -717,7 +717,7 @@ dev = [
 
 [[package]]
 name = "ecosim-server"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-server" }
 dependencies = [
     { name = "ecosim-common" },
@@ -751,7 +751,7 @@ dev = [
 
 [[package]]
 name = "ecosim-test-common"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "../ecosim-test-common" }
 dependencies = [
     { name = "dask", extra = ["distributed"] },
@@ -869,7 +869,7 @@ wheels = [
 
 [[package]]
 name = "integration-tests"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "dask", extra = ["distributed"] },
