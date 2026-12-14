@@ -175,6 +175,36 @@ start_values =
 - A restore with `--restore-simulation-run` needs the start values of the aborted run.
 - The MATLAB, Pyro5 and Python clients do not read start values.
 
+With `--add`, `ecosim parameters` writes the variables it lists into `start_values` of a simulator folder, each with
+the start value of the FMU. Then you only change the values:
+
+```shell
+ecosim parameters building/modules/house wall --add
+```
+
+```text
+Name    Type  Unit      Start  Description
+A_wall  Real  m2        141.2  Building total wall area [m2]
+U_wall  Real  W/(m2.K)  1.2    U-value of wall [W/(m2*K)]
+
+Shown: 2 of 964 variables that can get a start value.
+Added the start value of the FMU for 2 variables to building/modules/house/preferences.ini. Change them there.
+```
+
+`building/modules/house/preferences.ini` then ends with:
+
+```ini
+start_values =
+    # Remove the # to give the walls a U-value of 0.3 W/(m2.K) instead of the 1.2 in the FMU
+    # U_wall = 0.3
+    A_wall = 141.2
+    U_wall = 1.2
+```
+
+All other lines of the file stay as they are. A variable that already has a line is not added again, and the
+output names it. An input of the `.fmc` file and a variable without a start value in the FMU are left out, and the
+output names them too. An ini file without `start_values` gets the key at the end of `[fmu]`.
+
 ## Interface files
 
 The `.fmc` file named by `fmc_file` is a JSON file with the interfaces of the model, saved as UTF-8. Its
