@@ -15,23 +15,25 @@ flowchart LR
   occupancy -- "7 values" --> house
 ```
 
-You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you do not have Python 3.12 to
-3.14, uv downloads it for you. The example runs on Linux and Windows but not on macOS yet, because its FMUs have no
-binary for it. Everything runs in one terminal, and the commands are the same in PowerShell.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). If you do not have Python 3.12 or newer, uv
+downloads it for you. The example runs on Linux and Windows but not on macOS yet, because its FMUs have no binary for
+it. Everything runs in one terminal, and the commands are the same in PowerShell.
 
-## 1. Get the source
+## 1. Install eCoSim and get the example
 
 ```shell
-git clone https://github.com/KIT-IAI-ESA/ecosim.git
-cd ecosim/examples
+uv tool install ecosim-cli
+ecosim example building
 ```
 
-All commands on this page run in `examples`. The first `uv run` takes a moment, because it sets everything up.
+The first line installs the `ecosim` command, the second downloads and writes the example into the folder `building`.
+All commands on this page run in the folder that contains `building`. [Installation](installation.md) shows the extras,
+the install with pip and how to run eCoSim from a clone.
 
 ## 2. Check the example
 
 ```shell
-uv run ecosim check building
+ecosim check building
 ```
 
 ```text
@@ -47,7 +49,7 @@ Checked building: 3 simulators, no problems.
 ## 3. Run it
 
 ```shell
-uv run ecosim run building --steps 100
+ecosim run building --steps 100
 ```
 
 ```text
@@ -55,7 +57,7 @@ Checked building: 3 simulators, no problems.
 Run 2026-11-14_17-35-27: 100 steps of 15 min, from 2023-01-01 00:00 to 2023-01-02 01:00 UTC.
 Started the server and 3 clients. Logs: building/results/2026-11-14_17-35-27/logs
 Finished after 2.5 s. Results: files in building/results/2026-11-14_17-35-27
-Read them with: uv run ecosim results building
+Read them with: ecosim results building
 ```
 
 `ecosim run` checks the simulation again, then starts the server and one client per model. Each run gets a new
@@ -69,7 +71,7 @@ Ctrl-C stops a run.
 ## 4. Look at the results
 
 ```shell
-uv run ecosim results building
+ecosim results building
 ```
 
 ```text
@@ -87,7 +89,7 @@ house.Pe_load                           W        -485.435   -426.473   -182.925
 ```
 
 `ecosim results` shows the newest run with the minimum, mean and maximum of each output.
-`uv run ecosim results building --csv results.csv` writes the values to `results.csv`, one row per step and one
+`ecosim results building --csv results.csv` writes the values to `results.csv`, one row per step and one
 column per output. [Read the results](../guides/results.md) shows how to open the file in Excel, MATLAB or pandas
 and how to read the results in Python.
 
@@ -106,8 +108,8 @@ Remove the `#` before `U_wall = 0.3` and leave the line indented. Then run the s
 the room temperature:
 
 ```shell
-uv run ecosim run building --steps 100
-uv run ecosim results building --interface house.T_indoor
+ecosim run building --steps 100
+ecosim results building --interface house.T_indoor
 ```
 
 ```text
@@ -128,15 +130,15 @@ new run shows the value under `Start values`. Put the `#` back to use the value 
 steps and start date:
 
 ```shell
-uv run ecosim new my_building building/modules/house/house.fmu building/modules/occupancy/occupancy.fmu building/modules/weather/weather.fmu --steps 100 --start-date 2023-01-01
+ecosim new my_building building/modules/house/house.fmu building/modules/occupancy/occupancy.fmu building/modules/weather/weather.fmu --steps 100 --start-date 2023-01-01
 ```
 
 It connects each input to the output with the same name and lists the 18 connections. The new simulation
 remembers the 100 steps, so this time `ecosim run` needs no `--steps`:
 
 ```shell
-uv run ecosim run my_building
-uv run ecosim results my_building --interface house.T_indoor
+ecosim run my_building
+ecosim results my_building --interface house.T_indoor
 ```
 
 You get the same room temperature as in your first run, before you changed the walls.
