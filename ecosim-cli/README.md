@@ -34,7 +34,8 @@ folder in `my_simulation/results` with the results and the logs. Ctrl-C stops th
 `--csv results.csv` writes the values as one table.
 
 `ecosim parameters house.fmu wall` lists the variables of an FMU that can get a start value and have `wall` in
-their name or description.
+their name or description. `ecosim parameters my_simulation/modules/house wall --add` writes them to `start_values`
+in the client config of the house, each with the start value of the FMU.
 
 The extras add the Pyro5 client (`ecosim-cli[pyro5]`) and pandas for the results (`ecosim-cli[pandas]`). The MATLAB client
 needs Python 3.12 and is installed separately, as the

@@ -4,14 +4,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
-from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.tech.readable_count import readable_count
-from ecosim_common_fmpy.config.fmu_base_config import FMUBaseConfig
 from ecosim_common_fmpy.config.start_values import StartValues
 from ecosim_common_fmpy.tech.read_model_description import read_model_description
 from fmpy.model_description import ModelVariable
 
 from ecosim.new.simulation_model import existing_fmu_file, interfaces_of
+from ecosim.parameters.added_start_values import AddedStartValues
+from ecosim.parameters.simulator_ini_file import SimulatorIniFile
 from ecosim.report_lines import and_joined
 
 
@@ -21,18 +21,21 @@ class SettableVariables:
 
     fmu_file: Path
     variables: list[ModelVariable]
+    # None for an .fmu file
+    simulator_ini_file: SimulatorIniFile | None
 
     @staticmethod
     def of_argument(argument: str) -> SettableVariables:
         path = Path(argument)
-        fmu_file = existing_fmu_file(path=SettableVariables._fmu_file_of_simulator(directory=path) if path.is_dir() else path)
+        simulator_ini_file = SimulatorIniFile.of_directory(directory=path) if path.is_dir() else None
+        fmu_file = existing_fmu_file(path=simulator_ini_file.fmu_config.fmu_file if simulator_ini_file else path)
         # raises for a file that is no FMU and for an FMU that no client runs
         interfaces_of(fmu_file=fmu_file)
         # the .fmc file is not read, so every input counts
         variables = StartValues.settable_variables(model_description=read_model_description(file=fmu_file), input_names=[])
         if not variables:
             raise ValueError(f"{fmu_file.name} has no variable that can get a start value.")
-        return SettableVariables(fmu_file=fmu_file, variables=variables)
+        return SettableVariables(fmu_file=fmu_file, variables=variables, simulator_ini_file=simulator_ini_file)
 
     def with_words(self, words: Sequence[str]) -> list[ModelVariable]:
         """Returns the variables that have every word in their name or description."""
@@ -45,16 +48,14 @@ class SettableVariables:
             )
         return found
 
+    def add_to_ini_file(self, variables: list[ModelVariable]) -> AddedStartValues:
+        if self.simulator_ini_file is None:
+            raise ValueError(
+                f"--add writes to the preferences.ini of a simulator, and {self.fmu_file} is an .fmu file. "
+                + "Pass the simulator folder, like building/modules/house.",
+            )
+        return self.simulator_ini_file.add_start_values(variables=variables)
+
     @staticmethod
     def _has_word(variable: ModelVariable, word: str) -> bool:
         return any(word.lower() in text.lower() for text in (variable.name, variable.description or ""))
-
-    @staticmethod
-    def _fmu_file_of_simulator(directory: Path) -> Path:
-        ini_files = sorted(directory.glob("*.ini"))
-        if len(ini_files) != 1:
-            raise ValueError(
-                f"{directory} has {readable_count(count=len(ini_files), noun='ini file')}, a simulator folder has one. "
-                + "Pass an .fmu file or a simulator folder like building/modules/house.",
-            )
-        return FMUBaseConfig.of_config_parser(ConfigParser(ini_files[0])).fmu_file

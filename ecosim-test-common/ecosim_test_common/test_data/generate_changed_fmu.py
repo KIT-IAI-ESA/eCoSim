@@ -46,6 +46,20 @@ def generate_fmu_with_renamed_variable(fmu_file: Path, directory: Path, old_name
     return _copy_with(fmu_file=fmu_file, target=directory / fmu_file.name, model_description=model_description)
 
 
+def generate_fmu_without_start_value(fmu_file: Path, directory: Path, name: str) -> Path:
+    # the start value is in the type element of the variable, like <Real start="0"/>
+    model_description, removed_count = re.subn(
+        pattern=rb'(name="%b".*?) start="[^"]*"' % re.escape(name).encode(),
+        repl=rb"\1",
+        string=_model_description(fmu_file=fmu_file),
+        count=1,
+        flags=re.DOTALL,
+    )
+    if removed_count == 0:
+        raise ValueError(f"{fmu_file} has no start value of {name}")
+    return _copy_with(fmu_file=fmu_file, target=directory / fmu_file.name, model_description=model_description)
+
+
 def generate_fmi1_fmu(directory: Path) -> Path:
     """Writes an FMI 1.0 FMU with one input and no binary."""
     model_description = """<?xml version="1.0" encoding="UTF-8"?>

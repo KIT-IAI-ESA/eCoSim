@@ -6,6 +6,8 @@ from ecosim_common.tech.readable_count import readable_count
 from ecosim_common_fmpy.config.start_value import unit_of
 from fmpy.model_description import ModelVariable
 
+from ecosim.parameters.added_start_values import AddedStartValues
+
 
 @dataclass(frozen=True)
 class ParametersReport:
@@ -13,19 +15,16 @@ class ParametersReport:
     settable_count: int
     # None for a file or a pipe, which get the whole descriptions
     terminal_width: int | None
+    # None without --add
+    added: AddedStartValues | None = None
 
     def lines(self) -> list[str]:
-        # an input is most often in the .fmc file
-        example = next((variable for variable in self.shown if variable.causality != "input"), self.shown[0])
         return [
             *self._table_lines(),
             "",
             self._count_line(),
             *self._input_lines(),
-            "Set one in the preferences.ini of the simulator:",
-            "[fmu]",
-            "start_values =",
-            f"    {example.name} = {example.start or ''}".rstrip(),
+            *(self._example_lines() if self.added is None else self.added.lines()),
         ]
 
     def _table_lines(self) -> list[str]:
@@ -62,3 +61,13 @@ class ParametersReport:
         if not any(variable.causality == "input" for variable in self.shown):
             return []
         return ["An input takes a start value only if it is not in the .fmc file."]
+
+    def _example_lines(self) -> list[str]:
+        # an input is most often in the .fmc file
+        example = next((variable for variable in self.shown if variable.causality != "input"), self.shown[0])
+        return [
+            "Set one in the preferences.ini of the simulator:",
+            "[fmu]",
+            "start_values =",
+            f"    {example.name} = {example.start or ''}".rstrip(),
+        ]

@@ -2,21 +2,16 @@ from pathlib import Path
 
 import pytest
 from ecosim.check.check_command import main as check_main
-from ecosim.parameters.parameters_command import main
 from ecosim_common.tech.one_line_errors import DEBUG_HINT
 from ecosim_common.tech.shutdown_manager import ShutdownManager
 from ecosim_test_common.resources.resource_utils import fmu2_model_path, fmu3_model_path, resource_path_file
 from ecosim_test_common.test_data.building_simulation import BUILDING_MODULES, skip_unless_fmpy_loads_the_building_fmus, write_building_simulation
 
 from tests.command_errors import error_of
+from tests.parameters.shown_lines import shown_lines
 from tests.simulation_changes import replace_in_file
 
 HOUSE_FMU = BUILDING_MODULES / "house" / "house.fmu"
-
-
-def shown_lines(passed_arguments: list[str], capsys: pytest.CaptureFixture[str]) -> list[str]:
-    main(passed_arguments=passed_arguments)
-    return capsys.readouterr().out.splitlines()
 
 
 def shown_names(lines: list[str]) -> list[str]:
