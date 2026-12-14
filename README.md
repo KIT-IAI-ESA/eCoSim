@@ -48,25 +48,23 @@ cluster.
 
 ## Quick start
 
-You need git and [uv](https://docs.astral.sh/uv/getting-started/installation/). If you do not have Python 3.12 to
-3.14, uv downloads it for you. The building example runs on Linux and Windows but not on macOS yet, because its FMUs
-have no binary for it. eCoSim is not on PyPI yet, so you run it from a clone:
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/). If you do not have Python 3.12 or newer, uv
+downloads it for you. The building example runs on Linux and Windows but not on macOS yet, because its FMUs have no
+binary for it.
+
+Install the `ecosim` command and run the building example. It has three models, runs 100 steps and needs no
+database:
 
 ```shell
-git clone https://github.com/KIT-IAI-ESA/ecosim.git
-cd ecosim
+uv tool install ecosim-cli
+ecosim example building
+ecosim check building
+ecosim run building --steps 100
+ecosim results building
 ```
 
-Then run the building example. It has three models, runs 100 steps and needs no database:
-
-```shell
-cd examples
-uv run ecosim check building
-uv run ecosim run building --steps 100
-uv run ecosim results building
-```
-
-The first run takes a moment to set up. The results and the logs end up in `building/results`. The
+Without uv, `pip install ecosim` in a virtual environment brings the same command. The results and the logs end up
+in `building/results`. The
 [documentation](https://ecosim.easimov.com/docs) starts with a
 [quick start](https://ecosim.easimov.com/docs/getting-started/quick-start) that explains each step and shows how
 to use your own FMUs.

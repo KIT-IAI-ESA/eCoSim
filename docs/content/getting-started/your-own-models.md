@@ -21,24 +21,14 @@ eCoSim only passes real numbers between models, type Real in FMI 2.0 and Float64
 out inputs and outputs of other types and lists them. If your FMU does not load,
 [Troubleshooting](../guides/troubleshooting.md#an-fmu-does-not-load) lists the usual causes.
 
-`uv run ecosim` only works inside `examples`. To use `ecosim` in your own folders, install it once. In the `ecosim`
-folder of the clone, run:
-
-```shell
-uv tool install --editable ./ecosim-cli
-```
-
-The command runs from the clone, so keep it. [Installation](installation.md#use-ecosim-in-any-folder) has the
-extras and says how to update.
-
-Then go to the folder with your FMUs and give their names to `ecosim new`, here `plant.fmu` and `controller.fmu`:
+You need the `ecosim` command, which [Installation](installation.md#use-ecosim-in-any-folder) shows how to
+install. Go to the folder with your FMUs and give their names to `ecosim new`, here `plant.fmu` and `controller.fmu`:
 
 ```shell
 ecosim new my_simulation plant.fmu controller.fmu
 ```
 
-This writes the folder `my_simulation`. The other commands work the same way without `uv run`, like
-`ecosim run my_simulation`.
+This writes the folder `my_simulation`, which `ecosim run my_simulation` runs.
 
 The folder `my_simulation` must be empty or not exist yet. At the end `ecosim new` checks the new simulation like
 `ecosim check`. If it finds a problem, it still writes the files, lists the problem under `Problems:` and ends with
