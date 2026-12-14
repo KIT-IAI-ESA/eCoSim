@@ -7,11 +7,10 @@ name: ecosim-example
 # files next to them point at 'localhost:1234'; the clients override the host on the
 # command line so they reach the 'server' service instead.
 #
-# Build the images first, from this folder:
-#   docker compose -f ../../../dev/docker/compose.yaml build ecosim-server ecosim-client-fmu-v2
+# Set ECOSIM_IMAGE_REGISTRY=localhost to use the images you built yourself.
 
 x-client: &client
-  image: localhost/ecosim-client-fmu-v2:latest
+  image: ${ECOSIM_IMAGE_REGISTRY:-ghcr.io/kit-iai-esa}/ecosim-client-fmu-v2:latest
   platform: linux/amd64
   restart: "no"
   depends_on:
@@ -40,7 +39,7 @@ services:
 
   server:
     container_name: ecosim-example-server
-    image: localhost/ecosim-server:latest
+    image: ${ECOSIM_IMAGE_REGISTRY:-ghcr.io/kit-iai-esa}/ecosim-server:latest
     platform: linux/amd64
     restart: "no"
     depends_on:
