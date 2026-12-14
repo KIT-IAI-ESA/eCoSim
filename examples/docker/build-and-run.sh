@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the images and runs the docker example. The first argument chooses the variant, 'file' (default)
+# Builds the images and runs the docker example with them. The first argument chooses the variant, 'file' (default)
 # or 'postgres'. Further arguments are passed on to 'compose up'. ECOSIM_DB_IMAGE sets another database
 # image for the postgres variant, see docs/content/guides/docker.md.
 set -euo pipefail
@@ -20,6 +20,7 @@ if [ -z "$tool" ]; then
 fi
 
 python3 ../../dev/build_docker_images.py ecosim-server ecosim-client-fmu-v2
+export ECOSIM_IMAGE_REGISTRY=localhost
 
 stop_example() {
     "$tool" compose --file "$variant/compose.yaml" down

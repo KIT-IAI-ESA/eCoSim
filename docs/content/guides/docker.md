@@ -6,23 +6,18 @@ description: Run a simulation with the server and the clients in containers.
 # Docker
 
 Use Docker to run a simulation without Python and uv on your machine, or to try PostgreSQL without installing it.
-You need Docker or Podman. The eCoSim images are built on your machine, not downloaded. You can run the whole
-simulation in one container, or the server and every client in a container of its own.
+You need Docker or Podman. The eCoSim images come from `ghcr.io/kit-iai-esa`, so there is nothing to build. You can
+run the whole simulation in one container, or the server and every client in a container of its own.
 
 ## One container
 
 The `ecosim` image holds the `ecosim` command with the server, both FMU clients and the Python client. It runs a
-simulation folder like `ecosim run` does on your machine. Build it once in the repository root:
+simulation folder like `ecosim run` does on your machine. Run the building example from the `examples` folder and
+look at its results:
 
 ```shell
-docker compose -f dev/docker/compose.yaml build ecosim
-```
-
-Then run the building example from the `examples` folder and look at its results:
-
-```shell
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" localhost/ecosim run /simulation --steps 100
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" localhost/ecosim results /simulation
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/kit-iai-esa/ecosim run /simulation --steps 100
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/kit-iai-esa/ecosim results /simulation
 ```
 
 `-v` puts the simulation folder into the container, and the results are written into it. With `--user` the result
@@ -55,22 +50,11 @@ The example comes in two variants that differ only in where the server stores it
 Each directory has a `compose.yaml` with the server and the four clients, and the config files of the server in
 `config/`. `simulation.json` is the same in both.
 
-All commands below run in `examples/docker/`.
+All commands below run in `examples/docker/`. The first run downloads the images.
 
-The quickest way is `./build-and-run.sh`, which builds the images and runs the `file` variant.
-`./build-and-run.sh postgres` runs the `postgres` variant. The script needs bash, so on Windows use WSL or run the
-`docker compose` lines below by hand.
-
-## Build the images
-
-You only need to do this once. The images are tagged `localhost/ecosim-*`:
-
-```shell
-docker compose --file ../../dev/docker/compose.yaml build ecosim-server ecosim-client-fmu-v2
-```
-
-[Container images](../development/developing.md#container-images) says how the images are made and how to build
-all of them.
+If you changed the code, `./build-and-run.sh` builds the images from your clone and runs the `file` variant with
+them, and `./build-and-run.sh postgres` runs the `postgres` variant. The script needs bash, so on Windows use WSL.
+[Container images](../development/developing.md#container-images) says how the images are made.
 
 ## Variant: postgres
 
