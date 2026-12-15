@@ -127,6 +127,9 @@ start yourself needs them in its own install:
 uv tool install ecosim-client-python --with pandapower
 ```
 
+`ecosim run` starts the client in the folder of the run, so a relative path does not find a file next to your model.
+Build the path from the model file, like `Path(__file__).parent / "grid.json"`.
+
 The client loads the model before it connects to the server. A missing module, class, method or package
 stops it right away:
 
