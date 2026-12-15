@@ -20,14 +20,14 @@ building/
   results/             one folder per run of ecosim run
 ```
 
-`examples/building` has this layout, and the commands below run in `examples`. An older simulation with `Modules/`
-in place of `modules/` works too. For another layout, pass the files with `--simulation-config`, `--server-config`
-and `--simulator-dir`.
+The building example has this layout. `ecosim example building` downloads it, and the commands below run in the
+folder that contains `building`. An older simulation with `Modules/` in place of `modules/` works too. For another
+layout, pass the files with `--simulation-config`, `--server-config` and `--simulator-dir`.
 
 ## Check the simulation
 
 ```shell
-uv run ecosim check building
+ecosim check building
 ```
 
 `ecosim check` reads the simulation like a run does, but does not run it. It lists every problem with its file and
@@ -39,7 +39,7 @@ Checked building: 2 simulators, 1 problem.
   weather    FMI 2.0  building/modules/weather    0 inputs  11 outputs
 Problems:
   building/modules/house/preferences.ini: simulator_name is 'hous', but building/server/simulation.json has no simulator 'hous'. Did you mean house?
-Fix it and run the check again: uv run ecosim check building
+Fix it and run the check again: ecosim check building
 ```
 
 A problem stops the run, but a warning, like an unknown key, is only printed. Give `ecosim check` the same options as
@@ -48,7 +48,7 @@ the run, like `--steps` or `--database-type postgres`, to check exactly that run
 ## Run it
 
 ```shell
-uv run ecosim run building --steps 100
+ecosim run building --steps 100
 ```
 
 ```text
@@ -56,7 +56,7 @@ Checked building: 3 simulators, no problems.
 Run 2026-11-14_12-59-25: 100 steps of 15 min, from 2023-01-01 00:00 to 2023-01-02 01:00 UTC.
 Started the server and 3 clients. Logs: building/results/2026-11-14_12-59-25/logs
 Finished after 2.5 s. Results: files in building/results/2026-11-14_12-59-25
-Read them with: uv run ecosim results building
+Read them with: ecosim results building
 ```
 
 `ecosim run` checks the simulation, picks a free port and starts the server and one client per simulator. Set the
@@ -80,7 +80,7 @@ to continue the run:
 ```text
 Stopping the run. Press Ctrl-C again to kill it.
 Stopped after 2.5 s. The results so far: files in building/results/2026-11-14_13-00-29
-Continue the run with: uv run ecosim run building --steps 20000 --restore-simulation-run
+Continue the run with: ecosim run building --steps 20000 --restore-simulation-run
 ```
 
 `--restore-simulation-run` continues the newest run in `results/`, or the run in the `--results` folder. Do not
@@ -149,23 +149,26 @@ Each run needs its own schema, and the server stops if the schema is left from a
 new schema `run_2`:
 
 ```shell
-uv run ecosim run building --steps 100 --database-type postgres -- --database-schema run_2
+ecosim run building --steps 100 --database-type postgres -- --database-schema run_2
 ```
 
 [Results in PostgreSQL](results.md#results-in-postgresql) shows how to read them.
 
 ## Start the server and the clients manually
 
-For a run on several machines, start the server and each client yourself. Run these lines in `building`:
+For a run on several machines, start the server and each client yourself. Each program is a package of its own
+with its own command, so a machine only needs what runs on it: `uv tool install ecosim-server` for the server and
+`uv tool install ecosim-client-fmu-v2` where an FMU runs, or the same names with `pip install`. Run these lines in
+`building`:
 
 ```shell
 # terminal 1
-uv run --project .. ecosim-server --server-config server/preferences.ini \
+ecosim-server --server-config server/preferences.ini \
     --simulation-config server/simulation.json --steps 100 \
     --database-type file --results-directory results/manual
 # terminal 2
 for module in house occupancy weather; do
-    uv run --project .. ecosim-client-fmu-v2 --config-file "modules/$module/preferences.ini" &
+    ecosim-client-fmu-v2 --config-file "modules/$module/preferences.ini" &
 done
 wait
 ```

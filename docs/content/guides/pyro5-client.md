@@ -9,7 +9,7 @@ description: Run a Python model that lives in its own process or on another mach
 [Pyro5](https://pyro5.readthedocs.io/) object. Use it when your model needs its own Python environment or runs on
 another machine. For anything else the [Python client](python-client.md) is simpler, because it needs no daemon.
 
-`examples` has the Pyro5 client. For the `ecosim` command from `uv tool install`, add the extra `[pyro5]` as
+The Pyro5 client is the extra `[pyro5]` of the install, as
 [Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows.
 
 ## Configuration

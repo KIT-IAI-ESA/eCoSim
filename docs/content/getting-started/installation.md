@@ -42,12 +42,15 @@ pip install ecosim
 pip install "ecosim[pyro5,pandas]"
 ```
 
+A package that your Python model imports goes into the same environment, like `pip install pandapower`.
+
 `ecosim example building` then downloads the building example of the [quick start](quick-start.md) into the folder
 `building`.
 
 ## From the source
 
-The [HPC guide](../guides/hpc-cluster.md) and the work on eCoSim itself need a clone:
+The [HPC guide](../guides/hpc-cluster.md), the examples [A house with four FMUs](house-with-four-fmus.md) and
+[Docker](../guides/docker.md#one-container-per-program), and the work on eCoSim itself need a clone:
 
 ```shell
 git clone https://github.com/KIT-IAI-ESA/ecosim.git

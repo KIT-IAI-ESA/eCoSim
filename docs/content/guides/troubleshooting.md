@@ -22,8 +22,8 @@ error: Failed to spawn: ecosim
   cause: No such file or directory (os error 2)
 ```
 
-You started `uv run ecosim` outside `examples`. It only works in `examples` and in the folders below it, so change
-to that folder first. In the `ecosim` folder of the clone, `--project` does the same:
+In a clone, you started `uv run ecosim` outside `examples`. It only works in `examples` and in the folders below
+it, so change to that folder first. In the `ecosim` folder of the clone, `--project` does the same:
 
 ```shell
 uv run --project examples ecosim check examples/building
@@ -144,7 +144,7 @@ When you start the server and the clients yourself, they print to the terminal a
 `--debug` adds the debug messages and the full traceback of an error to the logs:
 
 ```shell
-uv run ecosim run building --steps 100 --debug
+ecosim run building --steps 100 --debug
 ```
 
 When you are stuck, [open an issue](https://github.com/KIT-IAI-ESA/eCoSim/issues) and attach the `logs` folder of
