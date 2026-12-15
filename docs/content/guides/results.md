@@ -6,13 +6,13 @@ description: Look at the results of a run, write them to a CSV file, or read the
 # Read the results
 
 `ecosim results` shows a short summary of a run. With `--csv` it also writes the values of each step to a CSV file.
-The commands below run in `examples`, after you have run the building example as
+The commands below run in the folder that contains `building`, after you have run the building example as
 [Run a simulation](run-a-simulation.md) shows.
 
 ## Look at a run
 
 ```shell
-uv run ecosim results building
+ecosim results building
 ```
 
 ```text
@@ -42,7 +42,7 @@ Without a folder, `ecosim results` reads the current folder.
 ## Write the results to a CSV file
 
 ```shell
-uv run ecosim results building --interface house.T_indoor --interface weather.weatherBus.TDryBul --csv temperatures.csv
+ecosim results building --interface house.T_indoor --interface weather.weatherBus.TDryBul --csv temperatures.csv
 ```
 
 It prints the table and `Wrote 100 rows and 2 columns to temperatures.csv.` The file starts with:
@@ -67,7 +67,8 @@ To read the file:
 
 ## In Python
 
-Start Python in `examples` with `uv run python`, because a plain `python` does not find the eCoSim packages.
+Start Python where eCoSim is installed. After an install with pip that is `python` in the same virtual environment.
+With uv, `uv run --with "ecosim-cli[pandas]" python` starts one that has the packages.
 
 ```python
 from ecosim_server.results import read_file_results
@@ -83,7 +84,7 @@ frame = table.to_pandas_data_frame()  # a pandas DataFrame with the simulation t
 It leaves out the inputs unless you pass `include_inputs=True`. `table.select(names=["house"])` keeps the columns
 of the house, like `--interface`.
 
-`to_pandas_data_frame()` needs pandas, which `examples` already has. Elsewhere, install the extra `[pandas]` as
+`to_pandas_data_frame()` needs pandas, which the extra `[pandas]` brings, as
 [Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows.
 
 ## What a run stores
@@ -106,13 +107,13 @@ In PostgreSQL a run writes one table `module_<simulator>` per simulator into its
 At the end of a run with `--database-type postgres`, `ecosim run` prints the command that reads its results:
 
 ```shell
-uv run ecosim run building --steps 20 --database-type postgres -- --database-host localhost --database-schema run_2
+ecosim run building --steps 20 --database-type postgres -- --database-host localhost --database-schema run_2
 ```
 
 ```text
 ...
 Finished after 2.0 s. Results: PostgreSQL database sim_control on localhost:5432, schema run_2
-Read them with: uv run ecosim results --server-config building/server/preferences.ini --simulation-config building/results/2026-11-14_15-16-09/simulation.json --database-type postgres --database-host localhost --database-schema run_2
+Read them with: ecosim results --server-config building/server/preferences.ini --simulation-config building/results/2026-11-14_15-16-09/simulation.json --database-type postgres --database-host localhost --database-schema run_2
 ```
 
 Copy that command. For PostgreSQL you give `ecosim results` the server config instead of a folder. Its `[database]`

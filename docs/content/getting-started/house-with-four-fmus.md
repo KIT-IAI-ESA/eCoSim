@@ -6,8 +6,8 @@ description: Connect four FMUs whose names do not all match and break the loop t
 # A house with four FMUs
 
 Read this page when `ecosim new` does not connect all inputs of your FMUs or stops at a loop. The example shows both
-with four FMUs: a house, its weather, and a heater and a ventilation system that control the room temperature. Run
-the commands in `examples`.
+with four FMUs: a house, its weather, and a heater and a ventilation system that control the room temperature. The
+FMUs are in the repository, so you need a [clone](installation.md#from-the-source). Run the commands in `examples`.
 
 The house and the weather model are based on a model of the
 [IDEAS crash course](https://github.com/open-ideas/__CrashCourse__) and are built with the

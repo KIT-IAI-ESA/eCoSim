@@ -111,24 +111,21 @@ weather:
 and writes back to it forms a loop, and a [logical delay](../reference/configuration-files.md#logical-delays)
 breaks it.
 
-`uv run ecosim run my_simulation` then starts the Python client for the room. To start the client yourself, as when
-you [start the server and the clients manually](run-a-simulation.md#start-the-server-and-the-clients-manually), run
-this in a simulation folder in `examples`:
+`ecosim run my_simulation` then starts the Python client for the room. To start the client yourself, as when
+you [start the server and the clients manually](run-a-simulation.md#start-the-server-and-the-clients-manually),
+install `ecosim-client-python` and run this in the simulation folder:
 
 ```shell
-uv run --project .. ecosim-client-python --config-file modules/room/preferences.ini
+ecosim-client-python --config-file modules/room/preferences.ini
 ```
 
-The model runs in the Python environment of the client, so the packages it imports have to be there. In
-`examples`, add them with `--with`, both for `ecosim run` and for a client you start yourself:
+The model runs in the Python environment of the client, so the packages it imports have to be there.
+[Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows how to add them for `ecosim run`. A client you
+start yourself needs them in its own install:
 
 ```shell
-uv run --with pandapower ecosim run my_simulation
-uv run --project .. --with pandapower ecosim-client-python --config-file modules/grid/preferences.ini
+uv tool install ecosim-client-python --with pandapower
 ```
-
-For the `ecosim` command from `uv tool install`, install them into the tool once with `--with`, as
-[Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows.
 
 The client loads the model before it connects to the server. A missing module, class, method or package
 stops it right away:
