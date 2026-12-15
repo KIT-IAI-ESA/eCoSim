@@ -3,9 +3,15 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+client=(ecosim-client-fmu-v2)
+# in a clone the command comes from the examples project
+if [ -f ../pyproject.toml ]; then
+    client=(uv run --project .. ecosim-client-fmu-v2)
+fi
+
 process_ids=()
 for module in house occupancy weather; do
-    uv run --project .. ecosim-client-fmu-v2 \
+    "${client[@]}" \
         --config-file "modules/$module/preferences.ini" \
         "$@" &
     process_ids+=("$!")
