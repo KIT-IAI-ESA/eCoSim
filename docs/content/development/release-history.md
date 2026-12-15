@@ -1,8 +1,8 @@
 # Release History
 
-The public releases start at 0.1.0.
+The public releases start at 0.1.1.
 
-## 0.1.0 (2026-12-15)
+## 0.1.1 (2026-12-15)
 
 The first public release, under the Apache-2.0 license, including packages for PyPI and container
 images on `ghcr.io/kit-iai-esa`.
