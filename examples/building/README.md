@@ -3,22 +3,25 @@
 A house, its weather and the people in it, as three FMI 2.0 models. In every step of 15 minutes `weather`
 and `occupancy` give their values to `house`.
 
-Run it from the `examples` folder. The results are written as files, so no database is needed:
+Run it from the folder that contains `building`. The results are written as files, so no database is needed:
 
 ```shell
-uv run ecosim run building --steps 100
-uv run ecosim results building
+ecosim run building --steps 100
+ecosim results building
 ```
 
-The [quick start](../../docs/content/getting-started/quick-start.md) explains each step.
+The [quick start](https://ecosim.easimov.com/docs/getting-started/quick-start) explains each step. In a clone the
+folder is `examples`, and the commands start with `uv run`.
 
 ## Start the server and the clients by hand, with PostgreSQL
 
 `run-server.sh` and `run-clients.sh` in this folder start the server and the three clients without `ecosim run`.
 They run 100 steps of 15 minutes and store the results in PostgreSQL.
 
-You need [uv](https://docs.astral.sh/uv/), a PostgreSQL server and Linux, because the models have no macOS
-binaries and the scripts need bash.
+You need a PostgreSQL server and Linux, because the models have no macOS binaries and the scripts need bash. The
+scripts call `ecosim-server` and `ecosim-client-fmu-v2`. An install of `ecosim` with pip has both, and with uv you
+get them with `uv tool install ecosim-server` and `uv tool install ecosim-client-fmu-v2`. In a clone the scripts
+take them from the `examples` project.
 
 ### 1. Start the server
 
@@ -28,7 +31,7 @@ In this folder:
 PGPASSWORD=<password> ./run-server.sh --database-host localhost --database-user postgres
 ```
 
-The first run creates the environment, which takes a moment. Then the server waits for the clients.
+In a clone the first run creates the environment, which takes a moment. Then the server waits for the clients.
 
 Instead of passing the host and the user, you can write them into the `[database]` section of
 `server/preferences.ini`.
@@ -37,7 +40,7 @@ Each start of `run-server.sh` deletes the schema `temp_schema` in `sim_control`,
 gone. Start it with `--restore-simulation-run` to keep them.
 
 If the server stops because of the `SQL_ASCII` encoding, create the database as
-[Run a simulation](../../docs/content/guides/run-a-simulation.md#store-the-results-in-postgresql) shows.
+[Run a simulation](https://ecosim.easimov.com/docs/guides/run-a-simulation#store-the-results-in-postgresql) shows.
 
 ### 2. Start the clients
 
