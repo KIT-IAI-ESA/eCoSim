@@ -15,12 +15,12 @@ requires-python = ">=3.12,<3.15"
 classifiers = ["Private :: Do Not Upload"]
 
 dependencies = [
-    "ecosim-cli[pandas]==0.1.0",
-    "ecosim-client-fmu-v2==0.1.0",
-    "ecosim-client-python==0.1.0",
-    "ecosim-common==0.1.0",
-    "ecosim-server==0.1.0",
-    "ecosim-hpc[matlab,pyro5]==0.1.0",
+    "ecosim-cli[pandas]==0.1.1",
+    "ecosim-client-fmu-v2==0.1.1",
+    "ecosim-client-python==0.1.1",
+    "ecosim-common==0.1.1",
+    "ecosim-server==0.1.1",
+    "ecosim-hpc[matlab,pyro5]==0.1.1",
     "websockets==16.0",
 ]
 

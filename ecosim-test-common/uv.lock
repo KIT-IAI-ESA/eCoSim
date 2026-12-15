@@ -351,7 +351,7 @@ wheels = [
 
 [[package]]
 name = "ecosim-common"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "../ecosim-common" }
 dependencies = [
     { name = "cloudpickle" },
@@ -383,7 +383,7 @@ dev = [
 
 [[package]]
 name = "ecosim-test-common"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "dask", extra = ["distributed"] },
