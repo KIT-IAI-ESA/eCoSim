@@ -2,7 +2,7 @@
 
 The public releases start at 0.1.0.
 
-## 0.1.0 (2026-12-14)
+## 0.1.0 (2026-12-15)
 
 The first public release, under the Apache-2.0 license, including packages for PyPI and container
 images on `ghcr.io/kit-iai-esa`.
@@ -19,3 +19,4 @@ images on `ghcr.io/kit-iai-esa`.
 - **HPC clusters**: the `ecosim-hpc` command runs a simulation over Dask, see the
   [HPC guide](https://ecosim.easimov.com/docs/guides/hpc-cluster).
 - **Platform-independent**: support for Windows and Linux, and basic support for macOS.
+- **Coming from an internal version**: the option `--database-directory` is now called `--results-directory`.
