@@ -58,27 +58,20 @@ client.
 
 ## Install and run
 
-The extra `R2024b` brings the MATLAB engine for MATLAB R2024b. Install it in the clone:
+The client needs the MATLAB engine for Python. The extra `R2024b` brings the engine for MATLAB R2024b, which is the
+only version with an extra today. The engine is built during the install, so MATLAB R2024b has to be on the same
+computer. Install the client as a command of its own:
 
 ```shell
-cd ecosim-client-matlab
-uv sync --extra R2024b
+uv tool install "ecosim-client-matlab[R2024b]" --python 3.12
 ```
 
-Only MATLAB R2024b has an extra today. Without the extra, the simulation start fails with an `ImportError` that
-names it.
+Keep `--python 3.12`, because uv would otherwise take a newer Python that the engine does not support. With pip,
+run `pip install "ecosim-client-matlab[R2024b]"` in the virtual environment of `ecosim`, which then needs Python
+3.12.
 
-A run in `examples` stops with the same `ImportError`, because its MATLAB client has no engine. Use the `ecosim`
-command from [Installation](../getting-started/installation.md#use-ecosim-in-any-folder) instead. It has no MATLAB
-client of its own and takes `ecosim-client-matlab` from the PATH. So put the environment you just made at the front
-of the PATH, then call `ecosim run` in the same terminal. In `ecosim-client-matlab` on Linux:
+`ecosim run` finds the client in its own environment or on the PATH. Without the extra, the start fails with an
+`ImportError` that names it.
 
-```shell
-export PATH="$PWD/.venv/bin:$PATH"
-```
-
-In PowerShell:
-
-```powershell
-$env:PATH = "$PWD\.venv\Scripts;$env:PATH"
-```
+In a clone, the MATLAB client of `examples` has no engine, so a run there stops with the same `ImportError`. Use the
+installed `ecosim` command instead.
