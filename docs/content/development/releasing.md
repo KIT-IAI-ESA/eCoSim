@@ -29,6 +29,8 @@ repository only, see [Project setup](project-setup.md):
    run, which fills in the title `chore(release): 1.0.0` and the description
 3. add the notes of the version to the [release history](release-history.md) on that branch, and the version and
    the release date to `CITATION.cff`
+    - the notes go under `## 1.0.0 (<release date>)` and become the text of the GitHub release, `release` stops
+      without them
 4. once the checks pass, someone (other than you) needs to approve the pull request
 5. merge it
 6. open Actions → `release` → Run workflow, keep the branch `main` and enter the version again;
@@ -48,8 +50,8 @@ pushes the release branch and shows the link that opens its pull request.
 
 | Job | What it does |
 | --- | --- |
-| `build` | `python -m release.check_release` stops the release unless every package on `main` has the entered version, it is newer than the latest release tag, its tag does not exist yet and no package has it on PyPI yet; `python -m release.build_release_packages` builds the sdist of each package in `PACKAGES` and the wheel from it, without `[tool.uv.sources]` (`--no-sources`); the wheels are installed into a new environment outside the repository, every package is imported and every command runs with `--help`; `python -m release.build_example_zip` builds `examples/building.zip` from the tracked files of `examples/building` and `THIRD_PARTY_NOTICES.md` |
-| `publish` | uploads the packages to PyPI with trusted publishing (no token), then creates the tag `v1.0.0` on the released commit and the GitHub release with the packages, `building.zip` and generated notes |
+| `build` | `python -m release.check_release` stops the release unless every package on `main` has the entered version, it is newer than the latest release tag, its tag does not exist yet and no package has it on PyPI yet; `python -m release.write_release_notes` writes the notes of the version from the release history and stops the release if there are none; `python -m release.build_release_packages` builds the sdist of each package in `PACKAGES` and the wheel from it, without `[tool.uv.sources]` (`--no-sources`); the wheels are installed into a new environment outside the repository, every package is imported and every command runs with `--help`; `python -m release.build_example_zip` builds `examples/building.zip` from the tracked files of `examples/building` and `THIRD_PARTY_NOTICES.md` |
+| `publish` | uploads the packages to PyPI with trusted publishing (no token), then creates the tag `v1.0.0` on the released commit and the GitHub release with the packages, `building.zip` and the notes of the version as its text |
 | `images` | starts `release-images.yml`, which builds the container images of `dev/docker/compose.yaml` from the tag and pushes them to `ghcr.io/kit-iai-esa/<image>` with the version and as `latest`; the MATLAB client has no image, because it would have no MATLAB inside |
 
 The tag is created after the upload, so until the packages are on PyPI, the version counts as not released.

@@ -52,6 +52,15 @@ jobs:
           fi
           # shellcheck disable=SC2086 # PACKAGES is a list of names
           python -m release.check_release "$VERSION" $PACKAGES
+      # the text of the GitHub release, written before the build so that a release without notes stops here
+      - name: Write the release notes from the release history
+        working-directory: dev
+        run: python -m release.write_release_notes "$VERSION" --output "$RUNNER_TEMP/release-notes.md"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes.md
+          if-no-files-found: error
       # uv build builds the wheel from the sdist, so this checks the sdist too
       - name: Build
         working-directory: dev
@@ -105,6 +114,10 @@ jobs:
         with:
           name: example
           path: examples
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}
       # skip-existing: "Re-run failed jobs" after a partial upload publishes only the rest
       - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
@@ -114,7 +127,7 @@ jobs:
       - name: Tag the released commit and create the GitHub release
         run: >-
           gh release create "v$VERSION" dist/* examples/building.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
-          --title "eCoSim $VERSION" --generate-notes
+          --title "eCoSim $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
 
   images:
     needs: publish
