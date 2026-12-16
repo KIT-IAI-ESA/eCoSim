@@ -32,6 +32,8 @@ jobs:
       packages: write
     strategy:
       fail-fast: false
+      # at 0.1.1 five of six parallel first pushes were refused with "denied"
+      max-parallel: 1
       matrix:
         # without the MATLAB client, its image has no MATLAB inside
         image:
@@ -59,5 +61,10 @@ jobs:
           echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           for tag in "$VERSION" latest; do
             docker tag "localhost/${{ matrix.image }}:latest" "$PUBLISHED_IMAGE:$tag"
-            docker push "$PUBLISHED_IMAGE:$tag"
+            # the registry sometimes refuses a push for a moment
+            for attempt in 1 2 3; do
+              docker push "$PUBLISHED_IMAGE:$tag" && break
+              if [ "$attempt" = 3 ]; then exit 1; fi
+              sleep 30
+            done
           done
