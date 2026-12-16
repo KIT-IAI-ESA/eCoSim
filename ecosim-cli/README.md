@@ -3,11 +3,13 @@
 eCoSim runs several simulation models together as one simulation, for example a house, its heating
 and the weather. In every step it passes the outputs of each model on to the models that need them.
 
-This package gives you the `ecosim` command. It brings the server, both FMU clients and the Python client with it,
-and needs Python 3.12 or newer.
+This package has the code of the `ecosim` command and brings the server, both FMU clients and the Python client with it.
+The command itself comes with the package `ecosim`, so install that one. It needs Python 3.12 or newer:
 
 ```shell
-pip install ecosim-cli
+uv tool install ecosim
+# or, in a virtual environment
+pip install ecosim
 ```
 
 Write a simulation from your FMUs, check it, run it and look at the results:
@@ -37,7 +39,7 @@ folder in `my_simulation/results` with the results and the logs. Ctrl-C stops th
 their name or description. `ecosim parameters my_simulation/modules/house wall --add` writes them to `start_values`
 in the client config of the house, each with the start value of the FMU.
 
-The extras add the Pyro5 client (`ecosim-cli[pyro5]`) and pandas for the results (`ecosim-cli[pandas]`). The MATLAB client
+The extras add the Pyro5 client (`ecosim[pyro5]`) and pandas for the results (`ecosim[pandas]`). The MATLAB client
 needs Python 3.12 and is installed separately, as the
 [MATLAB client guide](https://ecosim.easimov.com/docs/guides/matlab-client) shows.
 
