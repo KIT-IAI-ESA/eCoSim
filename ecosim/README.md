@@ -1,7 +1,7 @@
 # ecosim
 
 Installs `ecosim-cli` in the same version, which gives the `ecosim` command to write, check and run a simulation locally.
-The package has no code of its own.
+The package has no code of its own. Install it into a virtual environment with Python 3.12 or newer:
 
 ```shell
 pip install ecosim

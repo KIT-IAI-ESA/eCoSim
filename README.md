@@ -63,9 +63,8 @@ ecosim run building --steps 100
 ecosim results building
 ```
 
-Without uv, `pip install ecosim` in a virtual environment brings the same command. The results and the logs end up
-in `building/results`. The
-[documentation](https://ecosim.easimov.com/docs) starts with a
+The results and the logs end up in `building/results`. Without uv, `pip install ecosim` in a virtual environment
+with Python 3.12 or newer brings the same command. The [documentation](https://ecosim.easimov.com/docs) starts with a
 [quick start](https://ecosim.easimov.com/docs/getting-started/quick-start) that explains each step and shows how
 to use your own FMUs.
 
