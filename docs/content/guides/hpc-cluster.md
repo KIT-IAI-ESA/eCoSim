@@ -13,6 +13,7 @@ simulation has many models or slow ones. For a few models, `ecosim run` on your 
 
 - a cluster with SLURM, conda and Open MPI. On bwUniCluster conda and Open MPI are modules
 - git and internet access on the login node, for the clone and the packages
+- for the FMUs of the example, nodes with a newer Linux, such as RHEL 9 or Ubuntu 22.04
 
 `cluster-setup.sh` installs the rest in step 3: Python 3.13, uv, PostgreSQL and the eCoSim packages.
 

@@ -16,8 +16,8 @@ flowchart LR
 ```
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/). If you do not have Python 3.12 or newer, uv
-downloads it for you. The example runs on Linux and Windows but not on macOS yet, because its FMUs have no binary for
-it. Everything runs in one terminal, and the commands are the same in PowerShell.
+downloads it for you. The example runs on Windows and on newer Linux, such as Ubuntu 22.04, Debian 12 or RHEL 9. It does not
+run on macOS yet, because its FMUs have no binary for it. Everything runs in one terminal, and the commands are the same in PowerShell.
 
 ## 1. Install eCoSim and get the example
 
