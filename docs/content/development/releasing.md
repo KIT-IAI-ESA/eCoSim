@@ -69,7 +69,8 @@ every release needs it. It is not built into `dist`, because everything in `dist
 - a new start of `release` refuses a version that is partly on PyPI already; otherwise, after `main` moved on, it
   would mix the files of two commits under one version
 - a failed `images` job leaves the packages and the tag as they are. Start `release images` by hand with the
-  version
+  version. The images are built one after another and each push is tried three times, because at 0.1.1 the
+  registry refused five of six first pushes that ran at the same time
 
 ## Published packages
 
