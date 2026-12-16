@@ -57,7 +57,10 @@ class PythonClient(SimulatorClient):
         if name not in self._outputs:
             returned = ", ".join(self._outputs) or "nothing"
             raise ValueError(f"The model returned no value for the output {name}. It returned: {returned}")
-        return self._outputs[name]
+        value = self._outputs[name]
+        if isinstance(value, (int, bool)):
+            return float(value)
+        return value
 
     @override
     def _on_do_step(
