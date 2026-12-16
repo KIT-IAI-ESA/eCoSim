@@ -40,7 +40,7 @@ def build_parser() -> EcosimArgumentParser:
         examples=(
             "ecosim run building --steps 100",
             "ecosim run building --duration 365d --step-size 1h",
-            "ecosim run building --steps 100 --database-type postgres -- --database-schema run_2",
+            "ecosim run building --steps 100 --database-type postgres --database-schema run_2",
         ),
     )
     add_simulation_options(parser=parser)

@@ -21,7 +21,7 @@ def build_parser() -> EcosimArgumentParser:
         examples=(
             "ecosim check building",
             "ecosim check building --duration 365d",
-            "ecosim check building_hpc --database-type postgres --steps 100 -- --database-schema run_2",
+            "ecosim check building_hpc --database-type postgres --database-schema run_2 --steps 100",
         ),
     )
     add_simulation_options(parser=parser)

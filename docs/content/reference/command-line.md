@@ -97,7 +97,7 @@ ecosim new plant_simulation plant.fmu controller.fmu --connect controller.T=plan
 ```shell
 ecosim check building
 ecosim check building --duration 365d
-ecosim check building_hpc --database-type postgres --steps 100 -- --database-schema run_2
+ecosim check building_hpc --database-type postgres --database-schema run_2 --steps 100
 ```
 
 **Positional arguments**
@@ -135,6 +135,7 @@ ecosim check building_hpc --database-type postgres --steps 100 -- --database-sch
 | Option | Required | Default | Description |
 | --- | --- | --- | --- |
 | `--database-type {postgres,file}` |  |  | Where the results go. Overrides type in the [database] section of the server config. Default: file. |
+| `--database-schema NAME` |  |  | The PostgreSQL schema of the result tables. Default: sim_control. |
 
 ## ecosim run
 
@@ -143,7 +144,7 @@ ecosim check building_hpc --database-type postgres --steps 100 -- --database-sch
 ```shell
 ecosim run building --steps 100
 ecosim run building --duration 365d --step-size 1h
-ecosim run building --steps 100 --database-type postgres -- --database-schema run_2
+ecosim run building --steps 100 --database-type postgres --database-schema run_2
 ```
 
 **Positional arguments**
@@ -182,6 +183,7 @@ ecosim run building --steps 100 --database-type postgres -- --database-schema ru
 | Option | Required | Default | Description |
 | --- | --- | --- | --- |
 | `--database-type {postgres,file}` |  |  | Where the results go. Overrides type in the [database] section of the server config. Default: file. |
+| `--database-schema NAME` |  |  | The PostgreSQL schema of the result tables. Default: sim_control. |
 | `--results FOLDER` |  |  | The run folder for the results and the logs. Default: a new folder in SIMULATION/results. |
 
 **Server connection**

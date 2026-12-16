@@ -74,7 +74,10 @@ def add_run_options(parser: EcosimArgumentParser, results_parameters: Sequence[A
         server_parameter(name="database-type"),
         help_text="Where the results go. Overrides type in the [database] section of the server config. Default: file.",
     )
-    parser.add_parameters(parameters=[database_type, *results_parameters], environment_variables=os.environ)
+    parser.add_parameters(
+        parameters=[database_type, server_parameter(name="database-schema"), *results_parameters],
+        environment_variables=os.environ,
+    )
 
 
 class _OptionContainer(Protocol):
@@ -110,7 +113,8 @@ class RunOptions:
             database_type=options.database_type,
             restore=options.restore_simulation_run,
             debug=options.debug,
-            server_options=server_options,
+            # the schema goes to the server unchanged, like the options after --
+            server_options=[*server_parameter(name="database-schema").to_passed_arguments(options.database_schema), *server_options],
         )
 
     @staticmethod
