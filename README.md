@@ -70,9 +70,9 @@ to use your own FMUs.
 
 ## What it looks like
 
-This is the quick start in a terminal, with the waits cut short and only the house in the table.
+This is the quick start in a terminal, with the waits cut short and only the house in the results.
 
-<img alt="The three commands of the quick start in a terminal" src="docs/readme-images/quick-start.svg" width="100%">
+<img alt="The commands of the quick start in a terminal" src="docs/readme-images/quick-start.svg" width="100%">
 
 ## Contributing
 
