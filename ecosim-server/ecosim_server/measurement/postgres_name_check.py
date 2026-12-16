@@ -3,10 +3,9 @@ from typing import Iterable
 
 from ecosim_common.config.model_interface_server import ModelInterfaceServer
 from ecosim_server.config.simulation_config import ClientSimulatorConfig, SimulationConfig
-from ecosim_server.measurement.measurement_repository_db import MeasurementRepositoryDB
+from ecosim_server.measurement.measurement_repository_db import IDENTIFIER_LIMIT_IN_BYTES, MeasurementRepositoryDB
 from sqlalchemy.dialects.postgresql.psycopg import dialect
 
-IDENTIFIER_LIMIT_IN_BYTES = 63
 MAXIMUM_SIMULATOR_NAME_IN_BYTES = IDENTIFIER_LIMIT_IN_BYTES - len("module_")
 # one byte less than fits, because at the full size the number column equals the cut JSON column
 MAXIMUM_INTERFACE_NAME_IN_BYTES = IDENTIFIER_LIMIT_IN_BYTES - len("i_") - 1

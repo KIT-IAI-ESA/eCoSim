@@ -98,9 +98,10 @@ values of the inputs and the time at the end of the step. An array is a JSON lis
 ```
 
 In PostgreSQL a run writes one table `module_<simulator>` per simulator into its schema, and the tables
-`simulation_state` and `server_time_measurement`. The table of a simulator has the column `timestamp`, a column
-`o_<name>` per output and `i_<name>` per input, all in lower case. An array value is in a second column ending in
-`_json`.
+`simulation_state` and `server_time_measurement`. The table of a simulator has the column `timestamp` and a column
+for each output and input, `o_<name>` and `i_<name>`, all in lower case. An output or input that sends an array gets
+an extra column with `_json` at the end, which holds its arrays. Older versions made that column for every output and
+input, so in their tables it is empty for numbers.
 
 ## Results in PostgreSQL
 

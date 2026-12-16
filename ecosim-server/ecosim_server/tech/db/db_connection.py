@@ -6,7 +6,8 @@ from typing import Any, ClassVar
 from ecosim_common.tech.logger.logger import ESPLogger
 from ecosim_server.config.server_config import DatabaseConfig
 from ecosim_server.tech.db.db_types import DTO, GenericEntity, GenericId
-from sqlalchemy import Engine, create_engine, inspect
+from psycopg import sql
+from sqlalchemy import Column, Engine, create_engine, inspect
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -47,6 +48,32 @@ class DBConnection:
             return
         DBConnection._logger.debug("Creating table %s", table_name)
         table.__table__.create(self._db_engine)  # type: ignore # __table__ is part of SQLAlchemy
+
+    def add_column(
+        self,
+        table: type[GenericEntity],
+        column: Column[Any],
+    ) -> None:
+        """Adds the column to the class and, unless it is there already, to the table in the database."""
+        table_name = table.__tablename__  # type: ignore # __tablename__ is part of SQLAlchemy
+        statement = sql.SQL("ALTER TABLE {} ADD COLUMN IF NOT EXISTS {} {}").format(
+            sql.Identifier(self.default_schema, table_name),
+            sql.Identifier(column.name),
+            sql.SQL(column.type.compile(dialect=self._db_engine.dialect)),
+        )
+        DBConnection._logger.debug("Adding column %s to table %s", column.name, table_name)
+        with self._db_engine.begin() as connection:
+            connection.exec_driver_sql(statement.as_string(), execution_options={"no_parameters": True})
+        setattr(table, column.name, column)
+
+    def column_names(
+        self,
+        table_name: str,
+    ) -> list[str]:
+        """The names of the columns of the table, none if it does not exist."""
+        if not self.table_exists(table_name):
+            return []
+        return [column["name"] for column in inspect(self._db_engine).get_columns(table_name=table_name, schema=self.default_schema)]
 
     def table_exists(
         self,
