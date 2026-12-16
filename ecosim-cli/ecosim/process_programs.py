@@ -6,7 +6,7 @@ from pathlib import Path
 from ecosim_common.client.config.client_type import ClientType
 
 HOW_TO_INSTALL_THE_PYRO5_CLIENT = (
-    'Install it with uv tool install "ecosim-cli[pyro5]", or with pip install "ecosim[pyro5]" in the virtual environment of ecosim.'
+    'Install it with uv tool install "ecosim[pyro5]", or with pip install "ecosim[pyro5]" in the virtual environment of ecosim.'
 )
 
 
