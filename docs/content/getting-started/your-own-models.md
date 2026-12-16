@@ -63,7 +63,7 @@ Break the loop with `--logical-delay INPUT`. The input then gets the value of th
 it gets the start value of the FMU, or the value after `=`, like `--logical-delay controller.T=293.15`. An input
 connected to an output of its own model always needs a logical delay.
 
-[A house with four FMUs](house-with-four-fmus.md) shows all of this, from two misspelled names to a loop.
+[A house model with four FMUs](house-with-four-fmus.md) shows all of this, from two misspelled names to a loop.
 
 ## What goes into the files
 

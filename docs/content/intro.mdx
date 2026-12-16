@@ -6,8 +6,8 @@ description: What eCoSim is and how a co-simulation runs.
 
 # <span className="brand-e">e</span>CoSim
 
-eCoSim runs several simulation models together as one simulation. The models can come from different tools: FMUs
-(FMI 2.0 or 3.0) exported from Dymola or OpenModelica, MATLAB scripts or Python code. A server keeps the time and
+eCoSim runs several simulation models together as one co-simulation. The models can originate from different tools:
+FMUs (FMI 2.0 or 3.0) exported from Dymola or OpenModelica, MATLAB scripts or Python code. A server keeps the time and
 passes the values from model to model.
 
 The results go into files or into PostgreSQL. On one computer, the `ecosim` command writes a simulation from FMUs,
@@ -16,10 +16,10 @@ several computers.
 
 ## How a simulation runs
 
-The server reads the simulation config, which lists the models and says which output goes to which input. Each
-model runs in its own small program, a client. The clients connect, and the server checks their inputs and outputs
-against the config. Then in every step the server sends each client its inputs, gets the outputs back, stores them
-and passes them on.
+The server reads the simulation config, which lists the models, defines their interfaces (inputs and outputs) and
+says which output goes to which input. Each model runs individually as a client. The clients connect, and the server
+checks their inputs and outputs against the config. Then in every step the server sends each client its inputs, gets
+the outputs back, stores them and passes them on.
 
 The [glossary](reference/glossary.md) explains words like simulator, client and interface.
 
