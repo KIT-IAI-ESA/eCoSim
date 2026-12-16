@@ -107,7 +107,7 @@ In PostgreSQL a run writes one table `module_<simulator>` per simulator into its
 At the end of a run with `--database-type postgres`, `ecosim run` prints the command that reads its results:
 
 ```shell
-ecosim run building --steps 20 --database-type postgres -- --database-host localhost --database-schema run_2
+ecosim run building --steps 20 --database-type postgres --database-schema run_2 -- --database-host localhost
 ```
 
 ```text

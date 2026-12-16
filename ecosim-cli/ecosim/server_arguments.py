@@ -45,7 +45,14 @@ def reason_to_reject(server_options: list[str], command_name: str, command_optio
         if len(matching) == 1 and matching[0] in SET_BY_THE_COMMAND:
             instead = _what_to_do_instead(server_option=matching[0], command_name=command_name, command_options=command_options)
             return f"{matching[0]} after -- is set by ecosim {command_name}. {instead}"
+        if len(matching) == 1 and _is_given_to_the_command_as_well(server_option=matching[0], command_options=command_options):
+            return f"{matching[0]} is given both before and after --. Give it only once."
     return None
+
+
+def _is_given_to_the_command_as_well(server_option: str, command_options: argparse.Namespace) -> bool:
+    # ecosim 0.1.1 took the schema only after --, so it stays allowed there
+    return server_option == "--database-schema" and command_options.database_schema is not None
 
 
 def _what_to_do_instead(server_option: str, command_name: str, command_options: argparse.Namespace) -> str:

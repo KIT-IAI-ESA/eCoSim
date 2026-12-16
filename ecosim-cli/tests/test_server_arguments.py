@@ -89,6 +89,31 @@ def test_the_options_of_the_command_reach_the_server_with_the_same_values(tmp_pa
     assert arguments.db_config_overwrite().schema(default="") == "run_2"
 
 
+def test_the_schema_given_before_two_dashes_reaches_the_server(tmp_path: Path) -> None:
+    simulation = write_building_simulation(directory=tmp_path)
+    command_line = command_line_of(str(simulation), "--database-schema", "run_2", "--", "--database-name", "results")
+
+    arguments = CLIArguments(
+        passed_arguments=server_arguments(
+            simulation=command_line.simulation,
+            run_options=command_line.run_options,
+            port=4321,
+            results_directory=tmp_path / "results",
+        ),
+    )
+
+    database_overwrite = arguments.db_config_overwrite()
+    assert (database_overwrite.schema(default=""), database_overwrite.name(default="")) == ("run_2", "results")
+
+
+def test_the_schema_before_and_after_two_dashes_is_rejected() -> None:
+    command_options = build_parser().parse_args(["--database-schema", "run_2"])
+
+    reason = reason_to_reject(server_options=["--database-sch=run_3"], command_name="check", command_options=command_options)
+
+    assert reason == "--database-schema is given both before and after --. Give it only once."
+
+
 def test_the_results_go_to_files_unless_the_server_config_sets_a_type(tmp_path: Path) -> None:
     simulation = write_building_simulation(directory=tmp_path)
     command_line = command_line_of(str(simulation))

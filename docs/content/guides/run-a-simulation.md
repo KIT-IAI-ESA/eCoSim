@@ -132,7 +132,11 @@ the logs and the copy of `simulation.json`.
 
 The building example leaves `server` and `username` in that section empty. Fill in your PostgreSQL server and user
 there. For a single run you can give them as `--database-host` and `--database-user` instead. These options and
-the others that only `ecosim-server` has go after a `--`, as in the example below.
+the others that only `ecosim-server` has go after a `--`:
+
+```shell
+ecosim run building --steps 100 --database-type postgres -- --database-host localhost
+```
 
 The server creates the database on the first run if your PostgreSQL user is allowed to create databases. If not,
 create it once by hand.
@@ -145,11 +149,11 @@ createdb --host localhost --username postgres --encoding UTF8 --template templat
 ```
 
 Each run needs its own schema, and the server stops if the schema is left from an earlier run. Use a new name with
-`--database-schema`, or replace the old results with `--database-drop-existing-schema`. This run writes into the
-new schema `run_2`:
+`--database-schema`, or replace the old results with `--database-drop-existing-schema` after the `--`. This run
+writes into the new schema `run_2`:
 
 ```shell
-ecosim run building --steps 100 --database-type postgres -- --database-schema run_2
+ecosim run building --steps 100 --database-type postgres --database-schema run_2
 ```
 
 [Results in PostgreSQL](results.md#results-in-postgresql) shows how to read them.
