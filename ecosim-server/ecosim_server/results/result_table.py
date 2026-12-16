@@ -61,7 +61,7 @@ class ResultTable:
         except ImportError as error:
             raise ImportError(
                 'to_pandas_data_frame needs pandas, which the extra [pandas] brings, for example with pip install "ecosim[pandas]" '
-                + 'or uv run --with "ecosim-cli[pandas]" python.',
+                + 'or uv run --with "ecosim[pandas]" python.',
             ) from error
         index = pandas.DatetimeIndex(data=list(self.simulation_times), name="time")
         return pandas.DataFrame(data=list(self.rows), index=index, columns=list(self.column_names()), dtype="float64")
