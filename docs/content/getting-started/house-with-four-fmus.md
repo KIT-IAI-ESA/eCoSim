@@ -1,9 +1,9 @@
 ---
-title: A house with four FMUs
+title: A house model with four FMUs
 description: Connect four FMUs whose names do not all match and break the loop they form.
 ---
 
-# A house with four FMUs
+# A house model with four FMUs
 
 Read this page when `ecosim new` does not connect all inputs of your FMUs or stops at a loop. The example shows both
 with four FMUs: a house, its weather, and a heater and a ventilation system that control the room temperature. The

@@ -39,7 +39,8 @@ flowchart LR
 ```
 
 The models come from `ecosim-test-common`: `ecosim_test_common/resources/fmu_v2/models/house/linux`. They are the
-four models of [A house with four FMUs](../getting-started/house-with-four-fmus.md), which says where they come from.
+four models of [A house model with four FMUs](../getting-started/house-with-four-fmus.md), which says where they come
+from.
 
 The example comes in two variants that differ only in where the server stores its results:
 
