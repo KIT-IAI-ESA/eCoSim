@@ -55,6 +55,16 @@ def test_a_model_that_changes_the_inputs_does_not_change_the_inputs_of_the_next_
     assert step.interface_values == [ProtocolInterfaceValue(name="y", value=1.5)]
 
 
+def test_integer_and_boolean_outputs_become_floats() -> None:
+    client = _client_of(model=ScriptedOutputsModel(start_outputs={"count": 3, "is_on": True}), server_used_outputs=["count", "is_on"])
+
+    start = client.on_simulation_start()
+
+    outputs = [interface_value.value for interface_value in start.interface_values]
+    assert outputs == [3.0, 1.0]
+    assert [type(output) for output in outputs] == [float, float]
+
+
 def test_a_missing_output_lists_the_outputs_the_model_returned() -> None:
     client = _client_of(model=ScriptedOutputsModel(start_outputs={"humidity": 0.5}), server_used_outputs=["temperature"])
 

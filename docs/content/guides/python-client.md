@@ -47,7 +47,8 @@ class Room:
         pass
 ```
 
-An output is a float or a list of floats. Convert numpy values with `float()` or `tolist()` first.
+An output is a float or a list of floats. The client sends an int or a bool as a float, so `True` arrives as `1.0`.
+Convert numpy values with `float()` or `tolist()` first.
 
 ## Configuration
 
