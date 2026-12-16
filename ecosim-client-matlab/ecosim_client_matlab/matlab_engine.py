@@ -34,7 +34,8 @@ def start_matlab() -> MatlabEngine:
         import matlab.engine
     except (ImportError, RuntimeError) as error:
         raise ImportError(
-            "The MATLAB engine for Python is missing or does not match the MATLAB installation. Install the extra of your MATLAB version, "
-            "for example with 'uv sync --extra R2024b' in ecosim-client-matlab.",
+            "The MATLAB engine for Python is missing or does not match the MATLAB installation. "
+            "The MATLAB client needs the extra of your MATLAB version, like ecosim-client-matlab[R2024b]. "
+            "The MATLAB client guide shows how: https://ecosim.easimov.com/docs/guides/matlab-client",
         ) from error
     return matlab.engine.start_matlab()

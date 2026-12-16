@@ -110,5 +110,5 @@ class TestMatlabClientBase(ClientBaseTest):
         monkeypatch.setitem(sys.modules, "matlab.engine", None)
         client = self._create_matlab_client(config_override=ClientConfigOverride(), start_matlab=start_matlab)
 
-        with pytest.raises(ImportError, match=re.escape("uv sync --extra R2024b")):
+        with pytest.raises(ImportError, match=re.escape("ecosim-client-matlab[R2024b]")):
             client.on_simulation_start()
