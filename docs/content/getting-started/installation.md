@@ -8,7 +8,8 @@ description: What you need, how to get eCoSim, and how to use the ecosim command
 ## Requirements
 
 - Linux, Windows or macOS. An FMU needs a binary for the system it runs on. The FMUs of the examples have one for
-  Linux and Windows only, so the quick start does not run on macOS yet.
+  Windows and for newer Linux only, such as Ubuntu 22.04, Debian 12 or RHEL 9, so the quick start does not run on
+  macOS or an older Linux yet.
 - [uv](https://docs.astral.sh/uv/), or pip
 - Python 3.12 or newer, which uv downloads if you have none. The MATLAB client needs exactly 3.12.
 - PostgreSQL, only if you want the results

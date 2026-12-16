@@ -70,6 +70,18 @@ get the FMU with a binary for your system. The FMUs of the examples have one for
 With `--no-check` the run starts, and the client of the FMU stops with `Cannot find shared library` and the path
 of the binary.
 
+### Linux is too old
+
+```text
+house#house stopped with exit code 1. From building/results/2026-12-16_14-42-06/logs/house#house.log:
+    ecosim-client-fmu-v2: error: Failed to load shared library .../binaries/linux64/B_1.so. /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.33' not found (required by .../binaries/linux64/B_1.so)
+```
+
+The FMUs of the examples were built on a newer Linux and need glibc 2.34 or newer, which Ubuntu 22.04, Debian 12 and
+RHEL 9 have. `ecosim check` does not notice this, so the run stops at the start. Use a newer system, or run the
+example with [Docker](docker.md), whose images are new enough. An FMU of your own works when it was built on a Linux
+that is not newer than yours.
+
 ### Not exported for co-simulation
 
 ```text
