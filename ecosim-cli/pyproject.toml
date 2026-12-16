@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ecosim-cli"
 version = "0.1.1"
-description = "The ecosim command to write, check and run a simulation locally"
+description = "The code of the ecosim command, install the package ecosim to use it"
 maintainers = [
     { name = "eASiMOV", email = "easimov@iai.kit.edu" }
 ]
