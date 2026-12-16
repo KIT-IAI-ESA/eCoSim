@@ -56,7 +56,7 @@ Install the `ecosim` command and run the building example. It has three models, 
 database:
 
 ```shell
-uv tool install ecosim-cli
+uv tool install ecosim
 ecosim example building
 ecosim check building
 ecosim run building --steps 100

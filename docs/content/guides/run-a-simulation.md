@@ -121,7 +121,7 @@ config wins over any file. Without it, the folder may hold only one kind of mode
 
 `ecosim run` starts all of these clients, but some models need more. A Python model needs the packages it imports,
 as the [Python client](python-client.md#run-it) guide shows. A MATLAB model needs the MATLAB engine, which the
-[MATLAB client](matlab-client.md#install-and-run) guide sets up. A Pyro5 model needs the extra `ecosim-cli[pyro5]`,
+[MATLAB client](matlab-client.md#install-and-run) guide sets up. A Pyro5 model needs the extra `ecosim[pyro5]`,
 and you start its [Pyro object](pyro5-client.md#reach-the-pyro-object) yourself before the run.
 
 ## Store the results in PostgreSQL

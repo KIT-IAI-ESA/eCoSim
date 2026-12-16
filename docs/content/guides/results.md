@@ -84,7 +84,7 @@ To read the file:
 ## In Python
 
 With pip, use `python` from the virtual environment of `ecosim`, installed with the extra `[pandas]`. With uv, start
-Python with `uv run --with "ecosim-cli[pandas]" python`.
+Python with `uv run --with "ecosim[pandas]" python`.
 
 ```python
 from ecosim_server.results import read_file_results
@@ -116,8 +116,7 @@ values of the inputs and the time at the end of the step. An array is a JSON lis
 In PostgreSQL a run writes one table `module_<simulator>` per simulator into its schema, and the tables
 `simulation_state` and `server_time_measurement`. The table of a simulator has the column `timestamp` and a column
 for each output and input, `o_<name>` and `i_<name>`, all in lower case. An output or input that sends an array gets
-an extra column with `_json` at the end, which holds its arrays. Older versions made that column for every output and
-input, so in their tables it is empty for numbers.
+an extra column with `_json` at the end, which holds its arrays.
 
 ## Results in PostgreSQL
 

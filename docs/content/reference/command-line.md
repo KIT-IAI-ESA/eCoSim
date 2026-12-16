@@ -244,8 +244,6 @@ ecosim results --server-config building/server/preferences.ini --database-schema
 
 `ecosim parameters`: Lists the variables of an FMU that can get a start value, with their type, their unit and the start value of the FMU. With words it lists only the variables that have every word in their name or description. With --add it writes them to start_values in the preferences.ini of a simulator folder.
 
-New in 0.1.2.
-
 ```shell
 ecosim parameters house.fmu
 ecosim parameters house.fmu wall
