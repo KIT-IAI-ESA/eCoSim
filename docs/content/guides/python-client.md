@@ -88,8 +88,9 @@ every client.
 
 `ecosim new` only knows FMUs. Make the simulation from your FMUs first, then add the Python model by hand. Put the
 folder with `room.py`, `preferences.ini` and `room.fmc` into `modules/` and add the simulator to `simulators` in
-`server/simulation.json`. In a copy of `building`, this entry connects the room to the outdoor temperature of the
-weather:
+`server/simulation.json`. To try it, copy `building` to `my_simulation` and put the room into
+`my_simulation/modules/room`. This entry in `my_simulation/server/simulation.json` connects the room to the outdoor
+temperature of the weather:
 
 ```json
 {

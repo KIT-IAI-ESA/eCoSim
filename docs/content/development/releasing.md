@@ -27,7 +27,8 @@ repository only, see [Project setup](project-setup.md):
    version without the `v`, e.g. `1.0.0`
 2. once it has pushed the branch `release/v1.0.0`, open the pull request with the link in the summary of the
    run, which fills in the title `chore(release): 1.0.0` and the description
-3. add the notes of the version to the [release history](release-history.md) on that branch
+3. add the notes of the version to the [release history](release-history.md) on that branch, and the version and
+   the release date to `CITATION.cff`
 4. once the checks pass, someone (other than you) needs to approve the pull request
 5. merge it
 6. open Actions → `release` → Run workflow, keep the branch `main` and enter the version again;

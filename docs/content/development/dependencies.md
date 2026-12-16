@@ -7,7 +7,7 @@
       `[dependency-groups]`; a group is not part of the published package
     - a runtime dependency of a published package gets a range, see [Version ranges](#version-ranges)
     - in `ecosim-test-common`, fmpy is an extra, so the subprojects without FMUs don't install it; the ones with FMUs
-      already depend on fmpy and keep the plain pin `ecosim-test-common==0.0.1`
+      already depend on fmpy and keep a plain pin on `ecosim-test-common`
     - the root `pyproject.toml` only holds the development tooling (`pre-commit`, `mypy`, `pytest`, `ruff`)
 - **either** sync that subproject: `cd ecosim-server && uv sync`, which installs the `dev` group as well
 - **or** sync all of them from the root: `python dev/sync_projects.py`
@@ -46,7 +46,7 @@ The subprojects use each other from the working tree:
 
 ```toml
 [project]
-dependencies = ["ecosim-common==0.0.1"]
+dependencies = ["ecosim-common==1.0.0"]
 
 [tool.uv.sources]
 ecosim-common = { path = "../ecosim-common", editable = true }
