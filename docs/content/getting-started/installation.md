@@ -33,8 +33,8 @@ from this install.
 If uv warns that a folder is not on your `PATH`, run `uv tool update-shell` and open a new terminal.
 `uv tool upgrade ecosim-cli` updates the command and `uv tool uninstall ecosim-cli` removes it.
 
-Without uv, install the package `ecosim` with pip into a virtual environment. It brings the same command and has the
-same extras:
+Without uv, install the package `ecosim` with pip into a virtual environment with Python 3.12 or newer. It brings
+the same command and has the same extras:
 
 ```shell
 pip install ecosim

@@ -15,7 +15,15 @@ bash: uv: command not found
 ```
 
 [uv](https://docs.astral.sh/uv/) is not installed, or the terminal was open before you installed it. Install uv
-and open a new terminal. In PowerShell it says `The term 'uv' is not recognized`.
+and open a new terminal. On Ubuntu it says `Command 'uv' not found`, in PowerShell `The term 'uv' is not recognized`.
+
+```text
+bash: ecosim: command not found
+```
+
+The folder that `uv tool install` put the command in is not on your `PATH` yet. Run `uv tool update-shell` and open a
+new terminal. After an install with pip, activate its virtual environment first. On Ubuntu it says
+`Command 'ecosim' not found`, in PowerShell `The term 'ecosim' is not recognized`.
 
 ```text
 error: Failed to spawn: ecosim
@@ -32,6 +40,18 @@ uv run --project examples ecosim check examples/building
 To use `ecosim` in every folder, install it once as
 [Installation](../getting-started/installation.md#use-ecosim-in-any-folder) shows. After that the commands need no
 `uv run`.
+
+## pip finds no version
+
+```text
+ERROR: Could not find a version that satisfies the requirement ecosim (from versions: none)
+ERROR: No matching distribution found for ecosim
+```
+
+eCoSim needs Python 3.12 or newer, and pip only looks at versions that work with the Python it runs on. Ubuntu 22.04,
+for example, comes with Python 3.10, and `python3 --version` shows yours. Install with `uv tool install ecosim-cli`,
+which downloads a newer Python, or make the virtual environment with Python 3.12 or newer, for example with
+`uv venv --seed --python 3.12`.
 
 ## An FMU does not load
 
