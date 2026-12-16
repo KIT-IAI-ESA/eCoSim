@@ -15,7 +15,7 @@ requires-python = ">=3.12,<3.15"
 classifiers = ["Private :: Do Not Upload"]
 
 dependencies = [
-    "ecosim-cli[pandas]==0.1.1",
+    "ecosim[pandas]==0.1.1",
     "ecosim-client-fmu-v2==0.1.1",
     "ecosim-client-python==0.1.1",
     "ecosim-common==0.1.1",
@@ -36,7 +36,7 @@ py-modules=[]
 build-constraint-dependencies = ["setuptools==84.2.1"]
 
 [tool.uv.sources]
-ecosim-cli = { path = "../ecosim-cli", editable = true }
+ecosim = { path = "../ecosim", editable = true }
 ecosim-common = { path = "../ecosim-common", editable = true }
 ecosim-server = { path = "../ecosim-server", editable = true }
 ecosim-client-fmu-v2 = { path = "../ecosim-client-fmu-v2", editable = true }

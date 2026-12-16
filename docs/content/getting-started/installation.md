@@ -60,10 +60,10 @@ cd ecosim
 
 In the clone, `uv run ecosim` works in the folder `examples`, which also has the server, every client and
 `ecosim-hpc`. The first `uv run` in a folder sets up what it needs, which takes a minute. To use the command of the clone in any
-folder, install it from the clone instead of from PyPI. Run this in the `ecosim` folder of the clone:
+folder, install it from the clone instead of from PyPI. Run this in the main folder of the clone:
 
 ```shell
-uv tool install --editable ./ecosim-cli
+uv tool install --editable ./ecosim
 ```
 
 This command uses the files of the clone, so keep the clone. After a `git pull` it runs the new code. If a package is

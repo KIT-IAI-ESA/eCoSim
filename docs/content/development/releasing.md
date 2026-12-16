@@ -78,8 +78,8 @@ every release needs it. It is not built into `dist`, because everything in `dist
 `ecosim-common`, `ecosim-common-fmpy`, `ecosim-server`, `ecosim-client-fmu-v2`, `ecosim-client-fmu-v3`,
 `ecosim-client-matlab`, `ecosim-client-pyro5`, `ecosim-client-python`, `ecosim-cli`, `ecosim-hpc` and `ecosim`.
 
-`ecosim` has no code. It depends on `ecosim-cli` in the same version and passes on its extras, so that
-`pip install ecosim` works.
+Users install `ecosim`. It has the `ecosim` command but no code, depends on `ecosim-cli` in the same version and
+passes on its extras. `ecosim-cli` has the code and no command.
 
 `ecosim-test-common`, `integration-tests` and `examples` are not published. A new package is only
 published once it is in `PACKAGES` and has a trusted publisher on PyPI, see
