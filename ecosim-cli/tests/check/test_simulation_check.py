@@ -335,7 +335,11 @@ def test_a_matlab_model_is_not_checked_with_the_matlab_client_of_its_own_environ
 def test_a_pyro5_object_that_nothing_listens_on_is_a_warning(simulation: Path) -> None:
     room = add_room_simulator(simulation=simulation)
     port = get_free_port()
-    replace_in_file(file=room / "preferences.ini", old="[python]\nmodel=room:Room", new=f"[pyro]\npyro_host=localhost\npyro_port={port}")
+    replace_in_file(
+        file=room / "preferences.ini",
+        old="[python]\nmodel=room:Room",
+        new=f"[pyro]\npyro_host=localhost\npyro_port={port}\npyro_object_name=room",
+    )
 
     check = check_of(simulation)
 
