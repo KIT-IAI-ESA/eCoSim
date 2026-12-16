@@ -12,8 +12,9 @@ run the whole simulation in one container, or the server and every client in a c
 ## One container
 
 The `ecosim` image holds the `ecosim` command with the server, both FMU clients and the Python client. It runs a
-simulation folder like `ecosim run` does on your machine. Run the building example from the folder that contains
-`building` and look at its results:
+simulation folder like `ecosim run` does on your machine. Without Python, get the building example as
+[building.zip](https://github.com/KIT-IAI-ESA/eCoSim/releases/latest/download/building.zip) and unzip it. Run it
+from the folder that contains `building` and look at its results:
 
 ```shell
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/kit-iai-esa/ecosim run /simulation --steps 100

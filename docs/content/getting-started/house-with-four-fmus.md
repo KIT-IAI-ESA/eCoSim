@@ -7,7 +7,8 @@ description: Connect four FMUs whose names do not all match and break the loop t
 
 Read this page when `ecosim new` does not connect all inputs of your FMUs or stops at a loop. The example shows both
 with four FMUs: a house, its weather, and a heater and a ventilation system that control the room temperature. The
-FMUs are in the repository, so you need a [clone](installation.md#from-the-source). Run the commands in `examples`.
+FMUs are in the repository, so you need a [clone](installation.md#from-the-source). Run the commands in its folder
+`examples`.
 
 The house and the weather model are based on a model of the
 [IDEAS crash course](https://github.com/open-ideas/__CrashCourse__) and are built with the
@@ -23,7 +24,7 @@ The house FMU spells two names wrong, so you see the suggestions. The FMUs are i
 next to it:
 
 ```shell
-uv run ecosim new house_simulation ../ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux --step-size 1min --steps 200
+ecosim new house_simulation ../ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux --step-size 1min --steps 200
 ```
 
 ```text
@@ -45,8 +46,8 @@ Not connected. These inputs keep the start value of their FMU:
   house.heating_heatExchanger_control_signal: no output of another model has this name.
   house.vetnilation_valve_control_signal: no output of another model has this name. Did you mean ventilation.ventilation_valve_control_signal? Then add --connect house.vetnilation_valve_control_signal=ventilation.ventilation_valve_control_signal
   ventilation.T_room: no output of another model has this name.
-After a change, check it with: uv run ecosim check house_simulation
-Run it with: uv run ecosim run house_simulation
+After a change, check it with: ecosim check house_simulation
+Run it with: ecosim run house_simulation
 ```
 
 The table counts only the connected inputs.
@@ -62,7 +63,7 @@ Delete the `house_simulation` folder of the first command, then run this one. In
 `` ` `` in place of `\`:
 
 ```shell
-uv run ecosim new house_simulation ../ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux --step-size 1min --steps 200 \
+ecosim new house_simulation ../ecosim-test-common/ecosim_test_common/resources/fmu_v2/models/house/linux --step-size 1min --steps 200 \
     --connect house.dir_sol_iradiance=weather.dir_sol_irradiance \
     --connect house.heating_heatExchanger_control_signal=heating.heating_control_signal \
     --connect house.vetnilation_valve_control_signal=ventilation.ventilation_valve_control_signal \

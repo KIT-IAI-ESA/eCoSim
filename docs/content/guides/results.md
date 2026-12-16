@@ -67,8 +67,8 @@ To read the file:
 
 ## In Python
 
-Start Python where eCoSim is installed. After an install with pip that is `python` in the same virtual environment.
-With uv, `uv run --with "ecosim-cli[pandas]" python` starts one that has the packages.
+With pip, use `python` from the virtual environment of `ecosim`, installed with the extra `[pandas]`. With uv, start
+Python with `uv run --with "ecosim-cli[pandas]" python`.
 
 ```python
 from ecosim_server.results import read_file_results

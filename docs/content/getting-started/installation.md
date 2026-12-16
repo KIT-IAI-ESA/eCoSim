@@ -27,8 +27,8 @@ uv tool install "ecosim-cli[pyro5,pandas]"
 
 The first line is enough for a run on one computer, because it brings the server, both FMU clients and the Python
 client. `[pyro5]` adds the Pyro5 client and `[pandas]` adds pandas for reading results in Python. If your Python model
-imports a package, add it with `--with`, like `--with pandapower`, because `ecosim run` starts the Python client
-from this install.
+imports a package, add it to the install, like `uv tool install ecosim-cli --with pandapower`, because `ecosim run`
+starts the Python client from there.
 
 If uv warns that a folder is not on your `PATH`, run `uv tool update-shell` and open a new terminal.
 `uv tool upgrade ecosim-cli` updates the command and `uv tool uninstall ecosim-cli` removes it.
@@ -57,8 +57,8 @@ git clone https://github.com/KIT-IAI-ESA/ecosim.git
 cd ecosim
 ```
 
-`examples` has the `ecosim` command, the server, every client and `ecosim-hpc`, so `uv run ecosim` works there. The
-first `uv run` in a folder sets up what it needs, which takes a minute. To use the command of the clone in any
+In the clone, `uv run ecosim` works in the folder `examples`, which also has the server, every client and
+`ecosim-hpc`. The first `uv run` in a folder sets up what it needs, which takes a minute. To use the command of the clone in any
 folder, install it from the clone instead of from PyPI. Run this in the `ecosim` folder of the clone:
 
 ```shell

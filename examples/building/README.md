@@ -82,4 +82,4 @@ Both scripts pass extra arguments on, `run-clients.sh` to each of the three clie
 To run without PostgreSQL, write the results as files instead:
 `./run-server.sh --database-type file --results-directory results/manual`
 
-All options are in the [command-line reference](../../docs/content/reference/command-line.md).
+All options are in the [command-line reference](https://ecosim.easimov.com/docs/reference/command-line).
