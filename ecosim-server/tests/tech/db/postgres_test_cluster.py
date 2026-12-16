@@ -150,3 +150,15 @@ class PostgresTestCluster:
         table: str,
     ) -> bool:
         return self.fetch_value(query="SELECT to_regclass(%s)", parameter=f"{schema}.{table}", database=database) is not None
+
+    def column_names(
+        self,
+        database: str,
+        schema: str,
+        table: str,
+    ) -> list[str]:
+        query = (
+            "SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute"
+            + " WHERE attrelid = to_regclass(%s) AND attnum > 0 AND NOT attisdropped"
+        )
+        return list(self.fetch_value(query=query, parameter=f"{schema}.{table}", database=database) or [])

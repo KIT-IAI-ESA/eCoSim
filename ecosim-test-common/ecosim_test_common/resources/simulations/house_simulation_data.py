@@ -46,4 +46,4 @@ class HouseSimulationData:
     @staticmethod
     def expected_rows(module: str) -> list[ExpectedResultEntry]:
         with open(HouseSimulationData.RESOURCES / "expected" / f"{module}.csv", newline="") as file:
-            return [{column[2:]: float(value) for column, value in row.items() if not column.endswith("_json")} for row in csv.DictReader(file)]
+            return [{column[2:]: float(value) for column, value in row.items()} for row in csv.DictReader(file)]

@@ -108,7 +108,7 @@ def test_db_persistence_float(postgres_container: PostgresContainer, db_connecti
     assert len(rows) == 10
     for row in rows:
         assert row["o_testinterface"] == 2.5
-        assert row["o_testinterface_json"] is None
+        assert "o_testinterface_json" not in row
 
     cursor.close()
     server.force_stop()

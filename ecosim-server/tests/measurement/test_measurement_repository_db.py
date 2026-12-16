@@ -18,6 +18,9 @@ class _RecordingDBConnection:
     def create_measurement_table(self, table: Any) -> None:
         self.created_tables.append(table)
 
+    def column_names(self, table_name: str) -> List[str]:
+        return []
+
 
 def _create(
     db_connection: _RecordingDBConnection,
@@ -60,5 +63,6 @@ def test_the_number_column_of_an_interface_is_a_float(weather_table: Any) -> Non
     assert isinstance(weather_table.__table__.columns["o_t_out"].type, Float)
 
 
-def test_the_json_column_of_an_interface_is_json(weather_table: Any) -> None:
-    assert isinstance(weather_table.__table__.columns["o_t_out_json"].type, JSON)
+def test_a_new_table_has_no_json_column(weather_table: Any) -> None:
+    # a JSON column is added with the first array of its interface
+    assert [column.name for column in weather_table.__table__.columns if isinstance(column.type, JSON)] == []

@@ -31,6 +31,16 @@ def write_database(stored_run: StoredRun, server_config: ServerConfig, steps: in
     restored.simulation_state_repository.update(SimulationState.FINISHED)
 
 
+def add_the_json_columns_of_older_versions(cluster: PostgresTestCluster, server_config: ServerConfig, stored_run: StoredRun) -> None:
+    """Older versions created a JSON column for every interface, not only for the ones that sent an array."""
+    json_columns = {stored_run.weather: ["o_t_out_json"], stored_run.house: ["i_t_out_in_json", "o_t_room_json"]}
+    for simulator_name, column_names in json_columns.items():
+        table = sql.Identifier(server_config.database.schema, f"module_{simulator_name.lower()}")
+        for column_name in column_names:
+            add_column = sql.SQL("ALTER TABLE {} ADD COLUMN {} json").format(table, sql.Identifier(column_name))
+            cluster.execute(statement=add_column, database=server_config.database.name)
+
+
 def test_the_database_gives_the_same_table_as_the_files(plain_cluster: PostgresTestCluster, tmp_path: Path) -> None:
     stored_run = StoredRun.in_directory(directory=tmp_path, weather="weather_same_table", house="house_same_table")
     server_config = plain_cluster.server_config(database_name=f"test_{uuid4().hex}")
@@ -87,6 +97,36 @@ def test_without_simulation_json_the_names_are_in_lower_case_and_the_inputs_stil
     table = read_database_results(database=server_config.database)
 
     assert table.column_names() == ("house_lower.t_room", "weather_lower.t_out", *(f"weather_lower.profile[{position}]" for position in range(3)))
+
+
+def test_a_table_with_a_json_column_for_every_interface_gives_the_same_table_as_the_files(
+    plain_cluster: PostgresTestCluster,
+    tmp_path: Path,
+) -> None:
+    stored_run = StoredRun.in_directory(directory=tmp_path, weather="weather_older", house="house_older")
+    server_config = plain_cluster.server_config(database_name=f"test_{uuid4().hex}")
+    stored_run.write_files(directory=tmp_path, steps=2)
+    write_database(stored_run=stored_run, server_config=server_config, steps=2)
+    add_the_json_columns_of_older_versions(cluster=plain_cluster, server_config=server_config, stored_run=stored_run)
+
+    from_database = read_database_results(database=server_config.database, simulation_config=stored_run.simulation_config_file, include_inputs=True)
+
+    assert from_database == read_file_results(directory=tmp_path, include_inputs=True)
+
+
+def test_without_simulation_json_a_table_with_a_json_column_for_every_interface_gives_one_column_per_interface(
+    plain_cluster: PostgresTestCluster,
+    tmp_path: Path,
+) -> None:
+    stored_run = StoredRun.in_directory(directory=tmp_path, weather="weather_older_lower", house="house_older_lower")
+    server_config = plain_cluster.server_config(database_name=f"test_{uuid4().hex}")
+    write_database(stored_run=stored_run, server_config=server_config, steps=1)
+    add_the_json_columns_of_older_versions(cluster=plain_cluster, server_config=server_config, stored_run=stored_run)
+
+    table = read_database_results(database=server_config.database)
+
+    weather, house = "weather_older_lower", "house_older_lower"
+    assert table.column_names() == (f"{house}.t_room", f"{weather}.t_out", *(f"{weather}.profile[{position}]" for position in range(3)))
 
 
 def test_a_simulator_only_in_the_simulation_config_or_only_in_the_schema_gives_a_warning(
