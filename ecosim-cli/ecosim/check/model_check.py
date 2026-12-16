@@ -16,7 +16,7 @@ from ecosim_common.communication.data.server_interface_settings import ServerInt
 
 from ecosim.check.findings import Findings, problem_of_ini_file, with_the_file
 from ecosim.check.fmu_check import ModelCheck, fmu_check
-from ecosim.run.process_programs import HOW_TO_INSTALL_THE_PYRO5_CLIENT, client_on_the_path
+from ecosim.process_programs import HOW_TO_INSTALL_THE_PYRO5_CLIENT, client_on_the_path
 
 IMPORT_TIMEOUT_IN_SECONDS = 60
 

@@ -18,7 +18,7 @@ from ecosim.check.checked_simulator import CheckedSimulator
 from ecosim.report_lines import command_text, length_line, shown_path, with_shown_paths
 from ecosim.results.read_command import read_command_of_run
 from ecosim.run.local_run import LocalRun, RunOutcome
-from ecosim.run.process_programs import client_program, server_program
+from ecosim.process_programs import client_program, server_program
 from ecosim.run.run_process import ProcessToStart
 from ecosim.run.run_summary import summary_lines
 from ecosim.run_directory import RunDirectory

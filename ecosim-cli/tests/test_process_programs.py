@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from ecosim.run.process_programs import client_program
+from ecosim.process_programs import client_program
 from ecosim_common.client.config.client_type import ClientType
 
 
