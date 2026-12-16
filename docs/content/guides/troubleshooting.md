@@ -49,7 +49,7 @@ ERROR: No matching distribution found for ecosim
 ```
 
 eCoSim needs Python 3.12 or newer, and pip only looks at versions that work with the Python it runs on. Ubuntu 22.04,
-for example, comes with Python 3.10, and `python3 --version` shows yours. Install with `uv tool install ecosim-cli`,
+for example, comes with Python 3.10, and `python3 --version` shows yours. Install with `uv tool install ecosim`,
 which downloads a newer Python, or make the virtual environment with Python 3.12 or newer, for example with
 `uv venv --seed --python 3.12`.
 

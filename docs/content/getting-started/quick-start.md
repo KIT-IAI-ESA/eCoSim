@@ -22,7 +22,7 @@ run on macOS yet, because its FMUs have no binary for it. Everything runs in one
 ## 1. Install eCoSim and get the example
 
 ```shell
-uv tool install ecosim-cli
+uv tool install ecosim
 ecosim example building
 ```
 

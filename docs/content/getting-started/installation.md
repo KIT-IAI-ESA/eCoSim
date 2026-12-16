@@ -21,21 +21,20 @@ description: What you need, how to get eCoSim, and how to use the ecosim command
 eCoSim is on PyPI. Install the `ecosim` command once with uv:
 
 ```shell
-uv tool install ecosim-cli
+uv tool install ecosim
 # or with both extras
-uv tool install "ecosim-cli[pyro5,pandas]"
+uv tool install "ecosim[pyro5,pandas]"
 ```
 
 The first line is enough for a run on one computer, because it brings the server, both FMU clients and the Python
 client. `[pyro5]` adds the Pyro5 client and `[pandas]` adds pandas for reading results in Python. If your Python model
-imports a package, add it to the install, like `uv tool install ecosim-cli --with pandapower`, because `ecosim run`
+imports a package, add it to the install, like `uv tool install ecosim --with pandapower`, because `ecosim run`
 starts the Python client from there.
 
 If uv warns that a folder is not on your `PATH`, run `uv tool update-shell` and open a new terminal.
-`uv tool upgrade ecosim-cli` updates the command and `uv tool uninstall ecosim-cli` removes it.
+`uv tool upgrade ecosim` updates the command and `uv tool uninstall ecosim` removes it.
 
-Without uv, install the package `ecosim` with pip into a virtual environment with Python 3.12 or newer. It brings
-the same command and has the same extras:
+Without uv, install the same package with pip into a virtual environment with Python 3.12 or newer:
 
 ```shell
 pip install ecosim
@@ -67,7 +66,8 @@ uv tool install --editable ./ecosim
 ```
 
 This command uses the files of the clone, so keep the clone. After a `git pull` it runs the new code. If a package is
-missing after that, run the install line again with `--reinstall`.
+missing after that, run the install line again with `--reinstall`. To go back to the version from PyPI, run
+`uv tool uninstall ecosim` before you install it again, because uv keeps the clone otherwise.
 
 The MATLAB client is not part of this install. The [MATLAB client](../guides/matlab-client.md) page shows how to set
 it up with the MATLAB engine. The [command-line reference](../reference/command-line.md) lists every command and its
