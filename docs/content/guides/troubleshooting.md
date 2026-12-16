@@ -31,7 +31,7 @@ error: Failed to spawn: ecosim
 ```
 
 In a clone, you started `uv run ecosim` outside `examples`. It only works in `examples` and in the folders below
-it, so change to that folder first. In the `ecosim` folder of the clone, `--project` does the same:
+it, so change to that folder first. In the main folder of the clone, `--project` does the same:
 
 ```shell
 uv run --project examples ecosim check examples/building

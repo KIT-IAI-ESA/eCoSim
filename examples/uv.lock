@@ -205,6 +205,27 @@ wheels = [
 ]
 
 [[package]]
+name = "ecosim"
+version = "0.1.1"
+source = { editable = "../ecosim" }
+dependencies = [
+    { name = "ecosim-cli" },
+]
+
+[package.optional-dependencies]
+pandas = [
+    { name = "ecosim-cli", extra = ["pandas"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "ecosim-cli", editable = "../ecosim-cli" },
+    { name = "ecosim-cli", extras = ["pandas"], marker = "extra == 'pandas'", editable = "../ecosim-cli" },
+    { name = "ecosim-cli", extras = ["pyro5"], marker = "extra == 'pyro5'", editable = "../ecosim-cli" },
+]
+provides-extras = ["pyro5", "pandas"]
+
+[[package]]
 name = "ecosim-cli"
 version = "0.1.1"
 source = { editable = "../ecosim-cli" }
@@ -531,7 +552,7 @@ name = "examples"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
-    { name = "ecosim-cli", extra = ["pandas"] },
+    { name = "ecosim", extra = ["pandas"] },
     { name = "ecosim-client-fmu-v2" },
     { name = "ecosim-client-python" },
     { name = "ecosim-common" },
@@ -547,7 +568,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ecosim-cli", extras = ["pandas"], editable = "../ecosim-cli" },
+    { name = "ecosim", extras = ["pandas"], editable = "../ecosim" },
     { name = "ecosim-client-fmu-v2", editable = "../ecosim-client-fmu-v2" },
     { name = "ecosim-client-python", editable = "../ecosim-client-python" },
     { name = "ecosim-common", editable = "../ecosim-common" },

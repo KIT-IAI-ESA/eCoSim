@@ -7,8 +7,8 @@ Thirteen independent uv projects. Each has its own `pyproject.toml`, `uv.lock` a
 
 | Subproject | Import package | Purpose |
 | --- | --- | --- |
-| `ecosim-cli` | `ecosim` | The `ecosim` command to write, check and run a simulation locally and to read its results |
-| `ecosim` | none | Has no code, it installs `ecosim-cli` and passes on its extras, so that `pip install ecosim` works |
+| `ecosim-cli` | `ecosim` | The code of the `ecosim` command to write, check and run a simulation locally and to read its results |
+| `ecosim` | none | The package that users install. Has no code, it declares the `ecosim` command, installs `ecosim-cli` and passes on its extras |
 | `ecosim-common` | `ecosim_common` | Shared abstractions: config, communication, simulation primitives |
 | `ecosim-common-fmpy` | `ecosim_common_fmpy` | Shared FMU/fmpy code for the FMU clients and `ecosim-hpc` |
 | `ecosim-server` | `ecosim_server` | The simulation server: state, repositories, measurements |

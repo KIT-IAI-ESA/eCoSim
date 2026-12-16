@@ -64,5 +64,5 @@ services:
       context: ../..
       dockerfile: dev/docker/Dockerfile
       args:
-        SOURCE_DIR: ecosim-cli
+        SOURCE_DIR: ecosim
         COMMAND_NAME: ecosim

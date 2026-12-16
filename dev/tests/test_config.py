@@ -49,7 +49,7 @@ def test_no_subproject_is_left_out_of_the_unit_tests_in_ci() -> None:
 def test_every_subproject_with_code_is_type_checked_by_its_own_mypy_hook() -> None:
     hooks = [hook for repository in read_yaml(REPO_ROOT / ".pre-commit-config.yaml")["repos"] for hook in repository["hooks"]]
     subproject_hooks = {hook["entry"]: hook["files"] for hook in hooks if hook.get("entry", "").startswith("python dev/run_mypy.py ")}
-    # ecosim has no import package, it only installs ecosim-cli
+    # ecosim has no import package, its code is in ecosim-cli
     with_code = [path for path, _ in SUBPROJECTS if any(path.glob("*/__init__.py"))]
 
     assert subproject_hooks == {f"python dev/run_mypy.py {path.name}": f"^{path.name}/" for path in with_code}
