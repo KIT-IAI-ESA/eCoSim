@@ -16,7 +16,7 @@ from ecosim_common.communication.data.server_interface_settings import ServerInt
 
 from ecosim.check.findings import Findings, problem_of_ini_file, with_the_file
 from ecosim.check.fmu_check import ModelCheck, fmu_check
-from ecosim.run.process_programs import client_on_the_path
+from ecosim.run.process_programs import HOW_TO_INSTALL_THE_PYRO5_CLIENT, client_on_the_path
 
 IMPORT_TIMEOUT_IN_SECONDS = 60
 
@@ -69,7 +69,10 @@ def _pyro_findings(directory: SimulatorDirectory, before_a_run: bool) -> Finding
         host, port = config_parser.get_string("pyro", "pyro_host"), config_parser.get_int("pyro", "pyro_port")
     except Exception as error:
         return Findings(problems=[problem_of_ini_file(error=error, ini_file=config_parser.config_file)])
-    not_installed = f"{directory.path}: only pyro_host and pyro_port of [pyro] were checked. ecosim-client-pyro5 is not installed."
+    not_installed = (
+        f"{directory.path}: only pyro_host and pyro_port of [pyro] were checked. ecosim-client-pyro5 is not installed. "
+        + HOW_TO_INSTALL_THE_PYRO5_CLIENT
+    )
     findings = Findings(
         warnings=[not_installed] if pyro_config_class is None else pyro_config_class.unknown_key_warnings(config_parser=config_parser),
     )

@@ -5,6 +5,10 @@ from pathlib import Path
 
 from ecosim_common.client.config.client_type import ClientType
 
+HOW_TO_INSTALL_THE_PYRO5_CLIENT = (
+    'Install it with uv tool install "ecosim-cli[pyro5]", or with pip install "ecosim[pyro5]" in the virtual environment of ecosim.'
+)
+
 
 def server_program() -> list[str]:
     return [sys.executable, "-m", "ecosim_server.main"]
@@ -33,6 +37,6 @@ def _how_to_install(client_type: ClientType, simulator_directory_path: Path) -> 
                 + "environment and put that environment on the PATH. See the MATLAB client guide."
             )
         case ClientType.Pyro5:
-            return f"{simulator_directory_path} is a Pyro5 model, but {script} is not installed. Install ecosim-cli[pyro5]."
+            return f"{simulator_directory_path} is a Pyro5 model, but {script} is not installed. {HOW_TO_INSTALL_THE_PYRO5_CLIENT}"
         case _:
             return f"{simulator_directory_path} needs {script}. It is not installed."
