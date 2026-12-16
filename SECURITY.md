@@ -14,8 +14,12 @@ Fixes go into the latest version only.
 
 The server and the clients talk without a login and without encryption, so anyone who can reach
 the server port can join a run or send it messages. By default the server only listens on
-`localhost`. When you set another host, run eCoSim only in a network you trust, for example inside
-a cluster job or behind a firewall. The same goes for the port of a Pyro5 model.
+`localhost`. When you set another host, run eCoSim only in a network you trust, for example behind
+a firewall. The same goes for the port of a Pyro5 model.
+
+An HPC run with `ecosim-hpc` starts a Dask scheduler and workers. Dask asks for no login, so anyone
+who can reach their ports can run code on those machines. On a shared cluster that can include
+other users. `local-run-hpc.sh` keeps Dask on `localhost`.
 
 With PostgreSQL, use a database user with a password and only the rights eCoSim needs. The HPC job
 scripts start their own PostgreSQL with a password login.

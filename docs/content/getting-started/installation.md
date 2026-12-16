@@ -78,6 +78,7 @@ To work on eCoSim itself, start with [Project setup](../development/project-setu
 
 The server and the clients talk without a login and without encryption, so anyone who can reach the
 server port can join a run. By default the server only listens on `localhost`. When you set another
-host, run eCoSim only in a network you trust, for example inside a cluster job or behind a firewall.
-The [security policy](https://github.com/KIT-IAI-ESA/eCoSim/blob/main/SECURITY.md) says how to report
-a security problem.
+host, run eCoSim only in a network you trust, for example behind a firewall. An HPC run also opens the
+ports of Dask, which run any code they get. The
+[security policy](https://github.com/KIT-IAI-ESA/eCoSim/blob/main/SECURITY.md) says more about this and how
+to report a security problem.
