@@ -175,3 +175,7 @@ By default Dask uses the network with the default route, and every worker has 1 
 InfiniBand, give the name of its interface, like `--network-interface ib0`. The job stops right away if a node
 does not have that interface. For 4 threads per worker, add `--threads-per-worker 4`, but the threads share one core
 unless you change `--bind-to core` in the script.
+
+Dask asks for no login, so anyone who can reach the scheduler or a worker can run code there. On a shared cluster
+that can include other users, as the
+[security policy](https://github.com/KIT-IAI-ESA/eCoSim/blob/main/SECURITY.md#running-ecosim-safely) says.

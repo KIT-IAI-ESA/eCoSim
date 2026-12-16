@@ -19,7 +19,9 @@ trap stop_dask EXIT
 
 # the file of an earlier run points at a scheduler that is gone
 rm -f "$scheduler_file"
-uv run --project .. dask scheduler --scheduler-file "$scheduler_file" > dask-scheduler.log 2>&1 &
+# Dask runs any code it gets, so it only listens on this machine
+uv run --project .. dask scheduler --host 127.0.0.1 --dashboard-address 127.0.0.1:8787 \
+    --scheduler-file "$scheduler_file" > dask-scheduler.log 2>&1 &
 process_ids+=("$!")
 for _ in $(seq "$startup_timeout_in_seconds"); do
     [ -f "$scheduler_file" ] && break
@@ -30,7 +32,8 @@ if [ ! -f "$scheduler_file" ]; then
     exit 1
 fi
 
-uv run --project .. dask worker --scheduler-file "$scheduler_file" --nworkers "${DASK_WORKERS:-2}" > dask-workers.log 2>&1 &
+uv run --project .. dask worker --host 127.0.0.1 --dashboard-address 127.0.0.1:0 \
+    --scheduler-file "$scheduler_file" --nworkers "${DASK_WORKERS:-2}" > dask-workers.log 2>&1 &
 process_ids+=("$!")
 
 uv run --project .. ecosim-hpc --interactive \

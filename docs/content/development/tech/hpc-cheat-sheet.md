@@ -49,10 +49,12 @@ mpirun -np 4 uv run ecosim-hpc \
 writes. In `examples/building_hpc`:
 
 1. Start the scheduler and the workers, each in a terminal of its own:
-   - with `mpirun`: `mpirun -np 3 uv run dask-mpi --scheduler-file scheduler.json`, which gives a
-     scheduler and 2 workers
-   - without it, on one machine: `uv run dask scheduler --scheduler-file scheduler.json` and
-     `uv run dask worker --scheduler-file scheduler.json --nworkers 2`
+   - with `mpirun`: `mpirun -np 3 uv run dask-mpi --scheduler-file scheduler.json --interface lo`, which
+     gives a scheduler and 2 workers
+   - without it, on one machine: `uv run dask scheduler --host 127.0.0.1 --scheduler-file scheduler.json` and
+     `uv run dask worker --host 127.0.0.1 --scheduler-file scheduler.json --nworkers 2`
+
+   Dask runs any code it gets and asks for no login, so on one machine keep it on `127.0.0.1` or `lo`.
 2. Start the simulation once `scheduler.json` exists:
 
    ```shell
