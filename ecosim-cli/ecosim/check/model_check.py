@@ -16,6 +16,7 @@ from ecosim_common.communication.data.server_interface_settings import ServerInt
 
 from ecosim.check.findings import Findings, problem_of_ini_file, with_the_file
 from ecosim.check.fmu_check import ModelCheck, fmu_check
+from ecosim.run.process_programs import client_on_the_path
 
 IMPORT_TIMEOUT_IN_SECONDS = 60
 
@@ -43,13 +44,19 @@ def model_check(
 def _matlab_findings(directory: SimulatorDirectory) -> Findings:
     # the MATLAB client needs Python 3.12 and often has its own environment
     if importlib.util.find_spec("ecosim_client_matlab") is None:
-        return Findings(warnings=[f"{directory.path}: [matlab] was not checked. ecosim-client-matlab is not installed."])
+        return Findings(warnings=[_matlab_not_checked(directory=directory)])
     try:
         matlab_config_class = importlib.import_module("ecosim_client_matlab.matlab_config").MatlabConfig
         matlab_config_class(directory.config_parser)
     except Exception as error:
         return Findings(problems=[problem_of_ini_file(error=error, ini_file=directory.config_parser.config_file)])
     return Findings(warnings=matlab_config_class.unknown_key_warnings(config_parser=directory.config_parser))
+
+
+def _matlab_not_checked(directory: SimulatorDirectory) -> str:
+    if client_on_the_path(client_type=ClientType.Matlab) is None:
+        return f"{directory.path}: [matlab] was not checked. ecosim-client-matlab is not installed."
+    return f"{directory.path}: [matlab] was not checked, because ecosim-client-matlab runs from its own environment."
 
 
 def _pyro_findings(directory: SimulatorDirectory, before_a_run: bool) -> Findings:

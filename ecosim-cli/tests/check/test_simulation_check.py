@@ -1,4 +1,5 @@
 import re
+import sys
 from pathlib import Path
 
 import fmpy
@@ -296,15 +297,39 @@ def test_a_python_model_that_imports_a_package_that_is_not_installed_is_a_proble
     assert "gridmodels_not_installed" in problem
 
 
-def test_a_matlab_model_is_not_checked_without_the_matlab_client(simulation: Path) -> None:
+def _add_matlab_room_simulator(simulation: Path) -> Path:
     room = add_room_simulator(simulation=simulation)
     (room / "room.py").rename(room / "setup.m")
     replace_in_file(file=room / "preferences.ini", old="[python]\nmodel=room:Room", new="[matlab]\nscriptfolder=.")
+    return room
+
+
+def test_a_matlab_model_is_not_checked_without_the_matlab_client(simulation: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    room = _add_matlab_room_simulator(simulation=simulation)
+    monkeypatch.setenv("PATH", str(tmp_path))
 
     check = check_of(simulation)
 
     assert check.findings.problems == []
     assert f"{room}: [matlab] was not checked. ecosim-client-matlab is not installed." in check.findings.warnings
+
+
+def test_a_matlab_model_is_not_checked_with_the_matlab_client_of_its_own_environment(
+    simulation: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    room = _add_matlab_room_simulator(simulation=simulation)
+    client_folder = tmp_path / "matlab-client"
+    client_folder.mkdir()
+    # Windows only finds a program with an extension of PATHEXT
+    (client_folder / ("ecosim-client-matlab.exe" if sys.platform == "win32" else "ecosim-client-matlab")).touch(mode=0o755)
+    monkeypatch.setenv("PATH", str(client_folder))
+
+    check = check_of(simulation)
+
+    assert check.findings.problems == []
+    assert f"{room}: [matlab] was not checked, because ecosim-client-matlab runs from its own environment." in check.findings.warnings
 
 
 def test_a_pyro5_object_that_nothing_listens_on_is_a_warning(simulation: Path) -> None:
