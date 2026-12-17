@@ -1,8 +1,12 @@
+import os
 import shutil
+from contextlib import redirect_stdout
+from io import BytesIO, TextIOWrapper
 from pathlib import Path
 
 import pytest
 from ecosim.check.check_command import main as check_main
+from ecosim.parameters.parameters_command import main
 from ecosim_common.client.config.client_config import SimpleClientConfig
 from ecosim_common.config.config_parser import ConfigParser
 from ecosim_common.tech.one_line_errors import DEBUG_HINT
@@ -116,6 +120,27 @@ def test_the_line_ends_and_the_other_bytes_of_the_file_stay(tmp_path: Path, caps
     shown_lines(passed_arguments=[str(ini_file.parent), "parameter", "--add"], capsys=capsys)
 
     assert ini_file.read_bytes() == content + b"start_values =\r\n    Float64_fixed_parameter = 0\r\n    Float64_tunable_parameter = 0\r\n"
+
+
+def test_a_list_that_cannot_be_printed_does_not_hide_what_was_added(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    ini_file = write_house_simulator(directory=tmp_path / "building")
+
+    # the description has a degree sign
+    with redirect_stdout(TextIOWrapper(BytesIO(), encoding="ascii")), pytest.raises(UnicodeEncodeError):
+        main(passed_arguments=[str(ini_file.parent), "surAzi_N", "--add"])
+
+    assert capsys.readouterr().err == f"Added the start value of the FMU for 1 variable to {ini_file}. Change it there.\n"
+
+
+def test_a_closed_pipe_does_not_hide_what_was_added(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    ini_file = write_house_simulator(directory=tmp_path / "building")
+    read_end, write_end = os.pipe()
+    os.close(read_end)
+
+    with pytest.raises(OSError), open(write_end, mode="w", encoding="utf-8") as closed_pipe, redirect_stdout(closed_pipe):
+        main(passed_arguments=[str(ini_file.parent), "surAzi_N", "--add"])
+
+    assert capsys.readouterr().err == f"Added the start value of the FMU for 1 variable to {ini_file}. Change it there.\n"
 
 
 def test_add_with_an_fmu_file_asks_for_the_simulator_folder(capsys: pytest.CaptureFixture[str]) -> None:

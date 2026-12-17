@@ -53,5 +53,12 @@ def main(passed_arguments: Sequence[str]) -> int:
         terminal_width=shutil.get_terminal_size().columns if sys.stdout.isatty() else None,
         added=settable_variables.add_to_ini_file(variables=shown) if options.add else None,
     )
-    print("\n".join(report.lines()))
+    try:
+        # without the flush, a short list fails only when Python exits
+        print("\n".join(report.lines()), flush=options.add)
+    except (OSError, UnicodeEncodeError):
+        # the ini file is already changed, for example with | head -1
+        if report.added is not None:
+            print("\n".join(report.added.lines()), file=sys.stderr)
+        raise
     return ShutdownManager.SUCCESS_EXIT_CODE
