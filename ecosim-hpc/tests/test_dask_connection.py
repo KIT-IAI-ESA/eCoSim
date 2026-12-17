@@ -1,9 +1,11 @@
+import time
 from pathlib import Path
 from typing import Generator
 from unittest import mock
 
 import pytest
 from dask import distributed
+from ecosim_hpc.client_manager import client_run
 from ecosim_hpc.config.cli_arguments import HPCServerCliArguments
 from ecosim_hpc.dask_connection import connect_or_start_dask_cluster
 from ecosim_test_common.esp_monkey_patch import ESPMonkeyPatch
@@ -77,6 +79,33 @@ def test_interactive_mode_connects_through_the_given_scheduler_file(esp_monkey_p
     with distributed.LocalCluster(n_workers=0, dashboard_address=None, scheduler_kwargs={"scheduler_file": str(scheduler_file)}) as cluster:
         with connect_or_start_dask_cluster(HPCServerCliArguments()) as dask_client:
             assert dask_client.scheduler_info()["address"] == cluster.scheduler_address
+
+
+def test_interactive_mode_rejects_a_scheduler_with_a_client_of_another_run_but_not_with_other_tasks(
+    esp_monkey_patch: ESPMonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    scheduler_file = tmp_path / "scheduler.json"
+    esp_monkey_patch.set_sys_arg("--interactive")
+    esp_monkey_patch.set_sys_arg("--scheduler-file", str(scheduler_file))
+
+    def wait_until_the_scheduler_has(task_count: int) -> None:
+        while len(cluster.scheduler.tasks) < task_count:
+            time.sleep(0.01)
+
+    # without a worker every task stays on the scheduler
+    with (
+        distributed.LocalCluster(n_workers=0, dashboard_address=None, scheduler_kwargs={"scheduler_file": str(scheduler_file)}) as cluster,
+        distributed.Client(cluster) as other_dask_client,
+    ):
+        distributed.fire_and_forget(other_dask_client.submit(time.sleep, 0))
+        wait_until_the_scheduler_has(task_count=1)
+        connect_or_start_dask_cluster(HPCServerCliArguments()).close()
+
+        distributed.fire_and_forget(other_dask_client.submit(client_run, None, None, None))
+        wait_until_the_scheduler_has(task_count=2)
+        with pytest.raises(SystemExit, match="clients of another run"):
+            connect_or_start_dask_cluster(HPCServerCliArguments())
 
 
 def test_interactive_mode_rejects_a_missing_scheduler_file(client_class: mock.MagicMock, esp_monkey_patch: ESPMonkeyPatch, tmp_path: Path) -> None:
