@@ -42,9 +42,16 @@ def shown_path(path: Path) -> str:
     return os.path.relpath(absolute) if absolute.is_relative_to(Path.cwd()) else str(absolute)
 
 
-def ecosim_program(environment: Mapping[str, str] = os.environ) -> list[str]:
-    # uv run sets UV
-    return ["uv", "run", "ecosim"] if environment.get("UV") else ["ecosim"]
+def ecosim_program(environment: Mapping[str, str] = os.environ, prefix: str = sys.prefix, base_prefix: str = sys.base_prefix) -> list[str]:
+    # uv run and uvx set UV
+    if not environment.get("UV"):
+        return ["ecosim"]
+    # both put their environment first on the PATH, but only uv run sets VIRTUAL_ENV to it
+    own_environment = Path(prefix).resolve()
+    is_first_on_path = Path(os.get_exec_path(env=environment)[0]).parent.resolve() == own_environment
+    is_active = Path(environment.get("VIRTUAL_ENV", "")).resolve() == own_environment
+    is_uvx = prefix != base_prefix and is_first_on_path and not is_active
+    return ["uvx", "ecosim"] if is_uvx else ["uv", "run", "ecosim"]
 
 
 def command_text(arguments: Sequence[str]) -> str:
