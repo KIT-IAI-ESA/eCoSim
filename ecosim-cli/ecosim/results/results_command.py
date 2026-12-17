@@ -21,11 +21,12 @@ def build_parser() -> EcosimArgumentParser:
     parser = command_parser(
         name="results",
         description="Shows the results of a run with the minimum, mean and maximum of every output. "
-        + "With --csv it writes them as one table to a CSV file.",
+        + "With --csv it writes them as one table to a CSV file, with --csv-folder as one file per simulator.",
         examples=(
             "ecosim results building",
             "ecosim results building --csv results.csv",
             "ecosim results building --interface house.T_indoor --interface weather --csv temperatures.csv",
+            "ecosim results building --csv-folder csv_files",
             "ecosim results --server-config building/server/preferences.ini --database-schema run_2",
         ),
     )
@@ -51,6 +52,7 @@ def _add_table_options(parser: EcosimArgumentParser) -> None:
         help="Show only this column, or all columns of a simulator or an array. Can be given several times.",
     )
     table_options.add_argument("--csv", metavar="FILE", help="Write the shown columns to this CSV file.")
+    table_options.add_argument("--csv-folder", metavar="FOLDER", help="Write the shown columns to one CSV file per simulator in this folder.")
 
 
 def main(passed_arguments: Sequence[str]) -> int:
@@ -80,9 +82,22 @@ def _show(table: ResultTable, source: ResultsSource, options: argparse.Namespace
     left_out_inputs = 0 if options.inputs or interface_names else sum(column.is_input for column in table.columns)
     style = TerminalStyle.of_stream(stream=sys.stdout)
     print("\n".join([*overview_lines(table=shown, source=source.description(), left_out_inputs=left_out_inputs, style=style), ""]))
-    if options.csv is None:
+    if options.csv is None and options.csv_folder is None:
         print("Add --csv results.csv to write the table to a file.")
-        return
-    shown.write_csv(file=Path(options.csv))
-    rows, columns = readable_count(count=len(shown.rows), noun="row"), readable_count(count=len(shown.columns), noun="column")
-    print(f"Wrote {rows} and {columns} to {shown_path(path=Path(options.csv))}.")
+    # the folder first, as --csv can name a file in it
+    if options.csv_folder is not None:
+        _write_csv_per_simulator(table=shown, directory=Path(options.csv_folder))
+    if options.csv is not None:
+        _write_csv(table=shown, file=Path(options.csv))
+
+
+def _write_csv_per_simulator(table: ResultTable, directory: Path) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    for simulator_name in dict.fromkeys(column.simulator_name for column in table.columns):
+        _write_csv(table=table.select_simulator(simulator_name=simulator_name), file=directory / f"{simulator_name}.csv")
+
+
+def _write_csv(table: ResultTable, file: Path) -> None:
+    table.write_csv(file=file)
+    rows, columns = readable_count(count=len(table.rows), noun="row"), readable_count(count=len(table.columns), noun="column")
+    print(f"Wrote {rows} and {columns} to {shown_path(path=file)}.")

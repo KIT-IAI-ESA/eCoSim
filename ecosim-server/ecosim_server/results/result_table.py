@@ -44,6 +44,9 @@ class ResultTable:
         """Returns the columns that match the names, in the order of the names."""
         return self._with_positions(positions=self._positions_of(names=names))
 
+    def select_simulator(self, simulator_name: str) -> ResultTable:
+        return self._with_positions(positions=[position for position, column in enumerate(self.columns) if column.simulator_name == simulator_name])
+
     def matches(self, name: str) -> bool:
         return bool(self._positions_matching(columns=self.columns, name=name))
 

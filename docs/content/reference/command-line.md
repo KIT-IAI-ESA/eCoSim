@@ -194,12 +194,13 @@ ecosim run building --steps 100 --database-type postgres --database-schema run_2
 
 ## ecosim results
 
-`ecosim results`: Shows the results of a run with the minimum, mean and maximum of every output. With --csv it writes them as one table to a CSV file.
+`ecosim results`: Shows the results of a run with the minimum, mean and maximum of every output. With --csv it writes them as one table to a CSV file, with --csv-folder as one file per simulator.
 
 ```shell
 ecosim results building
 ecosim results building --csv results.csv
 ecosim results building --interface house.T_indoor --interface weather --csv temperatures.csv
+ecosim results building --csv-folder csv_files
 ecosim results --server-config building/server/preferences.ini --database-schema run_2
 ```
 
@@ -223,6 +224,7 @@ ecosim results --server-config building/server/preferences.ini --database-schema
 | `--inputs` |  | flag | Show the inputs too. |
 | `--interface NAME` |  |  | Show only this column, or all columns of a simulator or an array. Can be given several times. |
 | `--csv FILE` |  |  | Write the shown columns to this CSV file. |
+| `--csv-folder FOLDER` |  |  | Write the shown columns to one CSV file per simulator in this folder. |
 
 **Results in PostgreSQL**
 
