@@ -18,16 +18,13 @@
 </div>
 
 eCoSim runs several simulation models together as one simulation, for example a house, its heating
-and the weather. In every step it passes the outputs of each model on to the models that need them.
+and the weather. The models exchange their values in every step.
 
 <img alt="The commands of the quick start in a terminal" src="docs/readme-images/quick-start.svg" width="100%">
 
-This is the [quick start](#quick-start) in a terminal, with the waits cut short and only the house in the results.
-
-Your models can be FMUs (FMI 2.0 or 3.0), MATLAB scripts or
-[Python code](https://ecosim.easimov.com/docs/guides/python-client). The results go into files or into
-PostgreSQL. The [HPC guide](https://ecosim.easimov.com/docs/guides/hpc-cluster) shows how to run a simulation on a
-cluster.
+A model can be an FMU (FMI 2.0 or 3.0), a MATLAB script or
+[Python code](https://ecosim.easimov.com/docs/guides/python-client). The results are saved in files or in PostgreSQL.
+Large simulations can run on an [HPC cluster](https://ecosim.easimov.com/docs/guides/hpc-cluster).
 
 ```mermaid
 ---
@@ -55,12 +52,7 @@ flowchart TB
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/). If you do not have Python 3.12 or newer, uv
-downloads it for you. The building example runs on Windows and on newer Linux, such as Ubuntu 22.04, Debian 12 or RHEL 9.
-It does not run on macOS yet, because its FMUs have no binary for it.
-
-Install the `ecosim` command and run the building example. It has three models, runs 100 steps and needs no
-database:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run the building example:
 
 ```shell
 uv tool install ecosim
@@ -70,18 +62,18 @@ ecosim run building --steps 100
 ecosim results building
 ```
 
-The results and the logs end up in `building/results`. Without uv, `pip install ecosim` in a virtual environment
-with Python 3.12 or newer brings the same command. The [documentation](https://ecosim.easimov.com/docs) starts with a
-[quick start](https://ecosim.easimov.com/docs/getting-started/quick-start) that explains each step and shows how
-to use your own FMUs.
+The example needs Windows or a recent Linux (Ubuntu 22.04, Debian 12, RHEL 9 or newer). eCoSim also runs on macOS, but
+the example does not yet. Without uv, use `pip install ecosim` in a virtual environment with Python 3.12 or newer.
+
+The [documentation](https://ecosim.easimov.com/docs/getting-started/quick-start) explains each step and how to use
+[your own models](https://ecosim.easimov.com/docs/getting-started/your-own-models).
 
 ## Contributing, citing and licence
 
-Questions, bug reports and pull requests are welcome, [Contributing](CONTRIBUTING.md) says how. To cite eCoSim, use
-[CITATION.cff](CITATION.cff) or "Cite this repository" on the GitHub page. eCoSim is released under the
-[Apache License 2.0](LICENSE).
+Questions, bug reports and pull requests are welcome, see [Contributing](CONTRIBUTING.md). To cite eCoSim, use
+[CITATION.cff](CITATION.cff). The licence is [Apache 2.0](LICENSE).
 
-eCoSim is part of [eASiMOV](https://easimov.cloud.iai.kit.edu). It is a project of the
-[Energy System Analysis](https://www.iai.kit.edu/english/groups_4104.php) research group at the
-[Institute for Automation and Applied Informatics (IAI)](https://www.iai.kit.edu/english/index.php)
-of the [Karlsruhe Institute of Technology (KIT)](https://www.kit.edu/english/index.php).
+eCoSim is part of [eASiMOV](https://easimov.cloud.iai.kit.edu) and is developed by the
+[Energy System Analysis](https://www.iai.kit.edu/english/groups_4104.php) group at the
+[Institute for Automation and Applied Informatics (IAI)](https://www.iai.kit.edu/english/index.php) of the
+[Karlsruhe Institute of Technology (KIT)](https://www.kit.edu/english/index.php).
