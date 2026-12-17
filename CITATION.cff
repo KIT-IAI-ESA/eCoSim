@@ -11,8 +11,8 @@ authors:
     family-names: Çakmak
     orcid: "https://orcid.org/0000-0002-1463-7606"
 license: Apache-2.0
-version: 0.1.1
-date-released: "2026-12-15"
+version: 0.1.2
+date-released: "2026-12-17"
 repository-code: "https://github.com/eASiMOV/eCoSim"
 url: "https://ecosim.easimov.com/"
 keywords:
