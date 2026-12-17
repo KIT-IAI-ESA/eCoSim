@@ -61,8 +61,8 @@ unless it is one of the `EXCLUDED_PROJECTS` in `dev/run_unit_tests.py`:
           - ecosim-<name>
 ```
 
-The `macos-unit-tests` job in `.github/workflows/macos-tests.yml` has its own list of subprojects. Add the new one
-there too, if it has tests.
+The `macos-unit-tests` job in `.github/workflows/macos-tests.yml` runs the script without a subproject, so it tests
+the new one as well.
 
 ## 5. `.github/workflows/release.yml`, if it is published
 
