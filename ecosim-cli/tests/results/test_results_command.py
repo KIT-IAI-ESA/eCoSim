@@ -108,6 +108,43 @@ def test_the_csv_has_a_time_column_and_the_chosen_columns_in_their_order(tmp_pat
     assert lines[-1] == f"Wrote 2 rows and 5 columns to {csv_file}."
 
 
+def test_the_csv_folder_gets_a_file_per_simulator_with_its_shown_columns(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    results = write_results(directory=tmp_path / "results", steps=2)
+    csv_folder = tmp_path / "new" / "csv_files"
+
+    lines = shown_lines(passed_arguments=[str(results), "--csv-folder", str(csv_folder)], capsys=capsys)
+
+    assert {file.name: file.read_text(encoding="utf-8").splitlines() for file in csv_folder.iterdir()} == {
+        "house.csv": [
+            "time,house.T_room",
+            "2023-01-01T00:15:00+00:00,290.0",
+            "2023-01-01T00:30:00+00:00,290.3333333333333",
+        ],
+        "weather.csv": [
+            "time,weather.T_out,weather.profile[0],weather.profile[1],weather.profile[2]",
+            "2023-01-01T00:15:00+00:00,270.0,1.0,2.0,3.0",
+            "2023-01-01T00:30:00+00:00,271.0,1.0,2.0,4.0",
+        ],
+    }
+    assert lines[-2:] == [
+        f"Wrote 2 rows and 4 columns to {csv_folder / 'weather.csv'}.",
+        f"Wrote 2 rows and 1 column to {csv_folder / 'house.csv'}.",
+    ]
+
+
+def test_the_csv_in_the_new_csv_folder_gets_the_same_columns(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    results = write_results(directory=tmp_path / "results", steps=2)
+    csv_folder = tmp_path / "csv_files"
+    csv_file = csv_folder / "all.csv"
+
+    table_options = ["--inputs", "--interface", "house", "--csv", str(csv_file), "--csv-folder", str(csv_folder)]
+    shown_lines(passed_arguments=[str(results), *table_options], capsys=capsys)
+
+    assert sorted(file.name for file in csv_folder.iterdir()) == ["all.csv", "house.csv"]
+    assert csv_file.read_text(encoding="utf-8").startswith("time,house.T_room,house.T_out_in\n")
+    assert (csv_folder / "house.csv").read_bytes() == csv_file.read_bytes()
+
+
 def test_a_misspelled_interface_suggests_the_closest_column(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     results = write_results(directory=tmp_path / "results", steps=2)
 

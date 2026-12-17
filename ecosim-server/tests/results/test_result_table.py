@@ -25,6 +25,13 @@ def test_a_simulator_or_an_array_name_selects_all_its_columns(table: ResultTable
     assert table.select(names=["house"]).column_names() == ("house.T_room",)
 
 
+def test_select_simulator_leaves_out_a_simulator_whose_name_starts_the_same(table: ResultTable) -> None:
+    new_names = {"house": "house", "weather": "house.v2"}
+    renamed = replace(table, columns=tuple(replace(column, simulator_name=new_names[column.simulator_name]) for column in table.columns))
+
+    assert renamed.select_simulator(simulator_name="house").column_names() == ("house.T_room",)
+
+
 def test_the_values_of_a_name_that_matches_several_columns_are_rejected(table: ResultTable) -> None:
     with pytest.raises(ValueError) as raised:
         table.values("weather.profile")

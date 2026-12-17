@@ -59,6 +59,22 @@ or input, named like `house.T_indoor`, and an array gets one column per position
 To pick the columns, give `--interface` as often as you need: one output or input, a whole simulator like `house`,
 or an array like `source.y`. Without it the file has every column of the table, and with `--inputs` the inputs too.
 
+`--csv-folder` writes one file per simulator into a folder:
+
+```shell
+ecosim results building --csv-folder csv_files
+```
+
+```text
+...
+Wrote 100 rows and 6 columns to csv_files/house.csv.
+Wrote 100 rows and 7 columns to csv_files/occupancy.csv.
+Wrote 100 rows and 11 columns to csv_files/weather.csv.
+```
+
+The files have the format of `--csv`, and `--interface` and `--inputs` pick their columns in the same way. The columns
+keep the simulator in their names, like `house.T_indoor`, so the names stay different when you put files together.
+
 To read the file:
 
 - pandas: `pandas.read_csv("temperatures.csv", index_col="time", parse_dates=["time"])`
