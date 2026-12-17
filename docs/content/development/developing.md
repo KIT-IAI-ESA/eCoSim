@@ -50,8 +50,8 @@ The workflow `.github/workflows/docs.yml` builds the site for every pull request
 
 ## Container images
 
-`dev/docker/compose.yaml` builds one image each for the server and the FMU, MATLAB and Pyro5 clients from
-`dev/docker/Dockerfile`, tagged `localhost/ecosim-*`. Build them in the repository root:
+`dev/docker/compose.yaml` builds one image each for the server, the FMU, MATLAB, Pyro5 and Python clients and the
+`ecosim` command from `dev/docker/Dockerfile`, tagged `localhost/ecosim-*`. Build them in the repository root:
 
 - all images: `python dev/build_docker_images.py`
 - only some: `python dev/build_docker_images.py ecosim-server ecosim-client-fmu-v2`
