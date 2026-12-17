@@ -16,45 +16,29 @@ concurrency:
 
 # not a required check: a failed macOS test makes this run red, but does not block a merge
 jobs:
+  # one job for all subprojects: GitHub sometimes finds no runner for a macOS job
   macos-unit-tests:
     runs-on: macos-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        project:
-          - ecosim-common
-          - ecosim-common-fmpy
-          - ecosim-server
-          - ecosim-client-fmu-v2
-          - ecosim-client-fmu-v3
-          - ecosim-client-matlab
-          - ecosim-client-python
-          - ecosim-hpc
-          - ecosim-cli
+    timeout-minutes: 40
     env:
       UV_PYTHON: "3.12"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
         with:
-          cache-suffix: ${{ matrix.project }}-py${{ env.UV_PYTHON }}
-      - name: Sync
-        working-directory: ${{ matrix.project }}
-        run: uv sync --locked
-      - name: Put PostgreSQL on the path for the database tests
-        if: matrix.project == 'ecosim-server'
+          cache-suffix: unit-tests-py${{ env.UV_PYTHON }}
+      - name: Put PostgreSQL on the path for the database tests of ecosim-server
         run: |
           brew list --formula | grep -q '^postgresql@' || brew install postgresql@16
           echo "$(brew --prefix "$(brew list --formula | grep '^postgresql@' | sort -V | tail -1)")/bin" >> "$GITHUB_PATH"
       - name: Test
-        timeout-minutes: 20
-        run: uv run --no-project python dev/run_unit_tests.py ${{ matrix.project }}
+        timeout-minutes: 30
+        run: uv run --no-project python dev/run_unit_tests.py
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: macos-unit-tests-${{ matrix.project }}
-          path: ${{ matrix.project }}/report.xml
+          name: macos-unit-tests
+          path: ecosim-*/report.xml
           if-no-files-found: ignore
           retention-days: 14
 
