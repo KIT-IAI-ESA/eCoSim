@@ -49,8 +49,8 @@ class DaskChannel(ESPChannel, ShutdownListener):
     # written. Only the channel created by the accept loop is the listener, everything else connects.
     _endpoint: ChannelEndpoint = field(default=ChannelEndpoint.CONNECTOR)
     # both handles are created on first use and then kept, see '_queue_of'
-    _inbox_queue: distributed.Queue | None = field(default=None, init=False, repr=False)
-    _peer_inbox_queue: distributed.Queue | None = field(default=None, init=False, repr=False)
+    _inbox_queue: distributed.Queue | None = field(default=None, repr=False)
+    _peer_inbox_queue: distributed.Queue | None = field(default=None, repr=False)
     _channel_connection_registry: ChannelConnectionRegistry | None = field(default=None, init=False, repr=False)
     # the accept loop is one per cluster and shared by every channel, so only the channel that started it may stop it
     _started_listening: bool = field(default=False, init=False)
@@ -228,7 +228,10 @@ class DaskChannel(ESPChannel, ShutdownListener):
         try:
             self._peer_inbox().put(SimpleBinaryMessage.of_esp_channel_message(message=message).raw_message())
         except Exception as e:
-            DaskChannel._logger.error("Send messsage to server failed. Error: %s", e)
+            DaskChannel._logger.error("Sending a message failed: %s", e)
+            # when the Dask client closes, as on Ctrl-C, nobody waits for the message anymore
+            if self._is_internal_dask_client_running():
+                raise
 
     def is_listening_event(self) -> ParallelEvent:
         return self._is_listening
