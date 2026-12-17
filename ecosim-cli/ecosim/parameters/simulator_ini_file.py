@@ -59,6 +59,8 @@ class SimulatorIniFile:
     def _reason_to_leave_out(variable: ModelVariable, fmc_inputs: list[str]) -> str | None:
         if not variable.start:
             return "no start value in the FMU"
+        if "=" in variable.name or variable.name.startswith(("#", ";")):
+            return "start_values cannot have a name with = in it or with # or ; at its start"
         try:
             StartValue.of_text(name=variable.name, text=variable.start, variables={variable.name: variable}, input_names=fmc_inputs)
         except ValueError as reason:

@@ -15,7 +15,7 @@ from ecosim_common_fmpy.config.fmu_base_config import FMUBaseConfig
 from ecosim_common_fmpy.tech.read_model_description import read_model_description
 from ecosim_test_common.resources.resource_utils import fmu2_model_path, resource_path_file
 from ecosim_test_common.test_data.building_simulation import BUILDING_MODULES, skip_unless_fmpy_loads_the_building_fmus, write_building_simulation
-from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_without_start_value
+from ecosim_test_common.test_data.generate_changed_fmu import generate_fmu_with_renamed_variable, generate_fmu_without_start_value
 
 from tests.command_errors import error_of
 from tests.parameters.shown_lines import shown_lines
@@ -110,6 +110,22 @@ def test_a_variable_without_a_start_value_in_the_fmu_is_left_out(tmp_path: Path,
 
     assert ini_file.read_text(encoding="utf-8").endswith("start_values =\n    Float64_tunable_parameter = 0\n")
     assert lines[-1] == "Left out, no start value in the FMU: Float64_fixed_parameter"
+
+
+@pytest.mark.parametrize("name", ["gain=2", "#gain", ";gain"])
+def test_a_name_that_the_client_cannot_read_is_left_out(name: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    ini_file = write_feedthrough_simulator(directory=tmp_path / "fmu2")
+    generate_fmu_with_renamed_variable(
+        fmu_file=fmu2_model_path(),
+        directory=tmp_path / "fmu2",
+        old_name="Float64_fixed_parameter",
+        new_name=name,
+    )
+
+    lines = shown_lines(passed_arguments=[str(ini_file.parent), "--add"], capsys=capsys)
+
+    assert name not in ini_file.read_text(encoding="utf-8")
+    assert f"Left out, start_values cannot have a name with = in it or with # or ; at its start: {name}" in lines
 
 
 def test_the_line_ends_and_the_other_bytes_of_the_file_stay(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
