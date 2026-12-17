@@ -82,6 +82,17 @@ RHEL 9 have. `ecosim check` does not notice this, so the run stops at the start.
 example with [Docker](docker.md), whose images are new enough. An FMU of your own works when it was built on a Linux
 that is not newer than yours.
 
+### An umlaut in the folder on Windows
+
+```text
+occupancy#occupancy stopped with exit code 1. From building\results\2026-12-17_17-03-32\logs\occupancy#occupancy.log:
+    [ERROR] Not possible to open file "C:/Übung/building/results/2026-12-17_17-03-32/tmp/tmpnusue2on/resources/B_1_numOcc.txt": No such file or directory
+```
+
+Some FMUs, like two of the building example, read a data file when they start. On Windows they do not find it when the
+path has a letter like ä, ö, ü or ß, also in your user name. Put the simulation into a folder without such letters, like
+`C:\ecosim`, and run it there.
+
 ### Not exported for co-simulation
 
 ```text
