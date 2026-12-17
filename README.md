@@ -7,7 +7,7 @@
 
 **A co-simulation framework for energy systems.**
 
-[![checks](https://img.shields.io/github/check-runs/eASiMOV/eCoSim/main?label=checks&style=flat)](https://github.com/eASiMOV/eCoSim/actions?query=branch%3Amain)
+[![tests](https://img.shields.io/github/actions/workflow/status/eASiMOV/eCoSim/tests.yml?branch=main&label=tests&style=flat)](https://github.com/eASiMOV/eCoSim/actions/workflows/tests.yml?query=branch%3Amain)
 [![docs](https://img.shields.io/github/actions/workflow/status/eASiMOV/eCoSim/docs.yml?branch=main&label=docs&style=flat)](https://ecosim.easimov.com/docs)
 [![licence](https://img.shields.io/badge/licence-Apache%202.0-00876c?style=flat)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.12%20%7C%203.14-00876c?style=flat)](https://ecosim.easimov.com/docs/getting-started/installation)
