@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ecosim-cli"
-version = "0.1.1"
+version = "0.1.2"
 description = "The code of the ecosim command, install the package ecosim to use it"
 maintainers = [
     { name = "eASiMOV", email = "easimov@iai.kit.edu" }
@@ -23,22 +23,22 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "ecosim-client-fmu-v2==0.1.1",
-    "ecosim-client-fmu-v3==0.1.1",
-    "ecosim-client-python==0.1.1",
-    "ecosim-common==0.1.1",
-    "ecosim-common-fmpy==0.1.1",
-    "ecosim-server==0.1.1",
+    "ecosim-client-fmu-v2==0.1.2",
+    "ecosim-client-fmu-v3==0.1.2",
+    "ecosim-client-python==0.1.2",
+    "ecosim-common==0.1.2",
+    "ecosim-common-fmpy==0.1.2",
+    "ecosim-server==0.1.2",
     "fmpy>=0.3.30,<0.4",
 ]
 
 [project.optional-dependencies]
-pyro5 = ["ecosim-client-pyro5==0.1.1"]
-pandas = ["ecosim-server[pandas]==0.1.1"]
+pyro5 = ["ecosim-client-pyro5==0.1.2"]
+pandas = ["ecosim-server[pandas]==0.1.2"]
 
 [dependency-groups]
 dev = [
-    "ecosim-test-common==0.1.1",
+    "ecosim-test-common==0.1.2",
     "mypy==2.3.0",
     "pytest==9.1.1",
     "pytest-cov==7.1.0",

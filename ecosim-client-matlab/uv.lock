@@ -141,7 +141,7 @@ wheels = [
 
 [[package]]
 name = "ecosim-client-matlab"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "." }
 dependencies = [
     { name = "ecosim-common" },
@@ -183,7 +183,7 @@ dev = [
 
 [[package]]
 name = "ecosim-common"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "../ecosim-common" }
 dependencies = [
     { name = "cloudpickle" },
