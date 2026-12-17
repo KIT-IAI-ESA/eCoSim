@@ -6,8 +6,8 @@
 
 A co-simulation framework for energy systems.
 
-[![checks](https://img.shields.io/github/check-runs/KIT-IAI-ESA/eCoSim/main?label=checks&style=for-the-badge)](https://github.com/KIT-IAI-ESA/eCoSim/actions?query=branch%3Amain)
-[![docs](https://img.shields.io/github/actions/workflow/status/KIT-IAI-ESA/eCoSim/docs.yml?branch=main&label=docs&style=for-the-badge)](https://ecosim.easimov.com/docs)
+[![checks](https://img.shields.io/github/check-runs/eASiMOV/eCoSim/main?label=checks&style=for-the-badge)](https://github.com/eASiMOV/eCoSim/actions?query=branch%3Amain)
+[![docs](https://img.shields.io/github/actions/workflow/status/eASiMOV/eCoSim/docs.yml?branch=main&label=docs&style=for-the-badge)](https://ecosim.easimov.com/docs)
 [![licence](https://img.shields.io/badge/licence-Apache%202.0-00876c?style=for-the-badge)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.12%20%7C%203.14-00876c?style=for-the-badge)](https://ecosim.easimov.com/docs/getting-started/installation)
 [![FMI](https://img.shields.io/badge/FMI-2.0%20%7C%203.0-00876c?style=for-the-badge)](https://fmi-standard.org/)

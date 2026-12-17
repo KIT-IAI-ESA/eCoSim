@@ -28,7 +28,7 @@ FROM python:${PYTHON_VERSION}-slim-${DEBIAN_RELEASE}
 ARG COMMAND_NAME
 
 # links a published image to the repository on GitHub
-LABEL org.opencontainers.image.source="https://github.com/KIT-IAI-ESA/eCoSim"
+LABEL org.opencontainers.image.source="https://github.com/eASiMOV/eCoSim"
 
 COPY --from=build /opt/venv /opt/venv
 # '/opt/ecosim' is a fixed name, because the exec form of ENTRYPOINT below does not expand variables

@@ -52,7 +52,7 @@ pushes the release branch and shows the link that opens its pull request.
 | --- | --- |
 | `build` | `python -m release.check_release` stops the release unless every package on `main` has the entered version, it is newer than the latest release tag, its tag does not exist yet and no package has it on PyPI yet; `python -m release.write_release_notes` writes the notes of the version from the release history and stops the release if there are none; `python -m release.build_release_packages` builds the sdist of each package in `PACKAGES` and the wheel from it, without `[tool.uv.sources]` (`--no-sources`); the wheels are installed into a new environment outside the repository, every package is imported and every command runs with `--help`; `python -m release.build_example_zip` builds `examples/building.zip` from the tracked files of `examples/building` and `THIRD_PARTY_NOTICES.md` |
 | `publish` | uploads the packages to PyPI with trusted publishing (no token), then creates the tag `v1.0.0` on the released commit and the GitHub release with the packages, `building.zip` and the notes of the version as its text |
-| `images` | starts `release-images.yml`, which builds the container images of `dev/docker/compose.yaml` from the tag and pushes them to `ghcr.io/kit-iai-esa/<image>` with the version and as `latest`; the MATLAB client has no image, because it would have no MATLAB inside |
+| `images` | starts `release-images.yml`, which builds the container images of `dev/docker/compose.yaml` from the tag and pushes them to `ghcr.io/easimov/<image>` with the version and as `latest`; the MATLAB client has no image, because it would have no MATLAB inside |
 
 The tag is created after the upload, so until the packages are on PyPI, the version counts as not released.
 
@@ -95,7 +95,7 @@ GitHub, the README stays as it is.
 
 - on GitHub, the environment `pypi`, with only `main` under "Deployment branches and tags", optionally
   with required reviewers
-- on PyPI, every published package has a trusted publisher: owner `KIT-IAI-ESA`, repository `eCoSim`,
+- on PyPI, every published package has a trusted publisher: owner `eASiMOV`, repository `eCoSim`,
   workflow `release.yml`, environment `pypi`; any number of existing projects may share it
 - on GitHub, every container image is set to public once after its first push (Packages → the image → Package settings → Change visibility); a new package starts private
 

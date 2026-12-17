@@ -2,7 +2,7 @@ import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 
-const repository = "https://github.com/KIT-IAI-ESA/eCoSim";
+const repository = "https://github.com/eASiMOV/eCoSim";
 
 const config: Config = {
   title: "eCoSim",

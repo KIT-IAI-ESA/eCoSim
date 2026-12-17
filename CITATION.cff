@@ -13,7 +13,7 @@ authors:
 license: Apache-2.0
 version: 0.1.1
 date-released: "2026-12-15"
-repository-code: "https://github.com/KIT-IAI-ESA/eCoSim"
+repository-code: "https://github.com/eASiMOV/eCoSim"
 url: "https://ecosim.easimov.com/"
 keywords:
   - co-simulation
