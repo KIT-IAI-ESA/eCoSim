@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
+from uuid import uuid4
 
 from ecosim_common.client.config.client_config import ClientInterfaceConfig, SimulatorConfig
 from ecosim_common.config.config_parser import ConfigParser
@@ -65,7 +67,21 @@ class SimulatorIniFile:
 
     def _add_lines(self, start_value_lines: list[str]) -> None:
         ini_file = self.config_parser.config_file
-        # read like ConfigParser reads it, but with the line ends as they are
-        with ini_file.open(newline="") as file:
+        # read like ConfigParser reads it, but with the line ends as they are, r+ rejects a write-protected file
+        with ini_file.open(mode="r+", newline="") as file:
             text, encoding = file.read(), file.encoding
-        ini_file.write_bytes(StartValuesInIniText(text=text).with_added(start_value_lines=start_value_lines).encode(encoding))
+        content = StartValuesInIniText(text=text).with_added(start_value_lines=start_value_lines).encode(encoding)
+        # a symlink stays, the file behind it is replaced
+        SimulatorIniFile._replace_file(file=ini_file.resolve(), content=content)
+
+    @staticmethod
+    def _replace_file(file: Path, content: bytes) -> None:
+        """Writes a new file next to the old one first, so a full disk cannot cut the old one off."""
+        new_file = file.with_name(f".{file.name}-{uuid4().hex[:8]}")
+        new_file.touch()
+        try:
+            shutil.copymode(src=file, dst=new_file)
+            new_file.write_bytes(content)
+            new_file.replace(file)
+        finally:
+            new_file.unlink(missing_ok=True)
