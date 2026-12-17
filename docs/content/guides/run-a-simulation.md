@@ -132,7 +132,8 @@ the logs and the copy of `simulation.json`.
 
 The building example leaves `server` and `username` in that section empty. Fill in your PostgreSQL server and user
 there. For a single run you can give them as `--database-host` and `--database-user` instead. These options and
-the others that only `ecosim-server` has go after a `--`:
+the others that only `ecosim-server` has go after a `--`. If the user has a password, set it in the environment
+variable `PGPASSWORD` or in one of the [other ways](../reference/configuration-files.md#server):
 
 ```shell
 ecosim run building --steps 100 --database-type postgres -- --database-host localhost

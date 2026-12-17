@@ -78,8 +78,9 @@ your FMU starts on 1 January, keep the start date on 1 January, or the dates wil
 `simulation.json` has every output of every model. Remove the outputs you do not need to get smaller result files.
 
 For results in PostgreSQL, give `ecosim new` the option `--database-type postgres`. The `[database]` section of
-`server/preferences.ini` then has `server = localhost` and an empty `username`, so fill in your PostgreSQL user.
+`server/preferences.ini` then has `server = localhost` and an empty `username`, so fill in your PostgreSQL user. If
+the user has a password, set it in the environment variable `PGPASSWORD`.
 
 To change a parameter of an FMU, put it under `start_values` in its client config, as
-[Start values](../reference/configuration-files.md#start-values) shows. Use the name from `modelDescription.xml`
-inside the FMU, which is a zip file. After any change, check the simulation again with `ecosim check my_simulation`.
+[Start values](../reference/configuration-files.md#start-values) shows. `ecosim parameters model.fmu` lists the names.
+After any change, check the simulation again with `ecosim check my_simulation`.

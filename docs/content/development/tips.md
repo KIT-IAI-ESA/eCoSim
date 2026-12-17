@@ -2,8 +2,6 @@
 
 We look for these in reviews, on top of the [coding guidelines](coding-guidelines.md) and the [testing](testing.md) page.
 
-These points also serve as instructions for coding assistants, so they go into more detail than a person needs.
-
 ## Names
 
 - Stick to the words the code already uses, like `listener` and `connector`; made-up ones are harder to follow.

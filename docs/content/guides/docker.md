@@ -17,12 +17,14 @@ simulation folder like `ecosim run` does on your machine. Without Python, get th
 from the folder that contains `building` and look at its results:
 
 ```shell
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/easimov/ecosim run /simulation --steps 100
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/easimov/ecosim results /simulation
+docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/easimov/ecosim run /simulation --steps 100
+docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/easimov/ecosim results /simulation
 ```
 
 `-v` puts the simulation folder into the container, and the results are written into it. With `--user` the result
-files belong to you and not to root. The FMUs need a Linux binary. A MATLAB model cannot run this way, because MATLAB
+files belong to you and not to root. The images are made for `linux/amd64` only, so an ARM machine, like a newer Mac,
+needs the `--platform`. To write the results to a CSV file, give a path in `/simulation`, like
+`--csv /simulation/results.csv`. The FMUs need a Linux binary. A MATLAB model cannot run this way, because MATLAB
 needs its licence and no image has it inside.
 
 ## One container per program
@@ -52,7 +54,13 @@ The example comes in two variants that differ only in where the server stores it
 Each directory has a `compose.yaml` with the server and the four clients, and the config files of the server in
 `config/`. `simulation.json` is the same in both.
 
-All commands below run in `examples/docker/`. The first run downloads the images.
+The files are in the repository, so clone it first. All commands below run in `examples/docker/`, and the first run
+downloads the images:
+
+```shell
+git clone https://github.com/eASiMOV/ecosim.git
+cd ecosim/examples/docker
+```
 
 If you changed the code, `./build-and-run.sh` builds the images from your clone and runs the `file` variant with
 them, and `./build-and-run.sh postgres` runs the `postgres` variant. The script needs bash, so on Windows use WSL.

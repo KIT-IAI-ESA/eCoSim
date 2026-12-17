@@ -104,6 +104,7 @@ The one exception is `ecosim_server.results`. It reads the results of a run as o
 | `run_directory.py` | `RunDirectory`: the folder of one run, `SIMULATION/results/<start time>/` with the results, a copy of `simulation.json` and `logs/` |
 | `run/` | `ecosim run`. `LocalRun` starts the server and the clients, each in its own process group. `RunWatch` stops all of them when one fails or on a signal. `ProgressLine` shows the progress lines of the server, in a terminal as a bar on one line |
 | `results/` | `ecosim results`. Finds the results of a folder or a server config, reads them with `ecosim_server.results` and prints the overview or writes the CSV file |
+| `parameters/` | `ecosim parameters`. `SettableVariables` reads the variables of an FMU that can get a start value. `AddedStartValues` and `SimulatorIniFile` write them into the `preferences.ini` of a simulator |
 
 ### `ecosim_server`
 
