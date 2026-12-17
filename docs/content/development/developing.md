@@ -58,4 +58,4 @@ The workflow `.github/workflows/docs.yml` builds the site for every pull request
 
 It uses docker, or podman if docker is not installed. `examples/docker/build-and-run.sh` builds the two images of
 the [Docker example](../guides/docker.md) and runs it with them. A release pushes the images to
-`ghcr.io/kit-iai-esa/`, see [Releasing](releasing.md).
+`ghcr.io/easimov/`, see [Releasing](releasing.md).

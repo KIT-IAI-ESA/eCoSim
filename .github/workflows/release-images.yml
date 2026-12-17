@@ -45,7 +45,7 @@ jobs:
           - ecosim
     env:
       VERSION: ${{ inputs.version }}
-      PUBLISHED_IMAGE: ghcr.io/kit-iai-esa/${{ matrix.image }}
+      PUBLISHED_IMAGE: ghcr.io/easimov/${{ matrix.image }}
     steps:
       - uses: actions/checkout@v7
         with:

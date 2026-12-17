@@ -54,7 +54,7 @@ The [HPC guide](../guides/hpc-cluster.md), the examples [A house model with four
 and [Docker](../guides/docker.md#one-container-per-program), and the work on eCoSim itself need a clone:
 
 ```shell
-git clone https://github.com/KIT-IAI-ESA/ecosim.git
+git clone https://github.com/eASiMOV/ecosim.git
 cd ecosim
 ```
 
@@ -81,5 +81,5 @@ The server and the clients talk without a login and without encryption, so anyon
 server port can join a run. By default the server only listens on `localhost`. When you set another
 host, run eCoSim only in a network you trust, for example behind a firewall. An HPC run also opens the
 ports of Dask, which run any code they get. The
-[security policy](https://github.com/KIT-IAI-ESA/eCoSim/blob/main/SECURITY.md) says more about this and how
+[security policy](https://github.com/eASiMOV/eCoSim/blob/main/SECURITY.md) says more about this and how
 to report a security problem.

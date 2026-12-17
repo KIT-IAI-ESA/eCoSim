@@ -179,5 +179,5 @@ When you start the server and the clients yourself, they print to the terminal a
 ecosim run building --steps 100 --debug
 ```
 
-When you are stuck, [open an issue](https://github.com/KIT-IAI-ESA/eCoSim/issues) and attach the `logs` folder of
+When you are stuck, [open an issue](https://github.com/eASiMOV/eCoSim/issues) and attach the `logs` folder of
 the run as a zip file. The logs hold the paths of your folders, so look through them first.

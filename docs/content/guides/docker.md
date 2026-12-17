@@ -6,19 +6,19 @@ description: Run a simulation with the server and the clients in containers.
 # Docker
 
 Use Docker to run a simulation without Python and uv on your machine, or to try PostgreSQL without installing it.
-You need Docker or Podman. The eCoSim images come from `ghcr.io/kit-iai-esa`, so there is nothing to build. You can
+You need Docker or Podman. The eCoSim images come from `ghcr.io/easimov`, so there is nothing to build. You can
 run the whole simulation in one container, or the server and every client in a container of its own.
 
 ## One container
 
 The `ecosim` image holds the `ecosim` command with the server, both FMU clients and the Python client. It runs a
 simulation folder like `ecosim run` does on your machine. Without Python, get the building example as
-[building.zip](https://github.com/KIT-IAI-ESA/eCoSim/releases/latest/download/building.zip) and unzip it. Run it
+[building.zip](https://github.com/eASiMOV/eCoSim/releases/latest/download/building.zip) and unzip it. Run it
 from the folder that contains `building` and look at its results:
 
 ```shell
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/kit-iai-esa/ecosim run /simulation --steps 100
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/kit-iai-esa/ecosim results /simulation
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/easimov/ecosim run /simulation --steps 100
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/building:/simulation" ghcr.io/easimov/ecosim results /simulation
 ```
 
 `-v` puts the simulation folder into the container, and the results are written into it. With `--user` the result
@@ -144,5 +144,5 @@ ECOSIM_DB_IMAGE=timescale/timescaledb:latest-pg17 docker compose --file postgres
 Before you switch images, run `docker compose --file postgres/compose.yaml down`. Otherwise `up` keeps the old `db`
 container.
 
-[examples/docker/README.md](https://github.com/KIT-IAI-ESA/eCoSim/blob/main/examples/docker/README.md) explains
+[examples/docker/README.md](https://github.com/eASiMOV/eCoSim/blob/main/examples/docker/README.md) explains
 how the compose files are set up, for when you change them.

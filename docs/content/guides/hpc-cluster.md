@@ -54,7 +54,7 @@ The commands are for bwUniCluster. [On another cluster](#on-another-cluster) say
 
    ```shell
    cd ~
-   git clone https://github.com/KIT-IAI-ESA/ecosim.git
+   git clone https://github.com/eASiMOV/ecosim.git
    ```
 
 2. Create a workspace for the simulation and link it into your home directory:
@@ -178,4 +178,4 @@ unless you change `--bind-to core` in the script.
 
 Dask asks for no login, so anyone who can reach the scheduler or a worker can run code there. On a shared cluster
 that can include other users, as the
-[security policy](https://github.com/KIT-IAI-ESA/eCoSim/blob/main/SECURITY.md#running-ecosim-safely) says.
+[security policy](https://github.com/eASiMOV/eCoSim/blob/main/SECURITY.md#running-ecosim-safely) says.

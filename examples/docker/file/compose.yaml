@@ -13,7 +13,7 @@ name: ecosim-example-file
 # Set ECOSIM_IMAGE_REGISTRY=localhost to use the images you built yourself.
 
 x-client: &client
-  image: ${ECOSIM_IMAGE_REGISTRY:-ghcr.io/kit-iai-esa}/ecosim-client-fmu-v2:latest
+  image: ${ECOSIM_IMAGE_REGISTRY:-ghcr.io/easimov}/ecosim-client-fmu-v2:latest
   platform: linux/amd64
   restart: "no"
   depends_on:
@@ -25,7 +25,7 @@ services:
 
   server:
     container_name: ecosim-example-file-server
-    image: ${ECOSIM_IMAGE_REGISTRY:-ghcr.io/kit-iai-esa}/ecosim-server:latest
+    image: ${ECOSIM_IMAGE_REGISTRY:-ghcr.io/easimov}/ecosim-server:latest
     platform: linux/amd64
     restart: "no"
     volumes:

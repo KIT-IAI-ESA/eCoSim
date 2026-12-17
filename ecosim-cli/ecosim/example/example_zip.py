@@ -11,7 +11,7 @@ from zipfile import BadZipFile, ZipFile, ZipInfo
 from ecosim_common.tech.datetime.readable_duration import readable_duration
 from ecosim_common.tech.one_line_errors import one_line_message
 
-RELEASES_ADDRESS = "https://github.com/KIT-IAI-ESA/eCoSim/releases/download"
+RELEASES_ADDRESS = "https://github.com/eASiMOV/eCoSim/releases/download"
 
 
 @dataclass(frozen=True)

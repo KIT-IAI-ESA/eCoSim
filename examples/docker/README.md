@@ -22,9 +22,9 @@ In the `file` variant `type=file` and `directory=/results` in `server_config.ini
 A second run adds its results to the files that are already there.
 
 The command of an image is its `ENTRYPOINT`. `command:` in a compose file only lists the arguments, and
-`docker run ghcr.io/kit-iai-esa/ecosim-server --help` works the same way.
+`docker run ghcr.io/easimov/ecosim-server --help` works the same way.
 
-The images come from `ghcr.io/kit-iai-esa`. `build-and-run.sh` sets `ECOSIM_IMAGE_REGISTRY=localhost` to use the
+The images come from `ghcr.io/easimov`. `build-and-run.sh` sets `ECOSIM_IMAGE_REGISTRY=localhost` to use the
 ones it built. Each service in `dev/docker/compose.yaml` sets `image: localhost/<service>:latest`. Without it
 compose puts the folder name in front, like `localhost/docker_<service>`, and the example keeps using an older
 image.
